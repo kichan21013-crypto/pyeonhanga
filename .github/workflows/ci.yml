@@ -23,6 +23,13 @@ jobs:
         run: npm run build
       - name: Test
         run: npm test
+      - name: Install Korean font for accurate screenshots (CI only)
+        run: |
+          if [ -z "$(fc-list :lang=ko family)" ]; then
+            sudo apt-get update -qq
+            sudo apt-get install -y --no-install-recommends fonts-noto-cjk
+          fi
+          test -n "$(fc-list :lang=ko family)"
       - name: Browser layout check (no production writes)
         run: |
           npm start > /tmp/nagachi-server.log 2>&1 &
