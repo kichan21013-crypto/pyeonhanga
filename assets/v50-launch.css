@@ -13,3 +13,13 @@
 .n50-category-mark svg,.n16-hub-choice .n15-intent-icon svg{width:32px!important;height:32px!important;stroke-width:1.65}
 .n29-discover .n28-quick-category{gap:6px!important;min-height:82px!important}
 .n50-section-label[hidden]{display:none!important}
+
+.n50-support{margin:22px 0;padding:16px;border:1px solid #dedfe2;border-radius:14px;background:#fff;color:#20252b}
+.n50-support form,.n50-support label{display:grid;gap:8px;margin:12px 0}
+.n50-support input[type=checkbox]{width:20px;height:20px}
+.n50-support select,.n50-support textarea{width:100%;max-width:100%;min-height:44px;font:inherit;padding:8px;border:1px solid #c9ced2;border-radius:8px}
+.n50-support textarea{min-height:90px}
+.n50-support button{min-height:44px;padding:10px 14px;border:1px solid #ae492f;border-radius:9px;background:#fff;color:#ae492f;font-weight:700}
+.n50-support button[type=submit]{background:#ae492f;color:white}
+.n50-support article{padding:14px 0;border-top:1px solid #eee;overflow-wrap:anywhere;white-space:pre-wrap}
+.n50-support [data-support-status]{color:#535861;font-weight:600}

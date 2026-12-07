@@ -47,7 +47,7 @@ export function operatorMarkup(){
         <div id="n19-admin-counts" class="n19-admin-counts"></div>
       </div>
       
-      <p class="n22-operating-note">이 화면에는 실제 응답·작성한 코스·모임·시나리오만 표시합니다. 예약, 결제, 차량 알선은 아직 제공하지 않습니다.</p>
+      <div id="n50-admin-support"></div><p class="n22-operating-note">이 화면에는 실제 응답·작성한 코스·모임·시나리오만 표시합니다. 예약, 결제, 차량 알선은 아직 제공하지 않습니다.</p>
     </section>
     <section data-n22-panel="courses" aria-labelledby="n22-course-title" hidden>
       <div class="n22-panel-title"><span>COURSE CURATION</span><h2 id="n22-course-title">새 동행 코스 만들기</h2>

@@ -1,11 +1,13 @@
 import {accountToken,accountRole,finishKakaoLogin,startKakaoLogin,pendingActivities,saveAccountActivities,readAccountNews,signOutAccount,configured,accountSetupIdentity,takeReturn} from './v40-account-auth.js?v=20261125-v45';
 import {GROUP_ACTIVITIES,companionRpc} from './v19-companion-service.js';
+import {mountSupport} from './v50-support.js';
 import {interestHistory,clearInterestHistory} from './v50-interest-history.js';
 import {escapeHtml} from '../ui.js';
 const root=document.querySelector('#n40-account'),status=document.querySelector('#n40-status');
 const show=t=>{status.textContent=t};
 let revision=0;
 const historyPanel=document.querySelector('#n50-interests');
+const support=mountSupport(document.querySelector('#n50-support'),accountToken);
 function renderHistory(){
  const rows=interestHistory();
  if(!historyPanel)return;
@@ -16,6 +18,7 @@ renderHistory();
 async function render(redirectAdmin=false){
  const seq=++revision,t=accountToken();
  root.replaceChildren();
+ support.reset();
  if(!t){root.innerHTML='<h2>카카오로 시작하기</h2><p>둘러보기는 로그인 없이 이용할 수 있어요. 관심 동행의 일정 소식은 로그인 후 확인하세요.</p><button class="n40-kakao" type="button" data-login '+(configured?'':'disabled')+'>카카오 로그인</button><p><a href="/privacy.html">개인정보 안내</a></p>';return}
  const role=await accountRole();if(seq!==revision||accountToken()!==t)return;
  if(redirectAdmin){const target=takeReturn();if(target){location.replace(target);return;}}
@@ -31,6 +34,7 @@ async function render(redirectAdmin=false){
  m.innerHTML='<h3>내 모임 알림</h3>'+(!meet.ok||!Array.isArray(meet.data)?'연결 확인 필요':meet.data.length?meet.data.map(x=>'<article class="n40-news"><strong>'+escapeHtml(x.title)+'</strong><p>'+escapeHtml(dates(x.meet_at))+' · '+(x.recruitment_open?'모집 중':x.stage==='closed'?'종료':'준비 중')+'</p><a href="/#n22-public-programs">모임 보기</a> <button data-unsub="'+Number(x.meetup_id)+'" type="button">알림 해지</button></article>').join(''):'<p>신청한 모임 알림이 없어요.</p>')+'<h3>내 참가 신청</h3>'+(!apps.ok||!Array.isArray(apps.data)?'연결 확인 필요':apps.data.length?apps.data.map(x=>'<article class="n40-news"><strong>'+escapeHtml(x.title)+'</strong><p>'+escapeHtml(labels[x.status]||'상태 확인 중')+' · '+escapeHtml(dates(x.meet_at))+'</p>'+(x.meet_place?'<p>집결지: '+escapeHtml(x.meet_place)+'</p>':'')+'<button data-withdraw="'+Number(x.meetup_id)+'" type="button">참가 신청 취소</button></article>').join(''):'<p>참가 신청 내역이 없어요.</p>');if(seq!==revision||accountToken()!==t)return;
  const news=root.querySelector('#n40-news');
  const pending=pendingActivities();
+ void support.load();
  if(!r.ok||!r.data){news.textContent='소식 서버 설정 또는 연결을 확인해 주세요.';root.querySelector('[type=submit]').disabled=true;return}
  const activities=Array.isArray(r.data.activities)?r.data.activities:[];
  root.querySelectorAll('[name=activity]').forEach(e=>{e.checked=activities.includes(e.value)||pending.includes(e.value)});
@@ -41,7 +45,7 @@ async function render(redirectAdmin=false){
 root.addEventListener('click',async e=>{
  const b=e.target.closest('button');if(!b)return;
  if(b.hasAttribute('data-login')){b.disabled=true;try{await startKakaoLogin()}catch{show('카카오 로그인 연결을 확인해 주세요.');b.disabled=false}}
- if(b.hasAttribute('data-logout')){revision++;root.replaceChildren();await signOutAccount();show('로그아웃했습니다.');await render()}
+ if(b.hasAttribute('data-logout')){support.reset();revision++;root.replaceChildren();await signOutAccount();show('로그아웃했습니다.');await render()}
  if(b.hasAttribute('data-identity')){const seq=revision;const r=await accountSetupIdentity();if(seq!==revision)return;const el=root.querySelector('#n41-identity');if(el)el.textContent=r.ok?r.id:'계정 확인에 실패했습니다. 다시 로그인해 주세요.';}
  if(b.hasAttribute('data-unsub')||b.hasAttribute('data-withdraw')){const unsub=b.hasAttribute('data-unsub'),t=accountToken();if(!t||!confirm(unsub?'모임 알림을 해지할까요?':'참가 신청을 취소하고 기록을 삭제할까요?'))return;b.disabled=true;const r=await companionRpc(unsub?'nagachi_account_meetup_subscribe':'nagachi_account_party_withdraw',unsub?{p_meetup_id:Number(b.dataset.unsub),p_enabled:false}:{p_meetup_id:Number(b.dataset.withdraw)},t);show(r.ok&&r.data===true?'처리했습니다.':'처리하지 못했습니다.');await render();}
  if(b.hasAttribute('data-refresh'))await render();

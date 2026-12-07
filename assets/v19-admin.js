@@ -5,6 +5,7 @@ import {accountToken,signOutAccount} from './v40-account-auth.js?v=20261124-v41'
  */
 import { GROUP_ACTIVITIES,authenticateCompanionAdmin,companionRpc } from './v19-companion-service.js';
 import { escapeHtml } from '../ui.js';
+import {mountSupport} from './v50-support.js';
 import { mountOperations } from './v22-operations-admin.js?v=20261125-v44';
 const $=s=>document.querySelector(s);
 const labels=Object.fromEntries(GROUP_ACTIVITIES.map(x=>[x.id,x.label]));
@@ -14,8 +15,9 @@ const panel=$('#n19-admin-panel');
 const status=$('#n19-admin-status');
 const msg=t=>{status.textContent=t;};
 const operations=mountOperations({getToken:()=>jwt,notify:msg});
+const support=mountSupport($('#n50-admin-support'),()=>jwt,true);
 function clearSession(){
- jwt=null;login.hidden=false;panel.hidden=true;operations.reset();
+ jwt=null;login.hidden=false;panel.hidden=true;operations.reset();support.reset();
  $('#n19-admin-counts').replaceChildren();$('#n19-admin-notices').replaceChildren();
  const form=$('#n19-admin-notice-form');form.reset();form.elements.notice_id.value='';form._notices=[];
  login.reset();
@@ -64,7 +66,7 @@ async function dashboard(){
  const form=$('#n19-admin-notice-form');
  form._notices=data.notices||[];
  msg('운영자 로그인이 확인되었습니다. 코스·모임·수익 계획을 관리할 수 있습니다.');
- await operations.load();
+ await Promise.all([operations.load(),support.load()]);
 }
 login.addEventListener('submit',async event=>{
  event.preventDefault();

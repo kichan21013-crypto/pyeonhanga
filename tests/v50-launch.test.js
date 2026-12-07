@@ -31,3 +31,14 @@ test('v50 account and safety entry points exist with honest rights status',async
  assert.match(a,/id="n50-interests"/);assert.match(p,/id="n50-rights"/);assert.match(p,/정식 회원 탈퇴.*준비 중/);assert.match(s,/112 또는 119/);
  assert.match(await read('dist/index.html'),/v50-launch\.css\?v=20261207-v50/);
 });
+
+test('v50 support draft is private, authenticated and not confused with actual account deletion',async()=>{
+ const sql=await read('supabase/v50-support-requests.sql'),js=await read('assets/v50-support.js');
+ const a=await read('dist/account.html'),admin=await read('dist/admin.html');
+ assert.match(a,/id="n50-support"/);assert.match(admin,/id="n50-admin-support"/);
+ assert.match(sql,/enable row level security/);assert.match(sql,/r.user_id=u/);assert.match(sql,/auth.sessions/);assert.match(sql,/nagachi_companion_admins/);
+ assert.match(sql,/security invoker/);assert.doesNotMatch(sql,/delete from auth.users/i);
+ assert.match(sql,/grant execute on function public.nagachi_support_request\(text,text,text,bigint,text,text\) to authenticated/);
+ assert.match(js,/접수된 것으로 처리되지 않습니다/);assert.match(js,/즉시 계정이 삭제되는 것은 아닙니다/);
+ assert.match(js,/e\(x.body/);assert.match(js,/e\(x.reply/);
+});
