@@ -1,0 +1,33 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {readFile} from 'node:fs/promises';
+import {interestHistory,rememberInterest,clearInterestHistory} from '../assets/v50-interest-history.js';
+const read=p=>readFile(new URL('../'+p,import.meta.url),'utf8');
+test('v50 interest receipt follows successful explicit consent and is local only',async()=>{
+ const a=await read('app.js'),s=await read('assets/v50-interest-history.js');
+ assert.ok(a.indexOf('const localSaved=rememberInterest(p)')>a.indexOf('if(!success){',a.indexOf('const success=analyticsEnabled&&form.elements.consent.checked&&')));
+ assert.doesNotMatch(s,/fetch\(/);
+ assert.match(a,/name==='group_size'&&v==='상관없음'/);
+ assert.match(a,/기본값은 성별·인원 상관없음/);
+});
+test('v50 interest receipt deduplicates and expires, excludes demo',()=>{
+ const storage=new Map(),old=globalThis.localStorage;
+ globalThis.localStorage={getItem:k=>storage.get(k)??null,setItem:(k,v)=>storage.set(k,v)};
+ try{
+  const p={id:'test',name:'test',isDemo:false},now=1700000000000;
+  assert.equal(rememberInterest({...p,isDemo:true},now),false);
+  assert.equal(rememberInterest(p,now),true);assert.equal(rememberInterest(p,now+1000),true);
+  assert.equal(interestHistory(now+1000).length,1);
+  assert.equal(interestHistory(now+1000+90*86400000).length,0);
+  assert.equal(clearInterestHistory(),true);assert.deepEqual(interestHistory(now+1000),[]);
+ }finally{if(old===undefined)delete globalThis.localStorage;else globalThis.localStorage=old}
+});
+test('v50 recruitment label uses authoritative open RPC and distinguishes candidate courses',async()=>{
+ const a=await read('assets/v22-public-programs.js');
+ assert.match(a,/partyReady&&partyOpen.has\(id\)/);assert.match(a,/모집 상태 확인 불가/);assert.match(a,/기획 후보 · 일정 미정/);
+});
+test('v50 account and safety entry points exist with honest rights status',async()=>{
+ const a=await read('dist/account.html'),p=await read('dist/privacy.html'),s=await read('dist/safety.html');
+ assert.match(a,/id="n50-interests"/);assert.match(p,/id="n50-rights"/);assert.match(p,/정식 회원 탈퇴.*준비 중/);assert.match(s,/112 또는 119/);
+ assert.match(await read('dist/index.html'),/v50-launch\.css\?v=20261207-v50/);
+});
