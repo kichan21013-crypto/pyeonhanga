@@ -24,7 +24,7 @@ export function courseCard(course){
  const links=course.places.filter(p=>p.external).map(p=>'<a class="n43-map-link" href="'+safeUrl(p.map_url)+'" target="_blank" rel="noopener noreferrer"><strong>'+escapeHtml(p.name)+'</strong><small>'+escapeHtml(p.address)+'</small><span>'+escapeHtml(p.provider)+'에서 확인 ↗</span></a>').join('');
  return '<article class="n22-public-card">'+
   photoMarkup+
-  '<div class="n22-public-card-copy"><span class="n22-public-tag">나가치 제안 · '+
+  '<div class="n22-public-card-copy"><span class="n22-public-tag">기획 후보 · '+
     escapeHtml(ADMIN_ACTIVITY_LABELS[course.activity]||'동행')+'</span>'+
   '<h3>'+title+'</h3><p class="n22-public-desc">'+escapeHtml(course.description)+'</p>'+
   '<p class="n22-public-route">'+escapeHtml(stops)+'</p>'+links+(course.places.some(p=>p.source==='geoapify')?'<small class="n44-attribution">Powered by <a href="https://www.geoapify.com/" target="_blank" rel="noopener">Geoapify</a> · <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors</a></small>':'')+
@@ -44,7 +44,7 @@ function ensureToken(){
 const partyLabels={pending:'승인 대기',approved:'참가 승인',waitlisted:'대기자',cancelled:'운영자 취소'};
 function meetupCard(meetup){
  return '<article class="n22-meetup-preview">'+
-   '<span class="n22-meetup-kicker">모임 준비 소식 · '+escapeHtml(ADMIN_ACTIVITY_LABELS[meetup.activity]||'동행')+'</span>'+
+   '<span class="n22-meetup-kicker" data-n50-state>일정 확인 중 · '+escapeHtml(ADMIN_ACTIVITY_LABELS[meetup.activity]||'동행')+'</span>'+
    '<h3>'+escapeHtml(meetup.title)+'</h3><p>'+escapeHtml(meetup.intro)+'</p>'+
    '<div class="n22-meetup-bottom"><small>예정: '+escapeHtml(dateText(meetup.meet_at))+
     ' · 실제 참가 확정 아님</small>'+
@@ -75,6 +75,8 @@ export function setupPublicPrograms({home,loadPlaces}){
   for(const slot of meetups.querySelectorAll('[data-n25-slot]')){
    const id=Number(slot.dataset.n25Slot),own=partyRows.find(x=>Number(x.meetup_id)===id);
    slot.hidden=false;
+   const label=slot.closest('article')?.querySelector('[data-n50-state]');
+   if(label){const isOpen=partyReady&&partyOpen.has(id);label.textContent=!partyReady?'모집 상태 확인 불가':isOpen?'참가 모집 중':openIds.has(id)?'모임 준비 중 · 모집 전':'관심 접수 종료';label.dataset.open=String(isOpen);}
    slot.innerHTML=(openIds.has(id)||subscribed.has(id)?'<button type="button" data-n45-subscribe="'+id+'" '+(partyBusy||!subReady?'disabled':'')+'>'+(subscribed.has(id)?'모임 알림 해지':'이 모임 일정 알림 받기')+'</button> ':'')+(own?'<strong>'+escapeHtml(partyLabels[own.status])+'</strong>':partyReady&&partyOpen.has(id)?'<button type="button" data-n25-apply="'+id+'" '+(partyBusy?'disabled':'')+'>무료 동행 참가 신청</button>':'');
   }
   const panel=meetups.querySelector('[data-n25-own]');
@@ -123,10 +125,11 @@ export function setupPublicPrograms({home,loadPlaces}){
   if(!shownCourses.length&&!shownEvents.length&&!storedToken()&&!accountToken()){
    section.hidden=true;return;
   }
-  list.innerHTML=shownCourses.length?shownCourses.map(courseCard).join(''):'';
+  list.innerHTML=shownCourses.length?'<h3 class="n50-section-label">기획 후보 · 일정 미정</h3>'+shownCourses.map(courseCard).join(''):'';
+  section.querySelector('.n22-public-heading')?.after(meetups);
   meetups.innerHTML=shownEvents.length?
-   '<div class="n22-meetup-header"><h3>운영자가 준비 중인 동행</h3>'+
-   '<p>관심을 모으고 운영자가 모집을 시작한 무료 시범 모임에 신청할 수 있어요. 결제는 제공하지 않아요.</p></div>'+
+   '<div class="n22-meetup-header"><h3>나가치 모임 일정</h3>'+
+   '<p>모집 중 표시가 있는 무료 시범 모임만 참가 신청이 가능해요. 준비 중인 일정은 아직 모집 전입니다.</p></div>'+
    '<div class="n22-meetup-grid">'+shownEvents.slice(0,6).map(meetupCard).join('')+'</div>':'';
   if(shownEvents.length||storedToken())meetups.insertAdjacentHTML('beforeend','<div class="n24-interest-privacy"><small>관심은 기기 단위로 저장되며 참가 예약이 아닙니다. <a href="/privacy.html">데이터 안내</a></small> <button type="button" data-n24-clear>이 기기의 모든 모임 관심 취소</button><p role="status" data-n24-clear-message></p></div>');
   meetups.insertAdjacentHTML('beforeend','<div class="n24-interest" data-n25-own hidden></div><p role="status" data-n25-message></p>');

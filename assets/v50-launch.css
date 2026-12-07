@@ -1,0 +1,10 @@
+.n50-optional{border:1px solid #dddfe2;border-radius:12px;padding:10px;margin:8px 0;background:#fff}
+.n50-optional summary{font-size:15px;font-weight:700;cursor:pointer;min-height:44px;display:flex;align-items:center}
+.n50-optional p{font-size:13px;color:#59636b}
+.n50-section-label{font-size:16px;margin:14px 0 6px}
+.n22-meetup-kicker[data-open=true]{color:#245b45;background:#e6f4ec;border-radius:6px;padding:4px 8px}
+.n22-meetup-kicker[data-open=false]{color:#53606e}
+#n50-interests{margin:18px 0;padding:16px;border:1px solid #dedfe2;border-radius:14px;background:#fff}
+#n50-interests li{padding:10px 0;border-bottom:1px solid #eee;overflow-wrap:anywhere}
+#n50-interests button{min-height:44px;padding:8px 12px}
+.n33-utility-links{flex-wrap:wrap;gap:12px}

@@ -1,9 +1,18 @@
 import {accountToken,accountRole,finishKakaoLogin,startKakaoLogin,pendingActivities,saveAccountActivities,readAccountNews,signOutAccount,configured,accountSetupIdentity,takeReturn} from './v40-account-auth.js?v=20261125-v45';
 import {GROUP_ACTIVITIES,companionRpc} from './v19-companion-service.js';
+import {interestHistory,clearInterestHistory} from './v50-interest-history.js';
 import {escapeHtml} from '../ui.js';
 const root=document.querySelector('#n40-account'),status=document.querySelector('#n40-status');
 const show=t=>{status.textContent=t};
 let revision=0;
+const historyPanel=document.querySelector('#n50-interests');
+function renderHistory(){
+ const rows=interestHistory();
+ if(!historyPanel)return;
+ historyPanel.innerHTML='<h2>이 기기의 관심 동행</h2><p>v50부터 이 브라우저에서 저장에 성공한 관심만 보여드려요. 참가 신청과는 다릅니다.</p>'+(rows.length?'<ul>'+rows.map(x=>'<li><strong>'+escapeHtml(x.name)+'</strong> · '+new Date(x.at).toLocaleDateString('ko-KR')+'</li>').join('')+'</ul><button type="button" data-clear-history>이 기기 내역 지우기</button>':'<p>아직 저장한 관심 내역이 없어요.</p>')+'<p><a href="/#n16-invites">동행 더 찾아보기</a></p><small>기기 내역을 지워도 서버의 동의 응답은 삭제되지 않습니다.</small>';
+}
+historyPanel?.addEventListener('click',e=>{if(e.target.closest('[data-clear-history]')&&confirm('이 기기의 관심 내역만 지울까요? 서버 기록은 유지됩니다.')){if(clearInterestHistory())renderHistory();else show('기기 내역을 지우지 못했습니다.')}});
+renderHistory();
 async function render(redirectAdmin=false){
  const seq=++revision,t=accountToken();
  root.replaceChildren();
@@ -11,11 +20,11 @@ async function render(redirectAdmin=false){
  const role=await accountRole();if(seq!==revision||accountToken()!==t)return;
  if(redirectAdmin){const target=takeReturn();if(target){location.replace(target);return;}}
  if(redirectAdmin&&role.ok&&role.data===true){location.replace('/admin.html');return}
- root.innerHTML='<h2>내 동행 소식</h2><p>로그인한 계정에서 관심 활동의 운영자 공지를 확인합니다. 카카오톡·문자·푸시 발송은 아직 제공하지 않습니다.</p>'+
+ root.innerHTML='<h2>내 모임과 일정 소식</h2><p>로그인한 계정에서 관심 활동의 운영자 공지를 확인합니다. 카카오톡·문자·푸시 발송은 아직 제공하지 않습니다.</p>'+
  (role.ok&&role.data===true?'<p><a class="button primary" href="/admin.html">관리자 운영실 들어가기</a></p>':'')+
  (!role.ok?'<p>관리자 권한 확인 서버가 아직 연결되지 않았습니다.</p>':'')+
  '<form id="n40-preferences"><fieldset><legend>일정 소식 받을 활동</legend>'+GROUP_ACTIVITIES.map(a=>'<label><input type="checkbox" name="activity" value="'+a.id+'"> '+escapeHtml(a.label)+'</label>').join('')+'</fieldset><p>선택한 활동과 계정 ID를 90일 동안 소식 제공에 사용합니다. 저장하면 기존 선택을 변경합니다.</p><button type="submit" class="button primary">소식 받기 저장</button></form>'+
- '<section id="n45-meetup-news" aria-live="polite">모임별 소식 확인 중</section><p><a href="/community.html">나가치 커뮤니티</a></p><div id="n40-news" aria-live="polite">소식 확인 중</div><button type="button" data-refresh>새 소식 확인</button> <button type="button" data-stop>소식 받기 해지</button><details><summary>내 계정 정보</summary><p>운영자 등록 시에만 사용하는 내 계정 식별번호입니다. 이 번호만으로 관리자 권한이 생기지 않습니다.</p><button type="button" data-identity>내 계정 식별번호 확인</button><p id="n41-identity" aria-live="polite"></p></details><p><button type="button" data-logout>로그아웃</button></p>';
+ '<section id="n45-meetup-news" aria-live="polite">모임별 소식 확인 중</section><p><a href="/community.html">나가치 커뮤니티</a></p><div id="n40-news" aria-live="polite">소식 확인 중</div><button type="button" data-refresh>새 소식 확인</button> <button type="button" data-stop>소식 받기 해지</button><details><summary>내 계정 정보</summary><p>운영자 등록 시에만 사용하는 내 계정 식별번호입니다. 이 번호만으로 관리자 권한이 생기지 않습니다.</p><button type="button" data-identity>내 계정 식별번호 확인</button><p id="n41-identity" aria-live="polite"></p></details><p><a href="/safety.html">이용 안전수칙</a> · <a href="/privacy.html#n50-rights">개인정보 및 탈퇴 안내</a></p><p><button type="button" data-logout>로그아웃</button></p>';
  const [r,meet,apps]=await Promise.all([readAccountNews(),companionRpc('nagachi_account_meetup_news',{},t),companionRpc('nagachi_account_party_list',{},t)]);
  if(seq!==revision||accountToken()!==t)return;
  const m=root.querySelector('#n45-meetup-news');const dates=v=>v?new Date(v).toLocaleString('ko-KR',{timeZone:'Asia/Seoul'}):'일정 조율 중';const labels={pending:'승인 대기',approved:'참가 승인',waitlisted:'대기자',cancelled:'운영자 취소'};

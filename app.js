@@ -1,5 +1,6 @@
 import {rememberActivities} from './assets/v40-account-auth.js?v=20261124-v41';
 import { card, icon, escapeHtml, placeUrl } from './ui.js';
+import { rememberInterest } from './assets/v50-interest-history.js';
 import { savedIds, anonymousId } from './storage.js';
 import { track, trackRhythm, analyticsEnabled, recordConsentedSurvey, consentSaveFailure } from './analytics.js';
 import { inferIntent, requestedComforts, COMPANIONS } from './search.js';
@@ -136,14 +137,14 @@ function companionDialog(p, trigger = null, program = null) {
   const radio=(name,title,cls='')=>'<fieldset class="n18-field n18-field-'+name+'"><legend>'+title+'</legend>' +
     '<div class="n18-options '+cls+'">'+choices[name].map((v,i)=>
       '<label class="n18-option" for="n19-'+name+'-'+i+'">' +
-      '<input type="radio" id="n19-'+name+'-'+i+'" name="'+name+'" value="'+safe(v)+'" '+((name==='preference'&&i===2)||(name==='willingness'&&v==='아직 모르겠음')?'checked ':'')+'required>' +
+      '<input type="radio" id="n19-'+name+'-'+i+'" name="'+name+'" value="'+safe(v)+'" '+((name==='preference'&&i===2)||(name==='group_size'&&v==='상관없음')||(name==='willingness'&&v==='아직 모르겠음')?'checked ':'')+'required>' +
       '<span>'+safe(v)+'</span></label>'
     ).join('')+'</div></fieldset>';
   dialog.innerHTML=
     '<div class="dialog-content n18-dialog-content n19-dialog-content">' +
       '<div class="dialog-heading n18-dialog-heading"><div>' +
         '<span class="n18-dialog-eyebrow">NAGACHI · 동행 관심 남기기</span>' +
-        '<h2 id="survey-title">나랑 맞는 하루,<br><em>같이 만들어볼까요?</em></h2></div>' +
+        '<h2 id="survey-title">이곳에 <em>관심 남기기</em></h2></div>' +
         '<button type="button" class="close-dialog" aria-label="닫기">×</button></div>' +
       '<p class="n18-selected-place"><span class="n18-selected-icon" aria-hidden="true">✦</span>' +
         '<strong>'+safe(p.name)+'</strong>에서 시작해볼까요?</p>' +
@@ -158,15 +159,15 @@ function companionDialog(p, trigger = null, program = null) {
           '<div class="n19-chosen-status" role="status">선택한 취향 <strong id="n19-choice-total">1개</strong></div></fieldset></div>' +
           '<div class="n49-step-actions"><p class="n20-first-status" role="status" aria-live="polite"></p>' +
           '<button type="button" class="button primary full n18-next" data-n13-next>' +
-            '다음 · 모임 방식 고르기 <span aria-hidden="true">→</span></button></div></div>' +
+            '다음 · 관심 등록 <span aria-hidden="true">→</span></button></div></div>' +
         '<div class="n13-survey-step n20-last-step" data-n13-step="2" hidden><div class="n49-step-scroll">' +
           '<div class="n20-core-reason"><span class="n20-core-eyebrow">✦ 가장 중요한 한 가지</span>' +
           '<h3>이 동행에 <em>관심 있어요!</em></h3>' +
           '<p>내 관심을 남기면, 저장된 응답만 활동별 관심 인원에 반영돼요. 지금은 실제 모임 신청이나 참가 확정이 아니에요.</p>' +
           '<span id="n20-interest-summary" class="n20-interest-summary"></span>' +
           '<p id="n20-interest-people" class="n20-interest-people" role="status">관심 인원을 확인하고 있어요.</p></div>' +
-          radio('preference','어떤 분들이 편하세요?','n18-pref-grid') +
-          radio('group_size','함께한다면 몇 명이 좋으세요?','n18-group-grid') +
+          '<details class="n50-optional"><summary>모임 구성 선택 (선택 사항)</summary><p>기본값은 성별·인원 상관없음입니다. 원하면 변경해 주세요.</p>'+radio('preference','어떤 분들이 편하세요?','n18-pref-grid') +
+          radio('group_size','함께한다면 몇 명이 좋으세요?','n18-group-grid')+'</details>' +
           '<details class="n20-optional-fee"><summary>나중에 모임 준비를 돕는다면? <span>선택 사항</span></summary>' +
           '<div class="n20-fee-content">'+radio('willingness','서비스비에 대한 생각','n18-fee-grid') +
           '<p class="n18-fee-note">선택하지 않으면 “아직 모르겠음”으로 기록됩니다. 식비·교통·입장료는 별도이며 현재 결제는 없어요.</p></div></details>' +
@@ -307,6 +308,7 @@ function companionDialog(p, trigger = null, program = null) {
       return;
     }
     status.dataset.state='success';
+    const localSaved=rememberInterest(p);
     let subscriptionMessage='';
     if(success&&subscribe){
       rememberActivities(activities);
@@ -317,6 +319,7 @@ function companionDialog(p, trigger = null, program = null) {
       '<div class="n18-done"><span aria-hidden="true" class="n18-done-icon">'+(success?'✓':'✦')+'</span>' +
       '<h2 id="survey-title">동행 관심을 남겼어요!</h2>' +
       '<p>관심이 서버에 저장됐어요. 모임 신청이나 실제 참가 확정은 아니에요.</p>' +
+      (localSaved?'<p><a href="/account.html#n50-interests">이 기기의 관심 동행 보기</a></p>':'') +
       (subscriptionMessage?'<p>'+escapeHtml(subscriptionMessage)+'</p><a class="button primary full" href="/account.html">로그인하고 일정 소식 받기</a>':'') +
       '<button type="button" class="button primary full" id="survey-done">확인</button></div>';
     dialog.querySelector('#survey-done').onclick=()=>dialog.close();
