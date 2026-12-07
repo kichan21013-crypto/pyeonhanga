@@ -35,6 +35,13 @@ try{
   assert.ok(info.scrollWidth<=info.width+2,'home horizontal overflow '+width);
   assert.ok(info.search<info.categories,'search above categories');
   assert.ok(info.hero<280,'compact photo hero');assert.ok(info.photo>0,'hero photo loaded');assert.ok(info.shortcut<info.popular,'shortcut before recommendation cards');assert.equal(info.tiles,4);assert.ok(info.button>=44,'interest tap target');
+  await until(()=>ev('Array.from(document.querySelectorAll("#n16-invites button img")).filter(i=>i.complete&&i.naturalWidth>0).length===4'));
+  const art=await ev(`[...document.querySelectorAll("#n16-invites button")].map(b=>{const i=b.querySelector("img"),r=i.getBoundingClientRect(),t=b.getBoundingClientRect(),s=getComputedStyle(b);return {id:b.dataset.v16Invite,src:i.getAttribute("src"),w:r.width,h:r.height,button:t.height,bg:s.backgroundColor,label:b.innerText.trim()}})`);
+  console.log('ILLUSTRATIONS',width,JSON.stringify(art));
+  assert.deepEqual(art.map(a=>a.id),['eat','outing','travel','hike']);
+  assert.deepEqual(art.map(a=>a.label),['맛집','나들이','여행','산행']);
+  for(const a of art){assert.equal(a.src,'/assets/v28-'+a.id+'.webp');assert.ok(a.w>=44&&a.h>=44&&a.button>=44,'recognizable art and tap target');}
+  assert.equal(new Set(art.map(a=>a.bg)).size,4,'four distinct category colors');
   await shot('home-'+width);
   await ev('document.querySelector("#n14-place-browse summary").click()');
   await until(()=>ev('!!document.querySelector("#n12-grid .n12-card")'));
@@ -42,12 +49,18 @@ try{
   await ev('document.querySelector("#n14-place-browse summary").click()');
   await ev('document.querySelector("#n16-invites button").click()');
   await until(()=>ev('!!document.querySelector("#n16-venues .n16-venue-card")'));
+  assert.ok(await ev('document.querySelector("#n16-invites button").getAttribute("aria-pressed")==="true"'),'category selected state retained');
   await ev('document.querySelector("#n16-venues [data-companion-interest]").click()');
   await until(()=>ev('!!document.querySelector("dialog[open].n20-interest-dialog")'));
   const dock=await ev(`(()=>{const d=document.querySelector("dialog[open]"),b=d.querySelector("[data-n13-next]"),a=d.getBoundingClientRect(),r=b.getBoundingClientRect();return {button:r.height,inside:r.bottom<=a.bottom+1&&r.top>=a.top,viewport:r.bottom<=innerHeight+1}})()`);
   console.log('DIALOG',width,JSON.stringify(dock));assert.ok(dock.button>=44&&dock.inside&&dock.viewport,'interest action reachable');
   await shot('interest-'+width);
   await ev('document.querySelector("dialog[open] .close-dialog").click()');
+  await go('/companion.html','.n16-hub-choice');
+  await until(()=>ev('Array.from(document.querySelectorAll(".n16-hub-choice img")).filter(i=>i.complete&&i.naturalWidth>0).length===4'));
+  assert.deepEqual(await ev('[...document.querySelectorAll(".n16-hub-choice img")].map(i=>i.getAttribute("src"))'),['/assets/v28-eat.webp','/assets/v28-hike.webp','/assets/v28-outing.webp','/assets/v28-travel.webp']);
+  assert.ok(await ev('document.documentElement.scrollWidth<=document.documentElement.clientWidth+2'),'companion horizontal overflow');
+  await shot('companion-'+width);
   await go('/community.html','#n45-community');await shot('community-'+width);
   assert.ok(await ev('document.documentElement.scrollWidth<=document.documentElement.clientWidth+2'),'community horizontal overflow');
   await go('/account.html','#n40-account');await shot('account-'+width);
