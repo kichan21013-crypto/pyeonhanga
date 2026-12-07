@@ -38,3 +38,5 @@ import './v49-final.test.js';
 import './share-preview.test.js';
 
 import './v50-launch.test.js';
+
+import './v51-product.test.js';

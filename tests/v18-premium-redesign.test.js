@@ -14,8 +14,8 @@ test('홈은 v50 선형 아이콘과 기존 카테고리 클릭 동작을 보존
    assert.match(svg,/viewBox="0 0 480 340"|viewBox="0 0 780 490"/);
    assert.doesNotMatch(svg,/href="https?:|<script|<foreignObject/i);
  }
- assert.match(src,/n19-photo-mosaic/);
- assert.match(src,/n19-photo-main/);
+ assert.match(src,/class="n51-hero"/);
+ assert.doesNotMatch(src,/n19-photo-main/);
  assert.match(src,/icon\(\{eat:'food',outing:'garden',travel:'travel',hike:'mountain'\}\[id\]\)/);
  assert.match(src,/data-v16-invite/);
  assert.match(src,/setupTogetherJourney\(\{home,loadPlaces:loadCatalog\}\)/);

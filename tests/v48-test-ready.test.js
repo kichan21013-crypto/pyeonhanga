@@ -34,7 +34,7 @@ test('v48 처음 방문 목적 안내, 직접 검색과 인접 결과, 관심 �
   const home=await read('assets/v12-direct-home.js'),popular=await read('assets/v21-popular-first.js');
   assert.match(home,/나가치가 취향이 맞는 사람들의 소모임을 직접 준비해요/);
   assert.match(home,/가고 싶은 곳 검색/);
-  assert.match(home,/home\.querySelector\('#n16-journey'\)\.after\(home\.querySelector\('#n14-place-browse'\)\)/);
+  assert.match(home,/home\.querySelector\('\.n51-hero'\)\.after\(home\.querySelector\('#n14-place-browse'\)\)/);
   assert.match(home,/home\.querySelector\('#n14-place-browse'\)\.after\(results\)/);
   assert.match(popular,/data-companion-interest=.*class="n21-popular-action">관심 남기기/);
   assert.match(popular,/참가 신청은 아니에요/);

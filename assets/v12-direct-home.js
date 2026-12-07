@@ -202,7 +202,7 @@ function setupHome() {
     '<button type="button" class="n28-quick-category" data-v16-invite="'+id+'" aria-pressed="false"><span class="n50-category-mark">'+icon({eat:'food',outing:'garden',travel:'travel',hike:'mountain'}[id])+'</span><span>'+label+'</span></button>'
   ).join('');
   home.innerHTML =
-    '<section class="n51-hero" aria-labelledby="n16-home-title"><p class="n51-kicker">'+icon('people')+' 취향이 만나는 소모임</p><h1 id="n16-home-title">가고 싶은 곳,<br>함께할 사람.</h1><p class="n48-intro"><strong>나가치가 취향이 맞는 사람들의 소모임을 직접 준비해요.</strong></p></section>' +
+    '<section class="n51-hero" aria-labelledby="n16-home-title"><p class="n51-kicker">'+icon('people')+' 취향이 만나는 소모임</p><h1 id="n16-home-title">가고 싶은 곳, 함께할 사람.</h1><p class="n48-intro"><strong>나가치가 취향이 맞는 사람들의 소모임을 직접 준비해요.</strong></p></section>' +
     '<a class="n16-hero-cta n35-recommend-link n51-recommend" href="#n21-popular">' + icon('people') + ' <b data-n30-hero-label>추천 동행 보기</b> <span aria-hidden="true">→</span></a>' +
     '<a class="n49-program-link" href="#n22-public-programs" hidden><strong>나가치 모임 · 모집 및 준비 현황</strong><span aria-hidden="true">→</span></a>' +
     '<section class="n16-invites-section n29-discover" aria-labelledby="n16-invites-title">'+
@@ -243,7 +243,7 @@ function setupHome() {
     '식비·교통비·입장료 등은 각자 현장에서 직접 결제하는 방향을 검토하고 있어요. ' +
     '현재는 무료 수요 검증을 진행하며 유료 모집·차량 연결은 제공하지 않습니다.</p></details>' +
     '<section class="n45-community-entry"><a href="/community.html"><div><strong>나가치 이야기 · 자유게시판</strong><span>일상 자랑, 나들이, 맛집 후기를 나눠요.</span></div><span class="n46-entry-arrow" aria-hidden="true">›</span></a></section><div class="n33-utility-links"><a href="/companion.html">동행 이용 방법</a><a href="/privacy.html">개인정보 안내</a><a href="/safety.html">안전수칙</a><a href="/account.html#n50-interests">내 관심 동행</a><span class="n34-version">v51</span></div>' +
-    '<details class="n15-place-drawer" id="n14-place-browse"><summary>가고 싶은 곳 검색 <span>장소명·활동</span></summary>' +
+    '<details class="n15-place-drawer" id="n14-place-browse"><summary>'+svg('search')+'<span class="n51-search-label">가고 싶은 곳 검색</span><span class="n51-search-hint">장소명·활동</span></summary>' +
     '<div class="n15-place-content"><form id="n12-search" role="search" class="n12-search">' + svg('search') +
     '<label for="n12-query" class="sr-only">장소 이름이나 원하는 활동 검색</label>' +
     '<input id="n12-query" type="search" maxlength="160" placeholder="장소 이름이나 하고 싶은 일 검색" autocomplete="off">' +
@@ -271,7 +271,6 @@ function setupHome() {
   // 활동을 선택하지 않아도 원하는 장소 검색에 곧바로 접근할 수 있게 배치합니다.
   home.querySelector('#n16-journey').after(home.querySelector('#n14-place-browse'));
   main.prepend(home);
-  home.querySelector('#n14-place-browse').after(results);
   home.querySelector('.n51-hero').after(home.querySelector('#n14-place-browse'));
   home.querySelector('#n14-place-browse').after(results);
   home.querySelector('#n21-popular').after(home.querySelector('.n51-recommend'));

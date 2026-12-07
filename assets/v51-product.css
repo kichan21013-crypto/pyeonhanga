@@ -84,3 +84,11 @@ body :is(.n12-home,#n45-community,#n40-account,.n50-support,.n12-nav,.n-mobile-n
 }
 @media(max-width:360px){body .n51-hero{padding:16px}body .n21-popular-content{padding:9px!important}body .n29-discover .n28-quick-categories{gap:6px!important}}
 @media(prefers-reduced-motion:reduce){body .n51-hero,body .n21-popular-card{animation:none!important;transition:none!important}}
+
+/* Earlier home selectors are more specific: explicitly override at the same scope. */
+body[data-page=home].n12-ready .n35-recommend-link.n51-recommend{margin:0 0 12px!important;background:#f4f6f8!important;border:1px solid var(--n51-line)!important;color:#364655!important;box-shadow:none!important}
+body .n51-hero h1{max-width:12em;word-break:keep-all}
+body .n51-hero .n48-intro{max-width:34ch}
+body .n15-place-drawer>summary .n51-search-label{margin:0!important;flex:1;white-space:normal}
+body .n15-place-drawer>summary .n51-search-hint{flex:none}
+body .n51-hero p{max-width:100%}
