@@ -42,3 +42,10 @@ test('v50 support draft is private, authenticated and not confused with actual a
  assert.match(js,/접수된 것으로 처리되지 않습니다/);assert.match(js,/즉시 계정이 삭제되는 것은 아닙니다/);
  assert.match(js,/e\(x.body/);assert.match(js,/e\(x.reply/);
 });
+
+test('v50 support modules parse and clear private data on session change',async()=>{
+ const {execFileSync}=await import('node:child_process');const {fileURLToPath}=await import('node:url');
+ for(const p of ['assets/v50-support.js','assets/v40-account-page.js','assets/v19-admin.js'])execFileSync(process.execPath,['--check',fileURLToPath(new URL('../'+p,import.meta.url))]);
+ const support=await read('assets/v50-support.js'),account=await read('assets/v40-account-page.js'),admin=await read('assets/v19-admin.js');
+ assert.match(support,/n!==seq\|\|getToken\(\)!==t/);assert.match(support,/content\.replaceChildren\(\)/);assert.match(account,/support\.reset\(\)/);assert.match(admin,/operations\.reset\(\);support\.reset\(\)/);
+});
