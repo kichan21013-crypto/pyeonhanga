@@ -4,7 +4,7 @@ import { readFile } from 'node:fs/promises';
 import { SURVEY_CHOICES } from '../actions.js';
 const read=path=>readFile(new URL('../'+path,import.meta.url),'utf8');
 
-test('홈은 승인된 카테고리 이미지와 기존 카테고리 클릭 동작을 보존한다',async()=>{
+test('홈은 v50 선형 아이콘과 기존 카테고리 클릭 동작을 보존한다',async()=>{
  const src=await read('assets/v12-direct-home.js');
  const css=await read('assets/v18-premium.css');
  const home=await read('dist/index.html');
@@ -16,7 +16,7 @@ test('홈은 승인된 카테고리 이미지와 기존 카테고리 클릭 동�
  }
  assert.match(src,/n19-photo-mosaic/);
  assert.match(src,/n19-photo-main/);
- assert.match(src,/src="\/assets\/v28-'\+id\+'\.webp"/);
+ assert.match(src,/icon\(\{eat:'food',outing:'garden',travel:'travel',hike:'mountain'\}\[id\]\)/);
  assert.match(src,/data-v16-invite/);
  assert.match(src,/setupTogetherJourney\(\{home,loadPlaces:loadCatalog\}\)/);
  assert.match(css,/\.n18-hero-art/);
