@@ -125,7 +125,8 @@ export function setupPublicPrograms({home,loadPlaces}){
   if(!shownCourses.length&&!shownEvents.length&&!storedToken()&&!accountToken()){
    section.hidden=true;return;
   }
-  list.innerHTML=shownCourses.length?'<h3 class="n50-section-label">기획 후보 · 일정 미정</h3>'+shownCourses.map(courseCard).join(''):'';
+  list.innerHTML=shownCourses.length?shownCourses.map(courseCard).join(''):'';
+  const courseLabel=section.querySelector('[data-n50-course-label]');if(courseLabel)courseLabel.hidden=!shownCourses.length;
   section.querySelector('.n22-public-heading')?.after(meetups);
   meetups.innerHTML=shownEvents.length?
    '<div class="n22-meetup-header"><h3>나가치 모임 일정</h3>'+

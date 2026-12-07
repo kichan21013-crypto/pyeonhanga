@@ -209,7 +209,7 @@ function companionDialog(p, trigger = null, program = null) {
     if(!publicInterest.ok){node.textContent='관심 인원은 서버 연결 후 확인할 수 있어요.';return;}
     const items=GROUP_ACTIVITIES
       .filter(item=>chosenActivities().includes(item.id)&&publicInterest.counts[item.id]>=5)
-      .map(item=>item.label+' 관심 '+publicInterest.counts[item.id]+'명');
+      .map(item=>item.label+' 관심 '+publicInterest.counts[item.id]+'건');
     node.textContent=items.length
       ? items.join(' · ')+' (관심 표현 기준, 참가 확정 아님)'
       : '아직 공개 가능한 관심 인원 집계가 없어요. 참가 인원은 아니에요.';

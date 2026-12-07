@@ -199,7 +199,7 @@ function setupHome() {
   home.className = 'n12-home';
   // 동행이 첫 번째 경험입니다. 장소 탐색은 동행 의향을 구체화하는 보조 수단입니다.
   const quickCategories=[['eat','맛집'],['outing','나들이'],['travel','여행'],['hike','산행']].map(([id,label])=>
-    '<button type="button" class="n28-quick-category" data-v16-invite="'+id+'" aria-pressed="false"><img src="/assets/v28-'+id+'.webp" width="112" height="112" alt="" decoding="async"><span>'+label+'</span></button>'
+    '<button type="button" class="n28-quick-category" data-v16-invite="'+id+'" aria-pressed="false"><span class="n50-category-mark">'+icon({eat:'food',outing:'garden',travel:'travel',hike:'mountain'}[id])+'</span><span>'+label+'</span></button>'
   ).join('');
   home.innerHTML =
     '<section class="n16-hero n18-hero n19-hero n21-hero n34-full-photo n35-photo-banner" aria-labelledby="n16-home-title">' +
@@ -223,7 +223,7 @@ function setupHome() {
     '<div class="n22-public-heading"><div><span>나가치 주최</span>' +
     '<h2 id="n22-public-heading">나가치가 직접 준비하는 모임</h2>' +
     '<p>모집 중인 모임과 일정 미정인 기획 후보를 구분해 보여드려요.</p>' +
-    '</div></div><div id="n22-public-course-list" class="n22-public-course-list"></div>' +
+    '</div></div><h3 class="n50-section-label" data-n50-course-label hidden>기획 후보 · 일정 미정</h3><div id="n22-public-course-list" class="n22-public-course-list"></div>' +
     '<div id="n22-public-meetups"></div></section>' +
     '<section class="n16-journey n18-journey" id="n16-journey" aria-labelledby="n16-journey-heading" hidden>' +
     '<div class="n16-journey-top"><span>WITH YOU · 함께할 곳</span><h2 id="n16-journey-heading">어디로 함께 갈까요?</h2>' +

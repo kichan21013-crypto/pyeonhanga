@@ -24,7 +24,7 @@ test('v50 interest receipt deduplicates and expires, excludes demo',()=>{
 });
 test('v50 recruitment label uses authoritative open RPC and distinguishes candidate courses',async()=>{
  const a=await read('assets/v22-public-programs.js');
- assert.match(a,/partyReady&&partyOpen.has\(id\)/);assert.match(a,/모집 상태 확인 불가/);assert.match(a,/기획 후보 · 일정 미정/);
+ assert.match(a,/partyReady&&partyOpen.has\(id\)/);assert.match(a,/모집 상태 확인 불가/);assert.match(await read('assets/v12-direct-home.js'),/기획 후보 · 일정 미정/);assert.match(a,/courseLabel.hidden=!shownCourses.length/);
 });
 test('v50 account and safety entry points exist with honest rights status',async()=>{
  const a=await read('dist/account.html'),p=await read('dist/privacy.html'),s=await read('dist/safety.html');

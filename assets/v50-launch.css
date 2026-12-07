@@ -8,3 +8,8 @@
 #n50-interests li{padding:10px 0;border-bottom:1px solid #eee;overflow-wrap:anywhere}
 #n50-interests button{min-height:44px;padding:8px 12px}
 .n33-utility-links{flex-wrap:wrap;gap:12px}
+
+.n50-category-mark{display:grid;place-items:center;width:38px;height:38px;color:inherit}
+.n50-category-mark svg,.n16-hub-choice .n15-intent-icon svg{width:32px!important;height:32px!important;stroke-width:1.65}
+.n29-discover .n28-quick-category{gap:6px!important;min-height:82px!important}
+.n50-section-label[hidden]{display:none!important}
