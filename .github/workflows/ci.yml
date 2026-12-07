@@ -23,3 +23,15 @@ jobs:
         run: npm run build
       - name: Test
         run: npm test
+      - name: Browser layout check (no production writes)
+        run: |
+          npm start > /tmp/nagachi-server.log 2>&1 &
+          node tests/v51-browser-layout.mjs
+      - name: Upload browser screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: nagachi-v51-browser
+          path: test-results/v51/
+          if-no-files-found: ignore
+          retention-days: 7

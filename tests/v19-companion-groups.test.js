@@ -19,8 +19,8 @@ test('상단 CTA는 4개 활동 카드 제목을 고정헤더 뒤로 숨기지 �
  assert.match(home,/href="#n21-popular"/);
  assert.match(home,/getBoundingClientRect\(\)\.height/);
  assert.match(home,/window\.scrollTo\(\{top,behavior:/);
- assert.match(home,/n19-photo-mosaic/);
- assert.match(home,/v38-hero\.webp/);
+ assert.match(home,/class="n51-hero"/);
+ assert.doesNotMatch(home,/v38-hero\.webp/);
  for(const tone of ['peach','sage','lilac','blue'])assert.ok(css.includes('[data-tone='+tone+']'));
  assert.match(css,/#n16-invites-title,#n16-invites/);
 });
