@@ -27,7 +27,7 @@ export function courseCard(course){
   '<div class="n22-public-card-copy"><span class="n22-public-tag">기획 후보 · '+
     escapeHtml(ADMIN_ACTIVITY_LABELS[course.activity]||'동행')+'</span>'+
   '<h3>'+title+'</h3><p class="n22-public-desc">'+escapeHtml(course.description)+'</p>'+
-  '<p class="n22-public-route">'+escapeHtml(stops)+'</p>'+links+(course.places.some(p=>p.source==='geoapify')?'<small class="n44-attribution">Powered by <a href="https://www.geoapify.com/" target="_blank" rel="noopener">Geoapify</a> · <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors</a></small>':'')+
+  '<p class="n22-public-route"><span>포함 장소 · </span>'+escapeHtml(stops)+'</p>'+links+(course.places.some(p=>p.source==='geoapify')?'<small class="n44-attribution">Powered by <a href="https://www.geoapify.com/" target="_blank" rel="noopener">Geoapify</a> · <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors</a></small>':'')+
   '<div class="n22-public-bottom"><span>'+escapeHtml(course.region||'')+' · '+
     escapeHtml(course.duration||'하루')+'</span>'+
   (first.external?'<button type="button" data-n43-course-news="'+escapeHtml(course.activity)+'">이 활동 일정 소식 받기 →</button>':'<button type="button" data-companion-interest="'+escapeHtml(first.id)+'" data-companion-activity="'+escapeHtml(course.activity)+'">이 코스 함께 가고 싶어요 →</button>')+'</div></div></article>';
@@ -122,6 +122,7 @@ export function setupPublicPrograms({home,loadPlaces}){
      m.stage==='announced'&&typeof m.title==='string'&&typeof m.intro==='string');
   openIds=new Set(shownEvents.filter(m=>!m.meet_at||new Date(m.meet_at).getTime()>Date.now()).map(m=>Number(m.id)));
   if(programLink)programLink.hidden=!shownCourses.length&&!shownEvents.length;
+  const popular=$('#n21-popular',home);if(popular&&shownEvents.length)popular.before(section);
   if(!shownCourses.length&&!shownEvents.length&&!storedToken()&&!accountToken()){
    section.hidden=true;return;
   }
