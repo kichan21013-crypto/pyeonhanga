@@ -11,7 +11,7 @@ test('v38 가로 배너 사진의 원본 및 빌드 사본 일치',async()=>{
  assert.equal(createHash('sha1').update('blob '+a.length+'\0').update(a).digest('hex'),'3641b8b0bea884a67a2fa2df3a18700521af3b28');
  assert.deepEqual(a,await readFile(new URL('../dist/assets/v38-hero.webp',import.meta.url)));
  const home=await read('assets/v12-direct-home.js');
- assert.doesNotMatch(home,/src="\/assets\/v38-hero\.webp"/);
+ assert.match(home,/src="\/assets\/v38-hero\.webp"/);
  assert.match(home,/class="n51-hero"/);
  assert.doesNotMatch(home,/연출 이미지/);
  assert.equal((home.match(/id="n16-invites"/g)||[]).length,1);
@@ -77,7 +77,7 @@ test('v35 소개 문구 한 줄과 독립 추천 버튼',async()=>{
  const home=await read('assets/v12-direct-home.js'),css=await read('assets/v21-popular-first.css');
  const banner=home.slice(home.indexOf('<section class="n51-hero"'),home.indexOf('class="n16-hero-cta n35-recommend-link'));
  assert.match(banner,/<h1 id="n16-home-title">가고 싶은 곳, 함께할 사람\.<\/h1>/);
- assert.doesNotMatch(banner,/<img|data-n30-hero-label/);
+ assert.match(banner,/<img src="\/assets\/v38-hero\.webp"/);assert.doesNotMatch(banner,/data-n30-hero-label/);
  assert.match(home,/class="n16-hero-cta n35-recommend-link n51-recommend" href="#n21-popular"/);
  const latest=css.slice(css.indexOf('/* v35:'));
  assert.match(latest,/aspect-ratio:1\.65!important/);
@@ -91,7 +91,7 @@ test('v38 가로 원본 사진이 배너 전체에 잘림 없이 표시되고 �
  const home=await read('assets/v12-direct-home.js'),css=await read('assets/v21-popular-first.css');
  const latest=css.slice(css.indexOf('/* v38:'));
  assert.match(home,/class="n51-hero"/);
- assert.match(home,/class="n34-version">v51/);
+ assert.match(home,/class="n34-version">v52/);
  assert.match(home,/class="n16-hero-cta n35-recommend-link n51-recommend" href="#n21-popular"/);
  assert.match(latest,/aspect-ratio:3 \/ 2!important/);
  assert.match(latest,/object-fit:contain!important;object-position:center!important/);

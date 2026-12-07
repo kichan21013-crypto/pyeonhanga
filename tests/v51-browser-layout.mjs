@@ -30,11 +30,11 @@ try{
   await call('Emulation.setDeviceMetricsOverride',{width,height:844,deviceScaleFactor:1,mobile:true,screenWidth:width,screenHeight:844});
   await go('/','.n51-hero');
   await until(()=>ev('!!document.querySelector(".n21-place-card")'));
-  const info=await ev(`(()=>{const q=s=>document.querySelector(s),r=s=>q(s).getBoundingClientRect();return {width:document.documentElement.clientWidth,scrollWidth:document.documentElement.scrollWidth,hero:r(".n51-hero").height,search:r("#n14-place-browse").top,categories:r("#n16-invites").top,nav:r(".n12-nav").height,button:r(".n21-popular-action").height,tiles:q("#n16-invites").children.length}})()`);
+  const info=await ev(`(()=>{const q=s=>document.querySelector(s),r=s=>q(s).getBoundingClientRect();return {width:document.documentElement.clientWidth,scrollWidth:document.documentElement.scrollWidth,hero:r(".n51-hero").height,photo:q('.n52-hero-visual img').naturalWidth,shortcut:r('.n52-shortcuts').top,popular:r('#n21-popular').top,search:r("#n14-place-browse").top,categories:r("#n16-invites").top,nav:r(".n12-nav").height,button:r(".n21-popular-action").height,tiles:q("#n16-invites").children.length}})()`);
   console.log('HOME',width,JSON.stringify(info));
   assert.ok(info.scrollWidth<=info.width+2,'home horizontal overflow '+width);
   assert.ok(info.search<info.categories,'search above categories');
-  assert.ok(info.hero<240,'compact hero');assert.equal(info.tiles,4);assert.ok(info.button>=44,'interest tap target');
+  assert.ok(info.hero<280,'compact photo hero');assert.ok(info.photo>0,'hero photo loaded');assert.ok(info.shortcut<info.popular,'shortcut before recommendation cards');assert.equal(info.tiles,4);assert.ok(info.button>=44,'interest tap target');
   await shot('home-'+width);
   await ev('document.querySelector("#n14-place-browse summary").click()');
   await until(()=>ev('!!document.querySelector("#n12-grid .n12-card")'));

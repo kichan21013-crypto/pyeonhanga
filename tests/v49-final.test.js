@@ -18,7 +18,7 @@ test('v49 dialog content scrolls separately from both actions; explicit consent 
 test('v49 actual public programmes first, no false programme link for empty/error results',async()=>{
  const home=await read('assets/v12-direct-home.js'),pub=await read('assets/v22-public-programs.js');
  assert.match(home,/class="n49-program-link" href="#n22-public-programs" hidden/);
- assert.match(home,/querySelector\('#n21-popular'\)\.before\(home\.querySelector\('#n22-public-programs'\)\)/);
+ assert.match(home,/querySelector\('#n16-journey'\)\.after\(home\.querySelector\('#n22-public-programs'\)\)/);
  assert.match(pub,/programLink\.hidden=!shownCourses\.length&&!shownEvents\.length/);
  assert.match(pub,/load\(\)\.catch\(\(\)=>\{section\.hidden=true;if\(programLink\)programLink\.hidden=true/);
 });
