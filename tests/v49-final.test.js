@@ -27,7 +27,7 @@ test('v49 consistent customer navigation and fresh assets for all customer pages
  for(const page of ['index.html','saved.html','community.html','account.html','companion.html','places/'+detail+'/index.html']){
   const html=await read('dist/'+page);
   assert.equal((html.match(/v49-final\.css\?v=20261127-v49/g)||[]).length,1,page);
-  assert.match(html,/app\.js\?v=20261127-v49/,page);
+  assert.match(html,/app\.js\?v=20261207-v50/,page);
   assert.match(html,/noindex,nofollow/,page);
   if(page!=='index.html'){
    assert.match(html,/동행 찾기<\/span>/,page);

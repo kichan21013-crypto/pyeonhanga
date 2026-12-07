@@ -4,7 +4,7 @@ import { readFile } from 'node:fs/promises';
 import { SURVEY_CHOICES } from '../actions.js';
 const read=path=>readFile(new URL('../'+path,import.meta.url),'utf8');
 
-test('홈은 승인된 카테고리 이미지와 기존 카테고리 클릭 동작을 보존한다',async()=>{
+test('홈은 v50 선형 아이콘과 기존 카테고리 클릭 동작을 보존한다',async()=>{
  const src=await read('assets/v12-direct-home.js');
  const css=await read('assets/v18-premium.css');
  const home=await read('dist/index.html');
@@ -14,9 +14,9 @@ test('홈은 승인된 카테고리 이미지와 기존 카테고리 클릭 동�
    assert.match(svg,/viewBox="0 0 480 340"|viewBox="0 0 780 490"/);
    assert.doesNotMatch(svg,/href="https?:|<script|<foreignObject/i);
  }
- assert.match(src,/n19-photo-mosaic/);
- assert.match(src,/n19-photo-main/);
- assert.match(src,/src="\/assets\/v28-'\+id\+'\.webp"/);
+ assert.match(src,/class="n51-hero"/);
+ assert.doesNotMatch(src,/n19-photo-main/);
+ assert.match(src,/icon\(\{eat:'food',outing:'garden',travel:'travel',hike:'mountain'\}\[id\]\)/);
  assert.match(src,/data-v16-invite/);
  assert.match(src,/setupTogetherJourney\(\{home,loadPlaces:loadCatalog\}\)/);
  assert.match(css,/\.n18-hero-art/);
@@ -90,8 +90,8 @@ test('모든 페이지의 실제 빌드 자산 URL이 v19로 버전 갱신된다
  const core=await read('scripts/build-core.js');
  const build=await read('scripts/build.js');
  for(const page of [home,companion,saved]) assert.match(page,/v18-premium\.css\?v=20261125-v44/);
- assert.match(home,/v12-direct-home\.js\?v=20261127-v49/);
- assert.match(companion,/app\.js\?v=20261127-v49/);
+ assert.match(home,/v12-direct-home\.js\?v=20261207-v50/);
+ assert.match(companion,/app\.js\?v=20261207-v50/);
  assert.match(build,/const CLIENT_VERSION = '20261125-v44'/);
  assert.match(core,/20261125-v44/);
 });

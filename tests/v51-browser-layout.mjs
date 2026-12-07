@@ -1,0 +1,58 @@
+// Headless Chrome from the CI runner; no npm dependencies or production data.
+import {spawn,execFileSync} from 'node:child_process';
+import {mkdtemp,readFile,mkdir,writeFile,rm} from 'node:fs/promises';
+import {tmpdir} from 'node:os';
+import {join} from 'node:path';
+import assert from 'node:assert/strict';
+const delay=ms=>new Promise(r=>setTimeout(r,ms));
+async function until(fn,ms=15000){const end=Date.now()+ms;let error;do{try{const r=await fn();if(r)return r}catch(e){error=e}await delay(180)}while(Date.now()<end);throw Error('Timed out: '+(error?.message||'condition not satisfied'))}
+const bin=process.env.CHROMIUM_PATH||['google-chrome','chromium','chromium-browser'].find(x=>{try{execFileSync('which',[x]);return true}catch{return false}});
+assert.ok(bin,'CI browser required');
+const dir=await mkdtemp(join(tmpdir(),'ng-v51-'));
+const chrome=spawn(bin,['--headless=new','--no-sandbox','--disable-dev-shm-usage','--remote-debugging-port=0','--user-data-dir='+dir,'about:blank'],{stdio:'ignore'});
+let ws;
+try{
+ const port=(await until(async()=>await readFile(join(dir,'DevToolsActivePort'),'utf8'))).split('\n')[0];
+ const tab=await (await fetch('http://127.0.0.1:'+port+'/json/new?about:blank',{method:'PUT'})).json();
+ ws=new WebSocket(tab.webSocketDebuggerUrl);
+ await new Promise((resolve,reject)=>{ws.addEventListener('open',resolve,{once:true});ws.addEventListener('error',reject,{once:true})});
+ let seq=0;const pending=new Map(),errors=[];
+ ws.addEventListener('message',event=>{const m=JSON.parse(event.data);if(m.id){const p=pending.get(m.id);if(p){clearTimeout(p.timer);pending.delete(m.id);m.error?p.reject(Error(m.error.message)):p.resolve(m.result)}}else if(m.method==='Runtime.exceptionThrown')errors.push(m.params.exceptionDetails.text+': '+(m.params.exceptionDetails.exception?.description||''))});
+ function call(method,params={}){return new Promise((resolve,reject)=>{const id=++seq;const timer=setTimeout(()=>{pending.delete(id);reject(Error('CDP timeout '+method))},15000);pending.set(id,{resolve,reject,timer});ws.send(JSON.stringify({id,method,params}))})}
+ async function ev(expression){const r=await call('Runtime.evaluate',{expression,returnByValue:true,awaitPromise:true});if(r.exceptionDetails)throw Error(r.exceptionDetails.exception?.description||r.exceptionDetails.text);return r.result.value}
+ async function go(path,selector){await call('Page.navigate',{url:'http://127.0.0.1:4173'+path});await until(()=>ev('document.readyState==="complete"&&!!document.querySelector('+JSON.stringify(selector)+')'))}
+ async function shot(name){const r=await call('Page.captureScreenshot',{format:'png',captureBeyondViewport:false});await writeFile('test-results/v51/'+name+'.png',Buffer.from(r.data,'base64'))}
+ await mkdir('test-results/v51',{recursive:true});
+ await until(async()=>(await fetch('http://127.0.0.1:4173/')).ok);
+ await call('Page.enable');await call('Runtime.enable');await call('Network.enable');
+ await call('Network.setBlockedURLs',{urls:['*supabase.co*','*supabase.com*','*geoapify.com*']});
+ for(const width of [320,390,430]){
+  await call('Emulation.setDeviceMetricsOverride',{width,height:844,deviceScaleFactor:1,mobile:true,screenWidth:width,screenHeight:844});
+  await go('/','.n51-hero');
+  await until(()=>ev('!!document.querySelector(".n21-place-card")'));
+  const info=await ev(`(()=>{const q=s=>document.querySelector(s),r=s=>q(s).getBoundingClientRect();return {width:document.documentElement.clientWidth,scrollWidth:document.documentElement.scrollWidth,hero:r(".n51-hero").height,search:r("#n14-place-browse").top,categories:r("#n16-invites").top,nav:r(".n12-nav").height,button:r(".n21-popular-action").height,tiles:q("#n16-invites").children.length}})()`);
+  console.log('HOME',width,JSON.stringify(info));
+  assert.ok(info.scrollWidth<=info.width+2,'home horizontal overflow '+width);
+  assert.ok(info.search<info.categories,'search above categories');
+  assert.ok(info.hero<240,'compact hero');assert.equal(info.tiles,4);assert.ok(info.button>=44,'interest tap target');
+  await shot('home-'+width);
+  await ev('document.querySelector("#n14-place-browse summary").click()');
+  await until(()=>ev('!!document.querySelector("#n12-grid .n12-card")'));
+  assert.ok(await ev('document.querySelector("#n14-place-browse").open'),'search opens');
+  await ev('document.querySelector("#n14-place-browse summary").click()');
+  await ev('document.querySelector("#n16-invites button").click()');
+  await until(()=>ev('!!document.querySelector("#n16-venues .n16-venue-card")'));
+  await ev('document.querySelector("#n16-venues [data-companion-interest]").click()');
+  await until(()=>ev('!!document.querySelector("dialog[open].n20-interest-dialog")'));
+  const dock=await ev(`(()=>{const d=document.querySelector("dialog[open]"),b=d.querySelector("[data-n13-next]"),a=d.getBoundingClientRect(),r=b.getBoundingClientRect();return {button:r.height,inside:r.bottom<=a.bottom+1&&r.top>=a.top,viewport:r.bottom<=innerHeight+1}})()`);
+  console.log('DIALOG',width,JSON.stringify(dock));assert.ok(dock.button>=44&&dock.inside&&dock.viewport,'interest action reachable');
+  await shot('interest-'+width);
+  await ev('document.querySelector("dialog[open] .close-dialog").click()');
+  await go('/community.html','#n45-community');await shot('community-'+width);
+  assert.ok(await ev('document.documentElement.scrollWidth<=document.documentElement.clientWidth+2'),'community horizontal overflow');
+  await go('/account.html','#n40-account');await shot('account-'+width);
+  assert.ok(await ev('document.documentElement.scrollWidth<=document.documentElement.clientWidth+2'),'account horizontal overflow');
+ }
+ assert.deepEqual(errors,[],'uncaught browser JS errors');
+ console.log('v51 local browser layout checks passed. Production database requests blocked; no signup or interest submissions.');
+}finally{ws?.close();chrome.kill();await delay(350);await rm(dir,{recursive:true,force:true,maxRetries:3}).catch(()=>{})}
