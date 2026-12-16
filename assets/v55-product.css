@@ -1,0 +1,159 @@
+/* v55 · NAGACHI product identity. Local assets, existing functionality intact.
+   Warm coral for the main decision, dark ink for utility, four approved activity colours. */
+:root {
+  --n55-action:#ad3f27;
+  --n55-action-pressed:#8c301e;
+  --n55-ink:#25292c;
+  --n55-line:#dedad5;
+  --n55-focus:#2457a7;
+}
+.n55-icon { flex:none; vertical-align:middle; }
+body[data-page=home].n12-ready .n52-hero-visual {
+  width:100%!important;
+  max-width:none!important;
+  border-radius:16px!important;
+}
+@media(min-width:761px){
+  body[data-page=home].n12-ready .n52-hero-visual {
+    aspect-ratio:auto!important;max-height:none!important;height:238px!important
+  }
+}
+body[data-page=home].n12-ready .n51-hero .n48-intro{
+  font-size:15px!important;font-weight:600!important;line-height:1.45!important;
+  margin:9px 0 2px!important;color:var(--n55-ink)!important
+}
+body[data-page=home].n12-ready .n15-place-drawer{
+  margin-bottom:10px!important;border-color:#dcdedc!important;border-radius:14px!important;background:#f7f7f5!important
+}
+body[data-page=home].n12-ready .n15-place-drawer>summary{
+  min-height:50px!important;padding:10px 13px!important;flex-wrap:nowrap!important;
+}
+body[data-page=home].n12-ready .n52-shortcuts{
+  display:grid!important;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);
+  align-items:stretch;max-width:none!important;width:100%!important;gap:8px!important;margin:0 0 18px!important
+}
+body[data-page=home].n12-ready .n52-shortcuts .n35-recommend-link.n51-recommend,
+body[data-page=home].n12-ready .n52-shortcuts .n49-program-link{
+  display:flex!important;align-items:center!important;justify-content:flex-start!important;
+  min-height:58px!important;width:100%!important;gap:7px!important;padding:9px 11px!important;
+  border-radius:12px!important;margin:0!important;box-shadow:none!important;font-weight:750!important;
+  font-size:15px!important;line-height:1.25!important;text-decoration:none!important;box-sizing:border-box;white-space:normal
+}
+body[data-page=home].n12-ready .n52-shortcuts .n35-recommend-link.n51-recommend{
+  background:var(--n55-action)!important;border:1px solid var(--n55-action)!important;color:white!important
+}
+body[data-page=home].n12-ready .n52-shortcuts .n49-program-link{
+  background:#fff!important;border:1px solid #c9bdb4!important;color:#57382c!important
+}
+body[data-page=home].n12-ready .n52-shortcuts :is(.n35-recommend-link,.n49-program-link) .n55-icon{
+  display:block!important;flex:0 0 auto;width:21px!important;height:21px!important;color:inherit!important
+}
+body[data-page=home].n12-ready .n52-shortcuts :is(.n35-recommend-link,.n49-program-link) .n55-icon:last-child{
+  width:15px!important;height:15px!important;margin-left:auto!important
+}
+body[data-page=home].n12-ready .n52-shortcuts .n35-recommend-link b{
+  font:inherit;min-width:0;color:inherit!important;word-break:keep-all
+}
+body[data-page=home].n12-ready .n52-shortcuts .n49-program-link strong{
+  font:inherit;min-width:0;color:inherit!important;word-break:keep-all
+}
+body[data-page=home].n12-ready .n29-discover{margin:0 0 18px!important}
+body[data-page=home].n12-ready .n29-discover .n29-section-head{gap:8px!important;margin-bottom:12px!important}
+body[data-page=home].n12-ready .n29-discover .n29-region select{
+  min-height:44px!important;border:1px solid #d9d6d0!important;border-radius:9px!important
+}
+body[data-page=home].n12-ready .n29-discover .n28-quick-categories{
+  display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:9px!important;max-width:none!important
+}
+body[data-page=home].n12-ready .n29-discover .n28-quick-category{
+  flex-direction:row-reverse!important;justify-content:space-between!important;align-items:center!important;
+  min-height:81px!important;gap:5px!important;padding:8px 12px!important;
+  border:1px solid transparent!important;border-radius:15px!important;font-size:17px!important;font-weight:800!important;
+  color:var(--tile-ink)!important;box-shadow:none!important;position:relative;overflow:hidden
+}
+body[data-page=home].n12-ready .n29-discover .n28-quick-category img{
+  display:block!important;width:65px!important;height:65px!important;object-fit:contain!important;
+  flex:0 0 auto;max-width:52%;mix-blend-mode:multiply
+}
+body[data-page=home].n12-ready .n29-discover .n28-quick-category span{
+  white-space:nowrap;font-size:inherit!important;color:inherit!important
+}
+body[data-page=home].n12-ready .n29-discover .n28-quick-category[aria-pressed=true]{
+  border-color:var(--tile-ink)!important;outline:2px solid var(--tile-ink)!important;outline-offset:-2px!important
+}
+body[data-page=home].n12-ready .n29-discover .n28-quick-category[aria-pressed=true]::after{
+  right:4px!important;top:4px!important;width:19px!important;height:19px!important;border:2px solid white
+}
+body[data-page=home].n12-ready .n29-discover .n28-quick-category:focus-visible{
+  outline:3px solid var(--n55-focus)!important;outline-offset:2px!important
+}
+@media(min-width:761px){
+  body[data-page=home].n12-ready .n29-discover .n28-quick-categories{grid-template-columns:repeat(4,minmax(0,1fr))!important}
+}
+@media(max-width:360px){
+  body[data-page=home].n12-ready .n52-shortcuts{gap:6px!important}
+  body[data-page=home].n12-ready .n52-shortcuts :is(.n35-recommend-link,.n49-program-link){padding:8px 6px!important;gap:5px!important;font-size:14px!important}
+  body[data-page=home].n12-ready .n52-shortcuts :is(.n35-recommend-link,.n49-program-link) .n55-icon:last-child{width:12px!important;height:12px!important}
+  body[data-page=home].n12-ready .n29-discover .n28-quick-category{font-size:16px!important;padding:7px 9px!important;min-height:72px!important}
+  body[data-page=home].n12-ready .n29-discover .n28-quick-category img{width:56px!important;height:56px!important}
+}
+/* Same action system throughout discovery, member cards and interest sheets. */
+body .n21-popular .n21-place-card .n21-popular-action,
+body .n16-venue-card .n16-venue-together,
+body .n22-public-bottom button,
+body .n12-card .n13-card-companion,
+dialog.n20-interest-dialog .survey .button.primary:is(.n18-next,.n20-submit-interest){
+  background:var(--n55-action)!important;color:#fff!important;border-color:var(--n55-action)!important;
+  border-radius:12px!important;font-weight:750!important;min-height:48px!important;box-shadow:none!important
+}
+body .n21-popular .n21-place-card .n21-popular-action span{color:white!important;font-size:18px!important}
+body .n21-popular .n21-place-card .n21-popular-action:active,
+body[data-page=home].n12-ready .n52-shortcuts .n35-recommend-link.n51-recommend:active{
+  background:var(--n55-action-pressed)!important
+}
+body .n21-popular .n21-place-card .n21-popular-action .n55-icon{width:18px;height:18px}
+body .n30-save.save-icon{border:0!important;background:#fff!important}
+body .n30-save.save-icon.is-saved{background:#fff0e8!important;color:var(--n55-action)!important}
+body .n30-save.save-icon.is-saved svg{fill:currentColor!important}
+body .n30-header-actions :is(button,a){
+  background:#f5f4f1!important;border-radius:50%!important;border:1px solid #eeeae5!important;color:var(--n55-ink)!important
+}
+body .n30-header-actions .n55-icon{width:24px!important;height:24px!important}
+body :is(.n12-nav,.n-mobile-nav) :is(a,button){
+  min-height:48px!important;gap:2px!important;border-radius:0!important;background:transparent!important
+}
+body :is(.n12-nav,.n-mobile-nav) .n55-icon{
+  box-sizing:content-box!important;width:24px!important;height:24px!important;
+  padding:2px 8px!important;border-radius:18px;stroke-width:2.1!important
+}
+body :is(.n12-nav,.n-mobile-nav) .is-active{background:transparent!important;color:var(--n55-action)!important}
+body :is(.n12-nav,.n-mobile-nav) .is-active .n55-icon{background:#ffe8dd!important;color:var(--n55-action)!important}
+body :is(.n12-nav,.n-mobile-nav) .is-active span{font-weight:800!important}
+body :is(.n12-nav,.n-mobile-nav) span{font-size:12px!important;line-height:1.25!important}
+body :is(.n52-shortcuts,.n12-nav,.n-mobile-nav,.n30-header-actions) :is(a,button):focus-visible{
+  outline:3px solid var(--n55-focus)!important;outline-offset:2px!important
+}
+@media(prefers-reduced-motion:reduce){body .n52-shortcuts a,body .n28-quick-category{transition:none!important}}
+
+body[data-page=home].n12-ready .n52-shortcuts .n49-program-link[hidden]{display:none!important}
+
+/* Refined after inspecting the first actual 320/390px screenshots. Keep recommendations near first fold. */
+body[data-page=home].n12-ready .n52-shortcuts{margin-bottom:8px!important}
+body[data-page=home].n12-ready .n29-discover{padding:4px 0 5px!important;margin:0 0 6px!important}
+body[data-page=home].n12-ready .n29-discover .n29-section-head{flex-wrap:nowrap!important;gap:5px!important;margin-bottom:7px!important}
+body[data-page=home].n12-ready .n29-section-head h2{font-size:20px!important;word-break:keep-all}
+body[data-page=home].n12-ready .n29-region select{max-width:105px!important}
+body[data-page=home].n12-ready .n29-discover .n28-quick-category{min-height:73px!important;padding:6px 11px!important}
+body[data-page=home].n12-ready .n29-discover .n28-quick-category img{width:60px!important;height:60px!important}
+body[data-page=home].n12-ready .n21-popular{padding-top:10px!important;margin-top:6px!important}
+body :is(.n12-nav,.n-mobile-nav) :is(a,button){padding-inline:0!important;min-width:0}
+body :is(.n12-nav,.n-mobile-nav) span{white-space:nowrap!important;word-break:keep-all!important;letter-spacing:-.025em}
+@media(max-width:360px){
+  body[data-page=home].n12-ready .n29-section-head h2{font-size:18px!important}
+  body[data-page=home].n12-ready .n29-discover .n28-quick-category{min-height:68px!important;padding:5px 8px!important}
+  body[data-page=home].n12-ready .n29-discover .n28-quick-category img{width:56px!important;height:56px!important}
+  body[data-page=home].n12-ready .n52-shortcuts :is(.n35-recommend-link,.n49-program-link) .n55-icon:last-child{display:none!important}
+  body[data-page=home].n12-ready .n52-shortcuts :is(.n35-recommend-link b,.n49-program-link strong){white-space:nowrap!important}
+  body :is(.n12-nav,.n-mobile-nav){padding-inline:3px!important;column-gap:0!important}
+  body :is(.n12-nav,.n-mobile-nav) span{font-size:11.5px!important}
+}

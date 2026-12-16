@@ -71,7 +71,7 @@ export function setupPopularFirst({home,loadPlaces,scrollToInvites}){
   const view=choosePopularView({places,activities});
   target.dataset.view=view;
   setExpanded(false);
-  if(heroLabel)heroLabel.textContent=view==='discovery'?'추천 동행 보기':'지금 인기 있는 동행 보기';
+  if(heroLabel)heroLabel.textContent=view==='discovery'?'추천 동행 보기':'인기 동행 보기';
   if(view==='places'){
     heading.textContent=(region?region+' · ':'')+'지금 인기 있는 동행';
     sub.textContent='지금 가장 많은 관심을 받고 있는 동행을 만나보세요.';
