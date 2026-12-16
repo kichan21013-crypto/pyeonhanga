@@ -15,9 +15,9 @@ test('v49 dialog content scrolls separately from both actions; explicit consent 
  assert.match(app,/analyticsEnabled&&form\.elements\.consent\.checked&&/);
  assert.match(app,/if\(!success\)\{/);
 });
-test('v49 actual public programmes first, no false programme link for empty/error results',async()=>{
+test('v49 actual public programmes first, reachable programme section distinguishes empty and error results',async()=>{
  const home=await read('assets/v12-direct-home.js'),pub=await read('assets/v22-public-programs.js');
- assert.match(home,/class="n49-program-link" href="#n22-public-programs" hidden/);
+ assert.match(home,/class="n49-program-link" href="#n22-public-programs">/);
  assert.match(home,/querySelector\('#n16-journey'\)\.after\(home\.querySelector\('#n22-public-programs'\)\)/);
  assert.match(pub,/programLink\.hidden=false/);
  assert.match(pub,/load\(\)\.catch\(\(\)=>\{section\.hidden=false;if\(programLink\)programLink\.hidden=false;setStatus/);

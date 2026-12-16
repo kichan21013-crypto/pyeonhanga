@@ -7,7 +7,7 @@ import { fetchPublicInterestCounts, fetchPopularCompanionPlaces } from './v19-co
 import { POPULAR_ACTIVITIES, normalizePopularPlaces, rankPopularActivities,choosePopularView } from './v21-popular-model.js';
 const $=(s,root=document)=>root.querySelector(s);
 const labelFor=id=>POPULAR_ACTIVITIES.find(a=>a.id===id);
-const bottomLine='<p class="n21-real-note">최근 90일 관심 표현 기준 · 실제 참가 인원 아님</p>';
+const bottomLine='<p class="n21-real-note">최근 90일 동의·저장된 관심 기준 · 실제 참가 인원 아님</p>';
 const categoryLabel={food:'맛집',outing:'나들이',travel:'여행',hike:'산행'};
 const headlineSuffix={food:' 함께 가요',outing:' 산책 동행',travel:' 나들이 동행',hike:' 산행 동행'};
 function placeCard(entry,index=0){
