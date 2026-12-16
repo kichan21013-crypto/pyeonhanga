@@ -136,3 +136,24 @@ body :is(.n52-shortcuts,.n12-nav,.n-mobile-nav,.n30-header-actions) :is(a,button
 @media(prefers-reduced-motion:reduce){body .n52-shortcuts a,body .n28-quick-category{transition:none!important}}
 
 body[data-page=home].n12-ready .n52-shortcuts .n49-program-link[hidden]{display:none!important}
+
+/* Refined after inspecting the first actual 320/390px screenshots. Keep recommendations near first fold. */
+body[data-page=home].n12-ready .n52-shortcuts{margin-bottom:8px!important}
+body[data-page=home].n12-ready .n29-discover{padding:4px 0 5px!important;margin:0 0 6px!important}
+body[data-page=home].n12-ready .n29-discover .n29-section-head{flex-wrap:nowrap!important;gap:5px!important;margin-bottom:7px!important}
+body[data-page=home].n12-ready .n29-section-head h2{font-size:20px!important;word-break:keep-all}
+body[data-page=home].n12-ready .n29-region select{max-width:105px!important}
+body[data-page=home].n12-ready .n29-discover .n28-quick-category{min-height:73px!important;padding:6px 11px!important}
+body[data-page=home].n12-ready .n29-discover .n28-quick-category img{width:60px!important;height:60px!important}
+body[data-page=home].n12-ready .n21-popular{padding-top:10px!important;margin-top:6px!important}
+body :is(.n12-nav,.n-mobile-nav) :is(a,button){padding-inline:0!important;min-width:0}
+body :is(.n12-nav,.n-mobile-nav) span{white-space:nowrap!important;word-break:keep-all!important;letter-spacing:-.025em}
+@media(max-width:360px){
+  body[data-page=home].n12-ready .n29-section-head h2{font-size:18px!important}
+  body[data-page=home].n12-ready .n29-discover .n28-quick-category{min-height:68px!important;padding:5px 8px!important}
+  body[data-page=home].n12-ready .n29-discover .n28-quick-category img{width:56px!important;height:56px!important}
+  body[data-page=home].n12-ready .n52-shortcuts :is(.n35-recommend-link,.n49-program-link) .n55-icon:last-child{display:none!important}
+  body[data-page=home].n12-ready .n52-shortcuts :is(.n35-recommend-link b,.n49-program-link strong){white-space:nowrap!important}
+  body :is(.n12-nav,.n-mobile-nav){padding-inline:3px!important;column-gap:0!important}
+  body :is(.n12-nav,.n-mobile-nav) span{font-size:11.5px!important}
+}

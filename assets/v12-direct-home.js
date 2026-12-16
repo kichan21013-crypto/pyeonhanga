@@ -11,7 +11,7 @@ import { BROWSE_CATEGORIES, toggleBrowseCategory, createBrowseFilters, browseHea
 import { TOGETHER_REGIONS, MEAL_TAGS } from './v16-together-model.js';
 import { setupTogetherJourney } from './v16-together.js?v=20261127-v49';
 import { setupGroupExperience } from './v19-group-ui.js?v=20261125-v44';
-import { setupPopularFirst } from './v21-popular-first.js?v=20261126-v48&ui=v54';
+import { setupPopularFirst } from './v21-popular-first.js?v=20261126-v48&ui=v55';
 import { setupPublicPrograms } from './v22-public-programs.js?v=20261207-v50&ui=v54';
 
 // Ordinary home entry starts at the top; preserve explicit detail/companion deep links.
@@ -207,7 +207,7 @@ function setupHome() {
     '<a class="n16-hero-cta n35-recommend-link n51-recommend" href="#n21-popular">' + productIcon('people') + '<b data-n30-hero-label>추천 동행 보기</b>' + productIcon('forward') + '</a>' +
     '<a class="n49-program-link" href="#n22-public-programs">'+productIcon('calendar')+'<strong>나가치 모임</strong>'+productIcon('forward')+'</a>' +
     '<section class="n16-invites-section n29-discover" aria-labelledby="n16-invites-title">'+
-    '<div class="n29-section-head"><h2 id="n16-invites-title">어떤 동행을 찾으세요?</h2><label class="n29-region">지역 <select id="n29-region" aria-label="희망 지역"><option value="">전체 지역</option>'+TOGETHER_REGIONS.map(region=>'<option value="'+region+'">'+region+'</option>').join('')+'</select></label></div>'+
+    '<div class="n29-section-head"><h2 id="n16-invites-title">어떤 동행을 찾으세요?</h2><label class="n29-region"><select id="n29-region" aria-label="희망 지역"><option value="">전체 지역</option>'+TOGETHER_REGIONS.map(region=>'<option value="'+region+'">'+region+'</option>').join('')+'</select></label></div>'+
     '<div class="n28-quick-categories" id="n16-invites" role="group" aria-label="원하는 동행 찾기">'+quickCategories+'</div></section>'+
     '<section class="n21-popular" id="n21-popular" aria-labelledby="n21-popular-heading">' +
     '<div class="n21-popular-top"><div>' +
