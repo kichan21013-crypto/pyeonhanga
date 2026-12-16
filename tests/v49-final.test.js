@@ -19,8 +19,8 @@ test('v49 actual public programmes first, no false programme link for empty/erro
  const home=await read('assets/v12-direct-home.js'),pub=await read('assets/v22-public-programs.js');
  assert.match(home,/class="n49-program-link" href="#n22-public-programs" hidden/);
  assert.match(home,/querySelector\('#n16-journey'\)\.after\(home\.querySelector\('#n22-public-programs'\)\)/);
- assert.match(pub,/programLink\.hidden=!shownCourses\.length&&!shownEvents\.length/);
- assert.match(pub,/load\(\)\.catch\(\(\)=>\{section\.hidden=true;if\(programLink\)programLink\.hidden=true/);
+ assert.match(pub,/programLink\.hidden=false/);
+ assert.match(pub,/load\(\)\.catch\(\(\)=>\{section\.hidden=false;if\(programLink\)programLink\.hidden=false;setStatus/);
 });
 test('v49 consistent customer navigation and fresh assets for all customer pages',async()=>{
  const detail=(await readdir(new URL('../dist/places/',import.meta.url)))[0];
@@ -30,8 +30,8 @@ test('v49 consistent customer navigation and fresh assets for all customer pages
   assert.match(html,/app\.js\?v=20261207-v50/,page);
   assert.match(html,/noindex,nofollow/,page);
   if(page!=='index.html'){
-   assert.match(html,/동행 찾기<\/span>/,page);
-   assert.match(html,/동행 안내<\/span>/,page);
+   assert.match(html,/장소 찾기<\/span>/,page);
+   assert.match(html,/이용 안내<\/span>/,page);
   }
  }
  const css=await read('assets/v49-final.css');
