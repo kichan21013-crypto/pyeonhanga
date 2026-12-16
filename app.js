@@ -128,11 +128,12 @@ function companionDialog(p, trigger = null, program = null) {
   dialog.setAttribute('aria-labelledby','survey-title');
   let responseId;
   const safe=value=>escapeHtml(value);
+  const artFor={food:'eat',outing:'outing',travel:'travel',hike:'hike'};
   const activityCards=GROUP_ACTIVITIES.map((item,i)=>
     '<label class="n19-activity-choice" for="n19-activity-'+i+'">' +
     '<input type="checkbox" id="n19-activity-'+i+'" name="activity-interest" value="'+item.id+'" '+
       (item.id===initialActivity?'checked ':'')+'>' +
-    '<span><strong>'+safe(item.label)+'</strong><small>선택</small></span></label>'
+    '<span><img class="n54-choice-art" src="/assets/v54-art-'+artFor[item.id]+'.svg" width="40" height="40" alt=""><strong>'+safe(item.label)+'</strong><small>선택</small></span></label>'
   ).join('');
   const radio=(name,title,cls='')=>'<fieldset class="n18-field n18-field-'+name+'"><legend>'+title+'</legend>' +
     '<div class="n18-options '+cls+'">'+choices[name].map((v,i)=>
@@ -154,7 +155,7 @@ function companionDialog(p, trigger = null, program = null) {
         '<div class="n13-survey-step" data-n13-step="1"><div class="n49-step-scroll">' +
           radio('age','어느 연령대이세요?','n18-age-grid') +
           '<fieldset class="n19-multi-field"><legend>함께 해보고 싶은 건?</legend>' +
-          '<p>끌리는 건 여러 개 골라도 괜찮아요.</p>' +
+          '<p>선택한 장소의 활동을 미리 골랐어요. 원하면 바꿀 수 있어요.</p>' +
           '<div class="n19-activity-options">'+activityCards+'</div>' +
           '<div class="n19-chosen-status" role="status">선택한 취향 <strong id="n19-choice-total">1개</strong></div></fieldset></div>' +
           '<div class="n49-step-actions"><p class="n20-first-status" role="status" aria-live="polite"></p>' +
@@ -166,7 +167,7 @@ function companionDialog(p, trigger = null, program = null) {
           '<p>관심을 남겨주시면 모임을 준비할 때 참고할게요.</p>' +
           '<span id="n20-interest-summary" class="n20-interest-summary"></span>' +
           '<p id="n20-interest-people" class="n20-interest-people" role="status">관심 인원을 확인하고 있어요.</p></div>' +
-          '<details class="n50-optional"><summary>희망 모임 구성 (선택)</summary><p>기본값은 성별·인원 상관없음입니다. 원하면 변경해 주세요.</p>'+radio('preference','어떤 분들이 편하세요?','n18-pref-grid') +
+          '<details class="n54-extra"><summary>추가로 알려주기 (선택)</summary><details class="n50-optional"><summary>희망 모임 구성 (선택)</summary><p>기본값은 성별·인원 상관없음입니다. 원하면 변경해 주세요.</p>'+radio('preference','어떤 분들이 편하세요?','n18-pref-grid') +
           radio('group_size','함께한다면 몇 명이 좋으세요?','n18-group-grid')+'</details>' +
           '<details class="n20-optional-fee"><summary>향후 서비스비 의견 <span>선택 사항</span></summary>' +
           '<div class="n20-fee-content">'+radio('willingness','서비스비에 대한 생각','n18-fee-grid') +
@@ -174,7 +175,7 @@ function companionDialog(p, trigger = null, program = null) {
           '<label class="n19-updates-optin"><input type="checkbox" name="updates" value="yes" '+
             (!analyticsEnabled?'disabled ':'')+'><span><strong>모임 소식 보기 (선택)</strong>' +
             '<small>카카오 로그인 후 내 계정에서 일정 소식을 확인해요. ' +
-              '문자·이메일·푸시 없음. 언제든 해지할 수 있어요.</small></span></label>' +
+              '문자·이메일·푸시 없음. 언제든 해지할 수 있어요.</small></span></label></details>' +
           '</div><div class="n20-action-dock">' +
           '<label class="n13-consent n18-consent"><input type="checkbox" name="consent" value="yes" required>' +
             '<span>선택한 연령대·취향과 익명 식별값을 관심 집계에 사용하는 데 동의합니다. ' +

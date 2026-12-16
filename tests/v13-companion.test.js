@@ -58,7 +58,7 @@ test('2단계 설문은 익명/동의/저장결과/실패를 명확히 표시한
   assert.match(src,/response_id:responseId/);
   assert.match(src,/await recordConsentedSurvey/);
   assert.match(src,/저장하지 못했어요/);
-  assert.match(src,/관심이 서버에 저장됐어요/);
+  assert.match(src,/관심을 남겼어요\. 모임 참가 신청은 아직 아니에요/);
   assert.match(src,/선택한 내용은 아직 저장되지 않았습니다/);
   assert.match(src,/어느 연령대이세요\?/);
   assert.match(styles,/\.n13-survey-step\[hidden\]/);

@@ -19,3 +19,10 @@ test('v54 new design layer preserves approved illustrations and local free infra
  for(const path of ['dist/index.html','dist/account.html','dist/saved.html','dist/companion.html']){
  const html=await read(path);assert.match(html,/v54-commercial\.css\?v=20261216-v54/);assert.match(html,/noindex,nofollow/);}
 });
+
+test('original vector artwork is local, safe and visible in the interest dialog; prior approved assets remain',async()=>{
+ for(const id of ['eat','outing','travel','hike']){
+  const a=await read('assets/v54-art-'+id+'.svg');assert.match(a,/viewBox="0 0 96 96"/);assert.doesNotMatch(a,/<script|<foreignObject|href=/i);assert.equal(a,await read('dist/assets/v54-art-'+id+'.svg'));
+ }
+ const app=await read('app.js');assert.match(app,/n54-choice-art/);assert.match(app,/class="n54-extra"/);assert.match(await read('dist/design-review.html'),/noindex,nofollow/);
+});
