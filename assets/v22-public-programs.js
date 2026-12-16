@@ -57,6 +57,8 @@ export function setupPublicPrograms({home,loadPlaces}){
  const section=$('#n22-public-programs',home);
  if(!section)return;
  const programLink=$('.n49-program-link',home);
+ const programStatus=section.querySelector('[data-n54-program-status]');
+ const setStatus=(message)=>{if(programStatus){programStatus.textContent=message;programStatus.hidden=!message;}};
  const list=$('#n22-public-course-list',home);
  const meetups=$('#n22-public-meetups',home);
  let mine=new Set(),openIds=new Set(),ready=false,busy=false;
@@ -121,10 +123,12 @@ export function setupPublicPrograms({home,loadPlaces}){
      ['food','hike','outing','travel'].includes(m.activity)&&
      m.stage==='announced'&&typeof m.title==='string'&&typeof m.intro==='string');
   openIds=new Set(shownEvents.filter(m=>!m.meet_at||new Date(m.meet_at).getTime()>Date.now()).map(m=>Number(m.id)));
-  if(programLink)programLink.hidden=!shownCourses.length&&!shownEvents.length;
+  if(programLink)programLink.hidden=false;
+  const listingsReady=courseRes.ok&&Array.isArray(courseRes.data)&&meetRes.ok&&Array.isArray(meetRes.data);
+  setStatus(!listingsReady?'모임 소식을 불러오지 못했어요. 잠시 후 다시 확인해 주세요.':!shownCourses.length&&!shownEvents.length?'아직 공개된 모임이 없어요. 가고 싶은 곳에 관심을 남겨주세요.':'');
   const popular=$('#n21-popular',home);if(popular&&shownEvents.length)popular.before(section);
   if(!shownCourses.length&&!shownEvents.length&&!storedToken()&&!accountToken()){
-   section.hidden=true;return;
+   section.hidden=false;return;
   }
   list.innerHTML=shownCourses.length?shownCourses.map(courseCard).join(''):'';
   const courseLabel=section.querySelector('[data-n50-course-label]');if(courseLabel)courseLabel.hidden=!shownCourses.length;
@@ -183,5 +187,5 @@ export function setupPublicPrograms({home,loadPlaces}){
   home.querySelector('[data-v16-invite="'+button.dataset.n22OpenActivity+'"]')?.click();
  });
  document.addEventListener('nagachi:interest-saved',()=>{ /* public listing does not expose individual responses */ });
- load().catch(()=>{section.hidden=true;if(programLink)programLink.hidden=true;});
+ load().catch(()=>{section.hidden=false;if(programLink)programLink.hidden=false;setStatus('모임 소식을 불러오지 못했어요. 잠시 후 다시 확인해 주세요.');});
 }

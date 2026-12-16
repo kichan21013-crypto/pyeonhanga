@@ -58,7 +58,7 @@ test('실제 홈페이지는 짧은 히어로 직후 단일 카테고리 → 인
  assert.match(ui,/data-companion-interest/);
  assert.match(ui,/button\.click\(\)/);
  assert.match(ui,/나가치 추천 동행/);
- assert.match(ui,/추천 후보 · 실제 모집 중인 모임은 아닙니다/);
+ assert.match(ui,/추천 장소이며 아직 모집 중인 모임은 아니에요/);
  assert.match(css,/min-height:216px!important/);
  assert.match(css,/n21-popular-rail/);
 });
@@ -74,7 +74,7 @@ test('인기 표시의 근거는 최근 90일 실제 설문, 5개 이상 서로 
  assert.match(sql,/grant execute on function public\.nagachi_public_popular_places\(\) to anon/);
  assert.doesNotMatch(sql,/returns table\([^)]*(session_id|age|willingness|email)/i);
  assert.match(client,/companionRpc\('nagachi_public_popular_places'\)/);
- assert.match(ui,/실제 모집 인원 아님/);
+ assert.match(ui,/실제 참가 인원 아님/);
  assert.match(ui,/동의·저장된 관심/);
  assert.doesNotMatch(ui,/(가상 인원|Math\.random\(\)|하트 수 999|모집 확정된 모임)/);
 });
