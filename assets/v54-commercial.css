@@ -22,7 +22,7 @@ body .n20-interest-dialog .n18-privacy-note{font-size:12px!important;color:#5961
 body .n20-interest-dialog .n13-back{font-size:14px!important}
 body .n21-popular-card .n21-popular-content{min-height:0!important;padding-bottom:10px!important}
 body .n21-popular-card .n21-popular-action{margin-bottom:0!important}
-@media(max-width:760px){dialog.n13-survey-dialog.n18-preference-dialog.n20-interest-dialog[open]{height:min(720px,calc(100dvh - 24px));max-height:min(720px,calc(100dvh - 24px))!important}
+@media(max-width:760px){dialog.n13-survey-dialog.n18-preference-dialog.n20-interest-dialog[open]{height:auto;max-height:min(720px,calc(100dvh - 24px))!important}
 body .n20-interest-dialog .n19-dialog-content{padding:12px!important}
 body .n20-interest-dialog .n18-dialog-eyebrow{font-size:12px!important}
 body .n20-interest-dialog .n18-privacy-note{display:none}
@@ -84,3 +84,6 @@ body .n12-nav span,body .n-mobile-nav span{font-size:12px!important;font-weight:
 .n54-photo-review figure{margin:0;border:1px solid #e2e5e9;border-radius:14px;overflow:hidden;background:white}
 .n54-photo-review img{display:block;width:100%;aspect-ratio:2.2;object-fit:contain;background:#f5f6f8}
 .n54-photo-review figcaption{padding:10px;font-size:14px;color:#20252d;line-height:1.45}
+
+/* Fit the visible step to its content on mobile; expanded options still scroll above the pinned actions. */
+@media(max-width:760px){body .n20-interest-dialog .n49-step-scroll{flex:0 1 auto;min-height:0;overflow-y:auto}}
