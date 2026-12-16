@@ -78,3 +78,9 @@ body #n22-public-programs{scroll-margin-top:84px}
 body .n12-nav :is(a,button),body .n-mobile-nav a{min-height:48px!important}
 body .n12-nav span,body .n-mobile-nav span{font-size:12px!important;font-weight:650!important}
 @media(max-width:360px){body[data-page=home].n12-ready .n21-popular-card.n21-place-card .n21-popular-content{padding:8px!important}body[data-page=home].n12-ready .n21-popular-card.n21-place-card .n21-popular-content h3{font-size:14px!important}body[data-page=home].n12-ready .n21-popular-card.n21-place-card .n21-popular-action{font-size:13px!important}}
+
+/* Before/after and sharing assets; review only. */
+.n54-photo-review{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:12px;margin:12px 0 24px}
+.n54-photo-review figure{margin:0;border:1px solid #e2e5e9;border-radius:14px;overflow:hidden;background:white}
+.n54-photo-review img{display:block;width:100%;aspect-ratio:2.2;object-fit:contain;background:#f5f6f8}
+.n54-photo-review figcaption{padding:10px;font-size:14px;color:#20252d;line-height:1.45}

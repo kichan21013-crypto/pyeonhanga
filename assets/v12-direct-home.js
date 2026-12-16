@@ -202,7 +202,7 @@ function setupHome() {
     '<button type="button" class="n28-quick-category" data-v16-invite="'+id+'" aria-pressed="false"><img src="/assets/v28-'+id+'.webp" width="112" height="112" alt="" decoding="async"><span>'+label+'</span></button>'
   ).join('');
   home.innerHTML =
-    '<section class="n51-hero" aria-labelledby="n16-home-title"><div class="n52-hero-visual"><img src="/assets/v38-hero.webp" width="720" height="480" alt="" fetchpriority="high" decoding="async"><h1 id="n16-home-title">가고 싶은 곳, 함께할 사람.</h1><small class="n52-image-credit">AI 제작 이미지</small></div><p class="n48-intro"><strong>나가치가 취향이 맞는 사람들의 소모임을 직접 준비해요.</strong></p></section>' +
+    '<section class="n51-hero" aria-labelledby="n16-home-title"><div class="n52-hero-visual"><img src="/assets/v54-group-hero.webp" width="960" height="438" alt="" fetchpriority="high" decoding="async"><h1 id="n16-home-title">가고 싶은 곳, 함께할 사람.</h1><small class="n52-image-credit">AI 제작 이미지</small></div><p class="n48-intro"><strong>나가치가 취향이 맞는 사람들의 소모임을 직접 준비해요.</strong></p></section>' +
     '<a class="n16-hero-cta n35-recommend-link n51-recommend" href="#n21-popular">' + icon('people') + ' <b data-n30-hero-label>추천 동행 보기</b> <span aria-hidden="true">→</span></a>' +
     '<a class="n49-program-link" href="#n22-public-programs"><strong>나가치 모임</strong><span aria-hidden="true">→</span></a>' +
     '<section class="n16-invites-section n29-discover" aria-labelledby="n16-invites-title">'+

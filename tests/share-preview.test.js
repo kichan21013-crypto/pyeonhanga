@@ -7,14 +7,16 @@ test('공유 미리보기는 공개 HTTPS 이미지 URL과 최신 동행 소개�
  const origin=(process.env.SITE_URL||process.env.CF_PAGES_URL||'https://pyeonhanga.kichan21013.workers.dev').replace(/\/$/,'');
  const meta=key=>html.match(new RegExp('<meta property="'+key+'" content="([^"]+)"'))?.[1];
  assert.equal(meta('og:url'),origin+'/');
- assert.equal(meta('og:image'),origin+'/assets/nagachi-share-v49.jpg');
+ assert.equal(meta('og:image'),origin+'/assets/nagachi-share-v54.jpg');
  assert.equal(meta('og:image:type'),'image/jpeg');
+ assert.match(meta('og:image:alt'),/AI 제작 이미지/);
  assert.equal(meta('og:image:width'),'1200');
  assert.equal(meta('og:image:height'),'630');
  assert.equal(meta('og:title'),'나가치 — 가고 싶은 곳, 함께할 사람');
  assert.match(meta('og:description'),/나가치가 함께할 소모임을 직접 기획해요/);
  assert.match(html,/noindex,nofollow/);
- const img=await readFile(new URL('../dist/assets/nagachi-share-v49.jpg',import.meta.url));
+ const img=await readFile(new URL('../dist/assets/nagachi-share-v54.jpg',import.meta.url));
+ assert.deepEqual(img,await readFile(new URL('../assets/nagachi-share-v54.jpg',import.meta.url)));
  assert.equal(img.readUInt16BE(0),0xffd8,'JPEG signature');
  // JPEG frame segment confirms the static image's actual dimensions.
  let offset=2,frame=null;
