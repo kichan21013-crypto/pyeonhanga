@@ -1,0 +1,21 @@
+import test from 'node:test';import assert from 'node:assert/strict';import {readFile} from 'node:fs/promises';
+const read=p=>readFile(new URL('../'+p,import.meta.url),'utf8');
+test('v54 explicit consent is placed before submit in the visible action dock, not in the scrolling options',async()=>{
+ const app=await read('app.js'), start=app.indexOf("'<div class=\"n13-survey-step n20-last-step\"");
+ const end=app.indexOf("'</form>'",start),step=app.slice(start,end);
+ assert.ok(start>=0&&end>start);
+ const dock=step.indexOf('class="n20-action-dock"'),consent=step.indexOf('name="consent"'),submit=step.indexOf('type="submit"');
+ assert.ok(dock>=0&&consent>dock&&submit>consent);
+ assert.match(step,/name="consent" value="yes" required/);
+ assert.doesNotMatch(step,/name="consent"[^>]*checked/);
+ assert.match(app,/analyticsEnabled&&form\.elements\.consent\.checked&&/);
+ assert.match(app,/if\(!success\)/);
+ assert.match(step,/무료 관심 등록 · 참가 신청 아님/);
+});
+test('v54 new design layer preserves approved illustrations and local free infrastructure',async()=>{
+ const home=await read('assets/v12-direct-home.js'),css=await read('assets/v54-commercial.css');
+ assert.match(home,/v28-'/);assert.match(home,/v38-hero.webp/);
+ assert.doesNotMatch(css,/@import|https?:\/\//);
+ for(const path of ['dist/index.html','dist/account.html','dist/saved.html','dist/companion.html']){
+ const html=await read(path);assert.match(html,/v54-commercial\.css\?v=20261216-v54/);assert.match(html,/noindex,nofollow/);}
+});
