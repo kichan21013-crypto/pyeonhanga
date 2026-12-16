@@ -32,8 +32,8 @@ const bottomNavHome = '<svg width="24" height="24" viewBox="0 0 24 24" fill="non
 function mobileNav(active = '') {
   return `<nav class="n-mobile-nav" aria-label="하단 메뉴">
     <a href="/" class="${active === 'home' ? 'is-active' : ''}">${bottomNavHome}<span>홈</span></a>
-    <a href="/#n16-invites" class="${active === 'recommend' ? 'is-active' : ''}">${icon('search')}<span>동행 찾기</span></a>
-    <a href="/companion.html" class="n13-nav-companion ${active === 'companion' ? 'is-active' : ''}">${icon('people')}<span>동행 안내</span></a>
+    <a href="/#n16-invites" class="${active === 'recommend' ? 'is-active' : ''}">${icon('search')}<span>장소 찾기</span></a>
+    <a href="/companion.html" class="n13-nav-companion ${active === 'companion' ? 'is-active' : ''}">${icon('people')}<span>이용 안내</span></a>
     <a href="/community.html" class="${active === 'community' ? 'is-active' : ''}" ${active === 'community' ? 'aria-current="page"' : ''}><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M4 5h16v12H9l-5 4z"/><path d="M8 9h8M8 13h6"/></svg><span>게시판</span></a>
     <a href="/saved.html" class="${active === 'saved' ? 'is-active' : ''}">${icon('heart')}<span>저장</span></a>
   </nav>`;

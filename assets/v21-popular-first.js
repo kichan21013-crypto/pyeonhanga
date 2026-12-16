@@ -7,7 +7,7 @@ import { fetchPublicInterestCounts, fetchPopularCompanionPlaces } from './v19-co
 import { POPULAR_ACTIVITIES, normalizePopularPlaces, rankPopularActivities,choosePopularView } from './v21-popular-model.js';
 const $=(s,root=document)=>root.querySelector(s);
 const labelFor=id=>POPULAR_ACTIVITIES.find(a=>a.id===id);
-const bottomLine='<p class="n21-real-note">최근 90일 동의·저장된 관심 기기 기준 · 실제 모집 인원 아님</p>';
+const bottomLine='<p class="n21-real-note">최근 90일 관심 표현 기준 · 실제 참가 인원 아님</p>';
 const categoryLabel={food:'맛집',outing:'나들이',travel:'여행',hike:'산행'};
 const headlineSuffix={food:' 함께 가요',outing:' 산책 동행',travel:' 나들이 동행',hike:' 산행 동행'};
 function placeCard(entry,index=0){
@@ -16,7 +16,7 @@ function placeCard(entry,index=0){
  const saved=savedIds().includes(p.id);
  return '<article class="n21-popular-card n21-place-card">'+
   '<div class="n30-card-media"><a class="n21-popular-photo" href="'+placeUrl(p)+'" aria-label="'+title+' 장소 자세히 보기">'+
-  '<img src="'+image+'" alt="'+title+' 실제 장소 사진" loading="lazy" width="480" height="340"></a>'+
+  '<img src="'+image+'" alt="'+title+' 장소 사진" loading="lazy" width="480" height="340"></a>'+
   '<span class="n30-rank '+(ranked?'is-ranked':'')+'">'+(ranked?'인기 '+(index+1)+'위':'동행 추천')+'</span>'+
   '<button type="button" class="save-icon n12-save n30-save '+(saved?'is-saved':'')+'" data-save="'+escapeHtml(p.id)+'" aria-label="'+title+' 저장하기" aria-pressed="'+saved+'">'+icon('heart')+'</button></div>'+
   '<div class="n21-popular-content"><h3>'+title+escapeHtml(headlineSuffix[entry.activity.id]||' 함께 가요')+'</h3>'+
@@ -82,11 +82,11 @@ export function setupPopularFirst({home,loadPlaces,scrollToInvites}){
     content.innerHTML='<div class="n21-popular-rail">'+activities.map(activityCard).join('')+'</div>'+bottomLine;
   }else{
     heading.textContent=(region?region+' · ':'')+'나가치 추천 동행';
-    sub.textContent='가고 싶은 곳에 관심을 남겨주세요. 참가 신청은 아니에요.';
-    content.innerHTML=discovery(regionalCatalog)+'<p class="n21-real-note">추천 후보 · 실제 모집 중인 모임은 아닙니다.</p>';
+    sub.textContent='함께 가고 싶은 곳을 골라보세요.';
+    content.innerHTML=discovery(regionalCatalog)+'<p class="n21-real-note">추천 장소이며 아직 모집 중인 모임은 아니에요.</p>';
   }
   if(all)all.hidden=content.querySelectorAll('.n21-popular-card').length<3;
-  find.textContent='직접 동행 찾아보기 →';
+  find.textContent='다른 장소 더 찾아보기 →';
  }
  target.addEventListener('click',event=>{
   const activity=event.target.closest('[data-n21-activity]');

@@ -42,6 +42,9 @@ try{
   assert.deepEqual(art.map(a=>a.label),['맛집','나들이','여행','산행']);
   for(const a of art){assert.equal(a.src,'/assets/v28-'+a.id+'.webp');assert.ok(a.w>=44&&a.h>=44&&a.button>=44,'recognizable art and tap target');}
   assert.equal(new Set(art.map(a=>a.bg)).size,4,'four distinct category colors');
+  const cards=await ev(`(()=>{const a=document.querySelector('.n21-place-card'),b=a.querySelector('.n21-popular-action'),r=a.getBoundingClientRect(),s=b.getBoundingClientRect();return {bottom:r.bottom-s.bottom,save:a.querySelector('.n30-save').getBoundingClientRect().width,program:!document.querySelector('.n49-program-link').hidden,nav:[...document.querySelectorAll('.n12-nav span')].map(x=>x.textContent)}})()`);
+  console.log('CARD',width,JSON.stringify(cards));assert.ok(cards.bottom<=20&&cards.bottom>=0,'compact card footer');assert.ok(cards.save>=44&&cards.program,'save target and programme entry visible');
+  assert.deepEqual(cards.nav,['홈','장소 찾기','이용 안내','게시판','저장']);
   await shot('home-'+width);
   await ev('document.querySelector("#n14-place-browse summary").click()');
   await until(()=>ev('!!document.querySelector("#n12-grid .n12-card")'));

@@ -26,3 +26,10 @@ test('original vector artwork is local, safe and visible in the interest dialog;
  }
  const app=await read('app.js');assert.match(app,/n54-choice-art/);assert.match(app,/class="n54-extra"/);assert.match(await read('dist/design-review.html'),/noindex,nofollow/);
 });
+
+test('v54 programme entry remains available, failed requests never imply no meetings, and navigation labels match destinations',async()=>{
+ const home=await read('assets/v12-direct-home.js'),core=await read('scripts/build-core.js'),program=await read('assets/v22-public-programs.js');
+ assert.match(home,/class="n49-program-link" href="#n22-public-programs">/);
+ assert.match(home,/data-n54-program-status/);assert.match(program,/!listingsReady\?'모임 소식을 불러오지 못했어요/);assert.match(program,/아직 공개된 모임이 없어요/);assert.match(program,/programLink.hidden=false/);
+ for(const s of [home,core]){assert.match(s,/<span>장소 찾기<\/span>/);assert.match(s,/<span>이용 안내<\/span>/);}
+});
