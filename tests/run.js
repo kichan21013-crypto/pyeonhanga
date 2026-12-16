@@ -42,3 +42,5 @@ import './v50-launch.test.js';
 import './v51-product.test.js';
 
 import './v54-commercial.test.js';
+
+import './v55-product.test.js';

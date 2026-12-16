@@ -6,6 +6,7 @@ import { recommendRhythms } from '../rhythm.js';
 import { escapeHtml, safeUrl, placeUrl, icon } from '../ui.js';
 import { savedIds } from '../storage.js';
 import { analyticsEnabled } from '../analytics.js';
+import { productIcon } from './v55-icons.js?v=20261216-v55';
 import { BROWSE_CATEGORIES, toggleBrowseCategory, createBrowseFilters, browseHeading } from './v12-browse-state.js';
 import { TOGETHER_REGIONS, MEAL_TAGS } from './v16-together-model.js';
 import { setupTogetherJourney } from './v16-together.js?v=20261127-v49';
@@ -203,8 +204,8 @@ function setupHome() {
   ).join('');
   home.innerHTML =
     '<section class="n51-hero" aria-labelledby="n16-home-title"><div class="n52-hero-visual"><img src="/assets/v54-group-hero.webp" width="960" height="438" alt="" fetchpriority="high" decoding="async"><h1 id="n16-home-title">가고 싶은 곳, 함께할 사람.</h1><small class="n52-image-credit">AI 제작 이미지</small></div><p class="n48-intro"><strong>나가치가 취향이 맞는 사람들의 소모임을 직접 준비해요.</strong></p></section>' +
-    '<a class="n16-hero-cta n35-recommend-link n51-recommend" href="#n21-popular">' + icon('people') + ' <b data-n30-hero-label>추천 동행 보기</b> <span aria-hidden="true">→</span></a>' +
-    '<a class="n49-program-link" href="#n22-public-programs"><strong>나가치 모임</strong><span aria-hidden="true">→</span></a>' +
+    '<a class="n16-hero-cta n35-recommend-link n51-recommend" href="#n21-popular">' + productIcon('people') + '<b data-n30-hero-label>추천 동행 보기</b>' + productIcon('forward') + '</a>' +
+    '<a class="n49-program-link" href="#n22-public-programs">'+productIcon('calendar')+'<strong>나가치 모임</strong>'+productIcon('forward')+'</a>' +
     '<section class="n16-invites-section n29-discover" aria-labelledby="n16-invites-title">'+
     '<div class="n29-section-head"><h2 id="n16-invites-title">어떤 동행을 찾으세요?</h2><label class="n29-region">지역 <select id="n29-region" aria-label="희망 지역"><option value="">전체 지역</option>'+TOGETHER_REGIONS.map(region=>'<option value="'+region+'">'+region+'</option>').join('')+'</select></label></div>'+
     '<div class="n28-quick-categories" id="n16-invites" role="group" aria-label="원하는 동행 찾기">'+quickCategories+'</div></section>'+
@@ -242,8 +243,8 @@ function setupHome() {
     '<p>향후 수익모델은 <strong>코스 제안과 동행 구성·일정 조율 서비스비</strong>입니다. ' +
     '식비·교통비·입장료 등은 각자 현장에서 직접 결제하는 방향을 검토하고 있어요. ' +
     '현재는 무료 수요 검증을 진행하며 유료 모집·차량 연결은 제공하지 않습니다.</p></details>' +
-    '<section class="n45-community-entry"><a href="/community.html"><div><strong>나가치 이야기 · 자유게시판</strong><span>일상 자랑, 나들이, 맛집 후기를 나눠요.</span></div><span class="n46-entry-arrow" aria-hidden="true">›</span></a></section><div class="n33-utility-links"><a href="/companion.html">동행 이용 방법</a><a href="/privacy.html">개인정보 안내</a><a href="/safety.html">안전수칙</a><a href="/account.html#n50-interests">내 관심 동행</a><span class="n34-version">v54</span></div>' +
-    '<details class="n15-place-drawer" id="n14-place-browse"><summary>'+svg('search')+'<span class="n51-search-label">가고 싶은 곳 검색</span><span class="n51-search-hint">장소명·활동</span></summary>' +
+    '<section class="n45-community-entry"><a href="/community.html"><div><strong>나가치 이야기 · 자유게시판</strong><span>일상 자랑, 나들이, 맛집 후기를 나눠요.</span></div><span class="n46-entry-arrow" aria-hidden="true">›</span></a></section><div class="n33-utility-links"><a href="/companion.html">동행 이용 방법</a><a href="/privacy.html">개인정보 안내</a><a href="/safety.html">안전수칙</a><a href="/account.html#n50-interests">내 관심 동행</a><span class="n34-version">v55</span></div>' +
+    '<details class="n15-place-drawer" id="n14-place-browse"><summary>'+productIcon('search')+'<span class="n51-search-label">가고 싶은 곳 검색</span><span class="n51-search-hint">장소명·활동</span></summary>' +
     '<div class="n15-place-content"><form id="n12-search" role="search" class="n12-search">' + svg('search') +
     '<label for="n12-query" class="sr-only">장소 이름이나 원하는 활동 검색</label>' +
     '<input id="n12-query" type="search" maxlength="160" placeholder="장소 이름이나 하고 싶은 일 검색" autocomplete="off">' +
@@ -314,7 +315,7 @@ function setupHome() {
   const headerInner=document.querySelector('.site-header .header-inner');
   if(headerInner&&!headerInner.querySelector('.n30-header-actions')){
     const actions=document.createElement('div');actions.className='n30-header-actions';
-    actions.innerHTML='<button type="button" data-n30-updates aria-label="내 동행 소식" aria-haspopup="dialog" aria-controls="n33-updates-dialog"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/></svg></button><a href="/account.html" aria-label="내 계정">'+icon('solo')+'</a>';
+    actions.innerHTML='<button type="button" data-n30-updates aria-label="내 동행 소식" aria-haspopup="dialog" aria-controls="n33-updates-dialog">'+productIcon('bell')+'</button><a href="/account.html" aria-label="내 계정">'+productIcon('account')+'</a>';
     headerInner.append(actions);
     actions.querySelector('[data-n30-updates]').addEventListener('click',()=>{
       const dialog=home.querySelector('#n33-updates-dialog');
@@ -331,11 +332,11 @@ function setupHome() {
   const nav = document.createElement('nav');
   nav.className = 'n12-nav';
   nav.setAttribute('aria-label','하단 메뉴');
-  nav.innerHTML = '<button type="button" data-n12-home class="is-active">' + svg('home') + '<span>홈</span></button>' +
-    '<button type="button" data-n12-recommend>' + svg('search') + '<span>장소 찾기</span></button>' +
-    '<a class="n13-nav-companion" href="/companion.html">' + icon('people') + '<span>이용 안내</span></a>' +
-    '<a href="/community.html"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M4 5h16v12H9l-5 4z"/><path d="M8 9h8M8 13h6"/></svg><span>게시판</span></a>' +
-    '<a href="/saved.html">' + icon('heart') + '<span>저장</span></a>';
+  nav.innerHTML = '<button type="button" data-n12-home class="is-active">' + productIcon('home') + '<span>홈</span></button>' +
+    '<button type="button" data-n12-recommend>' + productIcon('search') + '<span>장소 찾기</span></button>' +
+    '<a class="n13-nav-companion" href="/companion.html">' + productIcon('people') + '<span>이용 안내</span></a>' +
+    '<a href="/community.html">' + productIcon('board') + '<span>게시판</span></a>' +
+    '<a href="/saved.html">' + productIcon('heart') + '<span>저장</span></a>';
   document.body.append(nav);
 
   home.addEventListener('click',event => {

@@ -46,7 +46,17 @@ try{
   const cards=await ev(`(()=>{const a=document.querySelector('.n21-place-card'),b=a.querySelector('.n21-popular-action'),r=a.getBoundingClientRect(),s=b.getBoundingClientRect();return {bottom:r.bottom-s.bottom,save:a.querySelector('.n30-save').getBoundingClientRect().width,program:!document.querySelector('.n49-program-link').hidden,nav:[...document.querySelectorAll('.n12-nav span')].map(x=>x.textContent)}})()`);
   console.log('CARD',width,JSON.stringify(cards));assert.ok(cards.bottom<=20&&cards.bottom>=0,'compact card footer');assert.ok(cards.save>=44&&cards.program,'save target and programme entry visible');
   assert.deepEqual(cards.nav,['홈','장소 찾기','이용 안내','게시판','저장']);
+  const v55=await ev(`(()=>{const q=s=>document.querySelector(s),r=s=>q(s).getBoundingClientRect(),c=s=>getComputedStyle(q(s));return {version:q('.n34-version').textContent,columns:c('#n16-invites').gridTemplateColumns.split(' ').length,tileDirection:c('#n16-invites button').flexDirection,primary:c('.n51-recommend').backgroundColor,secondary:c('.n49-program-link').backgroundColor,primaryHeight:r('.n51-recommend').height,programHeight:r('.n49-program-link').height,icons:q('.n12-nav').querySelectorAll('.n55-icon').length,primaryIcon:q('.n51-recommend').querySelectorAll('.n55-icon').length}})()`);
+  console.log('V55 PRODUCT',suffix,JSON.stringify(v55));assert.equal(v55.version,'v55');assert.equal(v55.columns,2);assert.equal(v55.tileDirection,'row-reverse');assert.equal(v55.primary,'rgb(173, 63, 39)');assert.equal(v55.secondary,'rgb(255, 255, 255)');assert.ok(v55.primaryHeight>=58&&v55.programHeight>=58);assert.equal(v55.icons,5);assert.equal(v55.primaryIcon,2);
   await shot('home-'+suffix);
+  // Comparison with the same DOM and previous visual layer only; no production writes or fake data.
+  await ev("document.querySelector('link[href*=v55-product]').sheet.disabled=true");
+  await shot('home-prior-style-'+suffix);
+  await ev("document.querySelector('link[href*=v55-product]').sheet.disabled=false");
+  await ev('document.querySelector(".n51-recommend").click()');
+  await until(()=>ev('window.scrollY>0&&document.querySelector("#n21-popular").getBoundingClientRect().top<innerHeight*0.65'));
+  await ev('document.querySelector(".n49-program-link").click()');
+  await until(()=>ev('location.hash==="#n22-public-programs"'));
   await ev('document.querySelector("#n14-place-browse summary").click()');
   await until(()=>ev('!!document.querySelector("#n12-grid .n12-card")'));
   assert.ok(await ev('document.querySelector("#n14-place-browse").open'),'search opens');
