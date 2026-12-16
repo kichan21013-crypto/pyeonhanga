@@ -182,7 +182,7 @@ function companionDialog(p, trigger = null, program = null) {
             '<a href="/privacy.html" target="_blank" rel="noopener">데이터 안내</a></span></label>' +
           '<p class="n54-submit-note">무료 관심 등록 · 참가 신청 아님</p>' +
           '<button type="submit" class="button primary full n18-submit n20-submit-interest">' +
-            (analyticsEnabled?'♡ 이 동행에 관심 있어요':'등록 준비 중 · 서버 연결 확인 필요') +
+            (analyticsEnabled?'♡ 이 동행에 관심 있어요':'등록 준비 중 · 서버 확인 필요') +
             ' <span aria-hidden="true">→</span></button>' +
           '<p class="survey-status n20-save-status" role="status" aria-live="polite"></p>' +
           '<button type="button" class="n13-back" data-n13-back>← 이전 단계</button></div></div>' +

@@ -22,7 +22,7 @@ body .n20-interest-dialog .n18-privacy-note{font-size:12px!important;color:#5961
 body .n20-interest-dialog .n13-back{font-size:14px!important}
 body .n21-popular-card .n21-popular-content{min-height:0!important;padding-bottom:10px!important}
 body .n21-popular-card .n21-popular-action{margin-bottom:0!important}
-@media(max-width:760px){dialog.n13-survey-dialog.n18-preference-dialog.n20-interest-dialog[open]{height:auto;max-height:min(720px,calc(100dvh - 24px))!important}
+@media(max-width:760px){dialog.n13-survey-dialog.n18-preference-dialog.n20-interest-dialog[open]{height:fit-content!important;min-height:0!important;max-height:min(720px,calc(100dvh - 24px))!important}
 body .n20-interest-dialog .n19-dialog-content{padding:12px!important}
 body .n20-interest-dialog .n18-dialog-eyebrow{font-size:12px!important}
 body .n20-interest-dialog .n18-privacy-note{display:none}
