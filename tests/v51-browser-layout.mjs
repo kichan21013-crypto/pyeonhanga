@@ -35,24 +35,21 @@ try{
   console.log('HOME',width,JSON.stringify(info));
   assert.ok(info.scrollWidth<=info.width+2,'home horizontal overflow '+suffix);
   assert.ok(info.search<info.categories,'search above categories');
-  assert.ok(info.hero<280,'compact photo hero');assert.equal(info.photo,960,'new hero photo decoded');assert.equal(info.photoHeight,438);assert.equal(info.photoSrc,'/assets/v54-group-hero.webp');assert.equal(info.photoCredit,'AI 제작 이미지');assert.ok(info.shortcut<info.popular,'shortcut before recommendation cards');assert.equal(info.tiles,4);assert.ok(info.button>=44,'interest tap target');
+  assert.ok(info.hero<230,'compact illustrated hero');assert.ok(info.popular<640,'recommendations near first fold');assert.equal(info.photo,900,'new hero photo decoded');assert.equal(info.photoHeight,600);assert.equal(info.photoSrc,'/assets/v56/hero.webp');assert.equal(info.photoCredit,'AI 제작 일러스트');assert.ok(info.shortcut<info.popular,'shortcut before recommendation cards');assert.equal(info.tiles,4);assert.ok(info.button>=44,'interest tap target');
   await until(()=>ev('Array.from(document.querySelectorAll("#n16-invites button img")).filter(i=>i.complete&&i.naturalWidth>0).length===4'));
-  const art=await ev(`[...document.querySelectorAll("#n16-invites button")].map(b=>{const i=b.querySelector("img"),r=i.getBoundingClientRect(),t=b.getBoundingClientRect(),s=getComputedStyle(b);return {id:b.dataset.v16Invite,src:i.getAttribute("src"),w:r.width,h:r.height,button:t.height,bg:s.backgroundColor,label:b.innerText.trim()}})`);
+  const art=await ev(`[...document.querySelectorAll("#n16-invites button")].map(b=>{const i=b.querySelector("img"),r=i.getBoundingClientRect(),t=b.getBoundingClientRect(),s=getComputedStyle(b);return {id:b.dataset.v16Invite,src:i.getAttribute("src"),w:r.width,h:r.height,button:t.height,bg:getComputedStyle(i).backgroundColor,label:b.innerText.trim()}})`);
   console.log('ILLUSTRATIONS',width,JSON.stringify(art));
   assert.deepEqual(art.map(a=>a.id),['eat','outing','travel','hike']);
   assert.deepEqual(art.map(a=>a.label),['맛집','나들이','여행','산행']);
-  for(const a of art){assert.equal(a.src,'/assets/v28-'+a.id+'.webp');assert.ok(a.w>=44&&a.h>=44&&a.button>=44,'recognizable art and tap target');}
+  for(const a of art){assert.equal(a.src,'/assets/v56/'+a.id+'.webp');assert.ok(a.w>=44&&a.h>=44&&a.button>=44,'recognizable art and tap target');}
   assert.equal(new Set(art.map(a=>a.bg)).size,4,'four distinct category colors');
   const cards=await ev(`(()=>{const a=document.querySelector('.n21-place-card'),b=a.querySelector('.n21-popular-action'),r=a.getBoundingClientRect(),s=b.getBoundingClientRect();return {bottom:r.bottom-s.bottom,save:a.querySelector('.n30-save').getBoundingClientRect().width,program:!document.querySelector('.n49-program-link').hidden,nav:[...document.querySelectorAll('.n12-nav span')].map(x=>x.textContent)}})()`);
   console.log('CARD',width,JSON.stringify(cards));assert.ok(cards.bottom<=20&&cards.bottom>=0,'compact card footer');assert.ok(cards.save>=44&&cards.program,'save target and programme entry visible');
   assert.deepEqual(cards.nav,['홈','장소 찾기','이용 안내','게시판','저장']);
   const v55=await ev(`(()=>{const q=s=>document.querySelector(s),r=s=>q(s).getBoundingClientRect(),c=s=>getComputedStyle(q(s));return {version:q('.n34-version').textContent,columns:c('#n16-invites').gridTemplateColumns.split(' ').length,tileDirection:c('#n16-invites button').flexDirection,primary:c('.n51-recommend').backgroundColor,secondary:c('.n49-program-link').backgroundColor,primaryHeight:r('.n51-recommend').height,programHeight:r('.n49-program-link').height,icons:q('.n12-nav').querySelectorAll('.n55-icon').length,primaryIcon:q('.n51-recommend').querySelectorAll('.n55-icon').length,navSingleLine:[...q('.n12-nav').querySelectorAll('span')].every(l=>l.getBoundingClientRect().height<=parseFloat(getComputedStyle(l).lineHeight)+2),majorLabelOnOneLine:!q('.n29-section-head h2').getBoundingClientRect().height||q('.n29-section-head h2').getBoundingClientRect().height<=parseFloat(c('.n29-section-head h2').lineHeight)+2,categoryHeadingSameRow:Math.abs(r('.n29-section-head h2').top-r('#n29-region').top)<24}})()`);
-  console.log('V55 PRODUCT',suffix,JSON.stringify(v55));assert.equal(v55.version,'v55');assert.equal(v55.columns,2);assert.equal(v55.tileDirection,'row-reverse');assert.equal(v55.primary,'rgb(173, 63, 39)');assert.equal(v55.secondary,'rgb(255, 255, 255)');assert.ok(v55.primaryHeight>=58&&v55.programHeight>=58);assert.equal(v55.icons,5);assert.equal(v55.primaryIcon,2);assert.ok(v55.navSingleLine,'bottom menu text fits one line');assert.ok(v55.majorLabelOnOneLine&&v55.categoryHeadingSameRow,'category heading and region fit one row');
+  console.log('V55 PRODUCT',suffix,JSON.stringify(v55));assert.equal(v55.version,'v56');assert.equal(v55.columns,4);assert.equal(v55.tileDirection,'column');assert.equal(v55.primary,'rgb(172, 71, 43)');assert.equal(v55.secondary,'rgb(238, 244, 238)');assert.ok(v55.primaryHeight>=58&&v55.programHeight>=58);assert.equal(v55.icons,5);assert.equal(v55.primaryIcon,1);assert.ok(v55.navSingleLine,'bottom menu text fits one line');assert.ok(v55.majorLabelOnOneLine&&v55.categoryHeadingSameRow,'category heading and region fit one row');
+  await until(()=>ev('Array.from(document.querySelectorAll(".n56-feature-art")).every(i=>i.complete&&i.naturalWidth>0)'));
   await shot('home-'+suffix);
-  // Comparison with the same DOM and previous visual layer only; no production writes or fake data.
-  await ev("document.querySelector('link[href*=v55-product]').sheet.disabled=true");
-  await shot('home-prior-style-'+suffix);
-  await ev("document.querySelector('link[href*=v55-product]').sheet.disabled=false");
   await ev('document.querySelector(".n51-recommend").click()');
   await until(()=>ev('window.scrollY>0&&document.querySelector("#n21-popular").getBoundingClientRect().top<innerHeight*0.65'));
   await ev('document.querySelector(".n49-program-link").click()');
@@ -84,7 +81,7 @@ try{
   await ev('document.querySelector("dialog[open] .close-dialog").click()');
   await go('/companion.html','.n16-hub-choice');
   await until(()=>ev('Array.from(document.querySelectorAll(".n16-hub-choice img")).filter(i=>i.complete&&i.naturalWidth>0).length===4'));
-  assert.deepEqual(await ev('[...document.querySelectorAll(".n16-hub-choice img")].map(i=>i.getAttribute("src"))'),['/assets/v28-eat.webp','/assets/v28-hike.webp','/assets/v28-outing.webp','/assets/v28-travel.webp']);
+  assert.deepEqual(await ev('[...document.querySelectorAll(".n16-hub-choice img")].map(i=>i.getAttribute("src"))'),['/assets/v56/eat.webp','/assets/v56/hike.webp','/assets/v56/outing.webp','/assets/v56/travel.webp']);
   assert.ok(await ev('document.documentElement.scrollWidth<=document.documentElement.clientWidth+2'),'companion horizontal overflow');
   await shot('companion-'+suffix);
   await go('/design-review.html','.n54-review-grid');await shot('design-review-'+suffix);

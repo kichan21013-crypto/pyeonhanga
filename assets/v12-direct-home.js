@@ -11,7 +11,7 @@ import { BROWSE_CATEGORIES, toggleBrowseCategory, createBrowseFilters, browseHea
 import { TOGETHER_REGIONS, MEAL_TAGS } from './v16-together-model.js';
 import { setupTogetherJourney } from './v16-together.js?v=20261127-v49';
 import { setupGroupExperience } from './v19-group-ui.js?v=20261125-v44';
-import { setupPopularFirst } from './v21-popular-first.js?v=20261126-v48&ui=v55';
+import { setupPopularFirst } from './v21-popular-first.js?v=20261126-v48&ui=v56';
 import { setupPublicPrograms } from './v22-public-programs.js?v=20261207-v50&ui=v54';
 
 // Ordinary home entry starts at the top; preserve explicit detail/companion deep links.
@@ -200,12 +200,12 @@ function setupHome() {
   home.className = 'n12-home';
   // 동행이 첫 번째 경험입니다. 장소 탐색은 동행 의향을 구체화하는 보조 수단입니다.
   const quickCategories=[['eat','맛집'],['outing','나들이'],['travel','여행'],['hike','산행']].map(([id,label])=>
-    '<button type="button" class="n28-quick-category" data-v16-invite="'+id+'" aria-pressed="false"><img src="/assets/v28-'+id+'.webp" width="112" height="112" alt="" decoding="async"><span>'+label+'</span></button>'
+    '<button type="button" class="n28-quick-category" data-v16-invite="'+id+'" aria-pressed="false"><img src="/assets/v56/'+id+'.webp" width="240" height="240" alt="" decoding="async"><span>'+label+'</span></button>'
   ).join('');
   home.innerHTML =
-    '<section class="n51-hero" aria-labelledby="n16-home-title"><div class="n52-hero-visual"><img src="/assets/v54-group-hero.webp" width="960" height="438" alt="" fetchpriority="high" decoding="async"><h1 id="n16-home-title">가고 싶은 곳, 함께할 사람.</h1><small class="n52-image-credit">AI 제작 이미지</small></div><p class="n48-intro"><strong>나가치가 취향이 맞는 사람들의 소모임을 직접 준비해요.</strong></p></section>' +
-    '<a class="n16-hero-cta n35-recommend-link n51-recommend" href="#n21-popular">' + productIcon('people') + '<b data-n30-hero-label>추천 동행 보기</b>' + productIcon('forward') + '</a>' +
-    '<a class="n49-program-link" href="#n22-public-programs">'+productIcon('calendar')+'<strong>나가치 모임</strong>'+productIcon('forward')+'</a>' +
+    '<section class="n51-hero" aria-labelledby="n16-home-title"><div class="n56-hero-copy"><h1 id="n16-home-title">가고 싶은 곳, 함께할 사람.</h1><p class="n48-intro"><strong>나가치가 취향이 맞는 사람들의 소모임을 직접 준비해요.</strong></p></div><div class="n52-hero-visual"><img src="/assets/v56/hero.webp" width="900" height="600" alt="" fetchpriority="high" decoding="async"><small class="n52-image-credit sr-only">AI 제작 일러스트</small></div></section>' +
+    '<a class="n16-hero-cta n35-recommend-link n51-recommend" href="#n21-popular"><img class="n56-feature-art" src="/assets/v56/together.webp" width="48" height="48" alt=""><b data-n30-hero-label>추천 동행 보기</b>' + productIcon('forward') + '</a>' +
+    '<a class="n49-program-link" href="#n22-public-programs"><img class="n56-feature-art" src="/assets/v56/calendar.webp" width="48" height="48" alt=""><strong>나가치 모임</strong>'+productIcon('forward')+'</a>' +
     '<section class="n16-invites-section n29-discover" aria-labelledby="n16-invites-title">'+
     '<div class="n29-section-head"><h2 id="n16-invites-title">어떤 동행을 찾으세요?</h2><label class="n29-region"><select id="n29-region" aria-label="희망 지역"><option value="">전체 지역</option>'+TOGETHER_REGIONS.map(region=>'<option value="'+region+'">'+region+'</option>').join('')+'</select></label></div>'+
     '<div class="n28-quick-categories" id="n16-invites" role="group" aria-label="원하는 동행 찾기">'+quickCategories+'</div></section>'+
@@ -217,10 +217,10 @@ function setupHome() {
     '<div class="n21-popular-loading" aria-label="인기 동행 확인 중"><span></span><span></span></div></div>' +
     '<button type="button" class="n21-find-btn" data-n21-find>다른 동행도 찾아보기 →</button></section>' +
     '<section class="n22-public-programs" id="n22-public-programs" aria-labelledby="n22-public-heading">' +
-    '<div class="n22-public-heading"><div><span>나가치 주최</span>' +
-    '<h2 id="n22-public-heading">나가치가 직접 준비하는 모임</h2>' +
-    '<p>나가치가 직접 기획하고 진행해요.</p>' +
-    '</div></div><h3 class="n50-section-label" data-n50-course-label hidden>기획 후보 · 일정 미정</h3><div id="n22-public-course-list" class="n22-public-course-list"></div>' +
+    '<div class="n22-public-heading"><div>' +
+    '<h2 id="n22-public-heading">나가치 주최 모임</h2>' +
+    '<p>나가치가 직접 준비하는 소모임이에요.</p>' +
+    '</div><img class="n56-program-art" src="/assets/v56/calendar.webp" width="57" height="57" alt=""></div><h3 class="n50-section-label" data-n50-course-label hidden>기획 후보 · 일정 미정</h3><div id="n22-public-course-list" class="n22-public-course-list"></div>' +
     '<div id="n22-public-meetups"></div><p class="n54-program-status" role="status" data-n54-program-status>모임 일정을 확인하고 있어요.</p></section>' +
     '<section class="n16-journey n18-journey" id="n16-journey" aria-labelledby="n16-journey-heading" hidden>' +
     '<div class="n16-journey-top"><span>동행 찾기</span><h2 id="n16-journey-heading">어디로 함께 갈까요?</h2>' +
@@ -237,13 +237,13 @@ function setupHome() {
     '<p class="n16-journey-note">마음에 드는 곳을 골랐다면 “여기, 같이 가보고 싶어요”를 눌러보세요. ' +
     '운영자가 수요를 확인해 동행 모임을 제안해요.</p></section>' +
     '<details class="n16-value n29-service-guide"><summary id="n16-value-title">나가치 이용 안내 <span aria-hidden="true">+</span></summary>' +
-    '<div class="n16-value-grid"><div><span aria-hidden="true">📍</span><strong>좋은 곳 고르기</strong><p>실제 장소 정보를 바탕으로 코스를 제안해요.</p></div>' +
-    '<div><span aria-hidden="true">🤝</span><strong>취향 맞는 사람</strong><p>비슷한 관심사의 동행 구성을 준비해요.</p></div>' +
-    '<div><span aria-hidden="true">🗓️</span><strong>함께할 하루</strong><p>만남의 방식과 일정 조율을 도와줄 계획이에요.</p></div></div>' +
+    '<div class="n16-value-grid"><div><img class="n56-guide-art" src="/assets/v56/map.webp" width="48" height="48" alt=""><strong>좋은 곳 고르기</strong><p>실제 장소 정보를 바탕으로 코스를 제안해요.</p></div>' +
+    '<div><img class="n56-guide-art" src="/assets/v56/together.webp" width="48" height="48" alt=""><strong>취향 맞는 사람</strong><p>비슷한 관심사의 동행 구성을 준비해요.</p></div>' +
+    '<div><img class="n56-guide-art" src="/assets/v56/calendar.webp" width="48" height="48" alt=""><strong>함께할 하루</strong><p>만남의 방식과 일정 조율을 도와줄 계획이에요.</p></div></div>' +
     '<p>향후 수익모델은 <strong>코스 제안과 동행 구성·일정 조율 서비스비</strong>입니다. ' +
     '식비·교통비·입장료 등은 각자 현장에서 직접 결제하는 방향을 검토하고 있어요. ' +
     '현재는 무료 수요 검증을 진행하며 유료 모집·차량 연결은 제공하지 않습니다.</p></details>' +
-    '<section class="n45-community-entry"><a href="/community.html"><div><strong>나가치 이야기 · 자유게시판</strong><span>일상 자랑, 나들이, 맛집 후기를 나눠요.</span></div><span class="n46-entry-arrow" aria-hidden="true">›</span></a></section><div class="n33-utility-links"><a href="/companion.html">동행 이용 방법</a><a href="/privacy.html">개인정보 안내</a><a href="/safety.html">안전수칙</a><a href="/account.html#n50-interests">내 관심 동행</a><span class="n34-version">v55</span></div>' +
+    '<section class="n45-community-entry"><a href="/community.html"><img class="n56-community-art" src="/assets/v56/community.webp" width="56" height="56" alt=""><div><strong>나가치 이야기 · 자유게시판</strong><span>일상 자랑, 나들이, 맛집 후기를 나눠요.</span></div><span class="n46-entry-arrow" aria-hidden="true">›</span></a></section><div class="n33-utility-links"><a href="/companion.html">동행 이용 방법</a><a href="/privacy.html">개인정보 안내</a><a href="/safety.html">안전수칙</a><a href="/account.html#n50-interests">내 관심 동행</a><span class="n34-version">v56</span></div>' +
     '<details class="n15-place-drawer" id="n14-place-browse"><summary>'+productIcon('search')+'<span class="n51-search-label">가고 싶은 곳 검색</span><span class="n51-search-hint">장소명·활동</span></summary>' +
     '<div class="n15-place-content"><form id="n12-search" role="search" class="n12-search">' + svg('search') +
     '<label for="n12-query" class="sr-only">장소 이름이나 원하는 활동 검색</label>' +
