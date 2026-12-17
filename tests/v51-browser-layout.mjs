@@ -88,6 +88,7 @@ try{
   assert.ok(await ev('document.documentElement.scrollWidth<=document.documentElement.clientWidth+2'),'companion horizontal overflow');
   assert.ok(await ev(`[...document.querySelectorAll('.n-mobile-nav>a')].every(a=>{const icon=a.querySelector('svg').getBoundingClientRect(),label=a.querySelector('span').getBoundingClientRect(),r=a.getBoundingClientRect();return getComputedStyle(a).flexDirection==='column'&&label.top>=icon.bottom-2&&label.left>=r.left-1&&label.right<=r.right+1;})`),'guide navigation labels do not overlap');
   await until(()=>ev('document.querySelector(".n56-companion-hero").complete&&document.querySelector(".n56-companion-hero").naturalWidth>0'));
+  assert.ok(await ev(`(()=>{const h=document.querySelector('.n15-hero h1'),em=h.querySelector('em'),art=document.querySelector('.n15-hero-people');return em.getBoundingClientRect().right<=art.getBoundingClientRect().left+2})()`),'guide headline does not overlap brand artwork');
   await shot('companion-'+suffix);
   await go('/design-review.html','.n54-review-grid');await shot('design-review-'+suffix);
   await go('/community.html','#n45-community');await shot('community-'+suffix);

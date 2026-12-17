@@ -119,3 +119,7 @@ body .n54-choice-art{object-fit:contain;mix-blend-mode:normal!important}
  body[data-companion=true] a.n16-hub-choice,body[data-companion=true] a.n16-hub-choice *{text-decoration:none!important}
  body[data-companion=true] .n16-hub-choice small{font-size:12px!important;line-height:1.4!important;color:#626b65!important}
 }
+@media(max-width:360px){
+ body[data-companion=true] .n15-hero h1{font-size:19px!important;max-width:58%!important;letter-spacing:-.05em!important}
+ body[data-companion=true] .n15-hero .n15-hero-people{width:40%!important;right:7px!important;top:13px!important;height:94px!important}
+}
