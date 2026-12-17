@@ -133,7 +133,7 @@ function companionDialog(p, trigger = null, program = null) {
     '<label class="n19-activity-choice" for="n19-activity-'+i+'">' +
     '<input type="checkbox" id="n19-activity-'+i+'" name="activity-interest" value="'+item.id+'" '+
       (item.id===initialActivity?'checked ':'')+'>' +
-    '<span><img class="n54-choice-art" src="/assets/v54-art-'+artFor[item.id]+'.svg" width="40" height="40" alt=""><strong>'+safe(item.label)+'</strong><small>선택</small></span></label>'
+    '<span><img class="n54-choice-art" src="/assets/v56/'+artFor[item.id]+'.webp" width="40" height="40" alt=""><strong>'+safe(item.label)+'</strong><small>선택</small></span></label>'
   ).join('');
   const radio=(name,title,cls='')=>'<fieldset class="n18-field n18-field-'+name+'"><legend>'+title+'</legend>' +
     '<div class="n18-options '+cls+'">'+choices[name].map((v,i)=>

@@ -1,0 +1,32 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {readFile,readdir} from 'node:fs/promises';
+const read=p=>readFile(new URL('../'+p,import.meta.url),'utf8');
+const files=['eat','outing','travel','hike','together','calendar','community','saved','cafe','culture','walk','photo','map','bell','interest','empty-calendar','hero'];
+test('v56 17 original, light, local brand illustrations remain available in the built design library',async()=>{
+ let total=0; const review=await read('dist/design-review.html');
+ for(const id of files){
+ const path='assets/v56/'+id+'.webp';
+ const data=await readFile(new URL('../'+path,import.meta.url));total+=data.length;
+ assert.equal(data.toString('ascii',0,4),'RIFF');assert.equal(data.toString('ascii',8,12),'WEBP');
+ assert.deepEqual(data,await readFile(new URL('../dist/'+path,import.meta.url)));
+ assert.ok(review.includes('/'+path),id);
+ }
+ assert.ok(total<400000,'all illustrations under 400KB');
+ for(const legacy of ['v54-group-hero.webp','v38-hero.webp','nagachi-share-v54.jpg'])assert.ok(review.includes(legacy));
+});
+test('v56 consistently loads brand layer and preserves current service access',async()=>{
+ const place=(await readdir(new URL('../dist/places/',import.meta.url)))[0];
+ for(const p of ['index.html','account.html','community.html','companion.html','saved.html','places/'+place+'/index.html']){
+ const html=await read('dist/'+p);
+ assert.equal((html.match(/v56-design\.css\?v=20261217-v56/g)||[]).length,1,p);
+ assert.ok(html.indexOf('v56-design.css')>html.indexOf('v55-product.css'),p);
+ assert.match(html,/noindex,nofollow/);
+ }
+ const css=await read('assets/v56-design.css');
+ assert.doesNotMatch(css,/@import|https?:\/\//);
+ const home=await read('assets/v12-direct-home.js');
+ for(const id of ['hero','calendar','together','community','map'])assert.ok(home.includes('/assets/v56/'+id+'.webp'));
+ assert.match(home,/aria-pressed="false"/);assert.match(home,/data-n54-program-status/);
+ assert.ok((await read('app.js')).includes('/assets/v56/'));
+});
