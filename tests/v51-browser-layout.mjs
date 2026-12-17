@@ -49,11 +49,14 @@ try{
   const v55=await ev(`(()=>{const q=s=>document.querySelector(s),r=s=>q(s).getBoundingClientRect(),c=s=>getComputedStyle(q(s));return {version:q('.n34-version').textContent,columns:c('#n16-invites').gridTemplateColumns.split(' ').length,tileDirection:c('#n16-invites button').flexDirection,primary:c('.n51-recommend').backgroundColor,secondary:c('.n49-program-link').backgroundColor,primaryHeight:r('.n51-recommend').height,programHeight:r('.n49-program-link').height,icons:q('.n12-nav').querySelectorAll('.n55-icon').length,primaryIcon:q('.n51-recommend').querySelectorAll('.n55-icon').length,navSingleLine:[...q('.n12-nav').querySelectorAll('span')].every(l=>l.getBoundingClientRect().height<=parseFloat(getComputedStyle(l).lineHeight)+2),majorLabelOnOneLine:!q('.n29-section-head h2').getBoundingClientRect().height||q('.n29-section-head h2').getBoundingClientRect().height<=parseFloat(c('.n29-section-head h2').lineHeight)+2,categoryHeadingSameRow:Math.abs(r('.n29-section-head h2').top-r('#n29-region').top)<24}})()`);
   console.log('V55 PRODUCT',suffix,JSON.stringify(v55));assert.equal(v55.version,'v56');assert.equal(v55.columns,4);assert.equal(v55.tileDirection,'column');assert.equal(v55.primary,'rgb(172, 71, 43)');assert.equal(v55.secondary,'rgb(238, 244, 238)');assert.ok(v55.primaryHeight>=58&&v55.programHeight>=58);assert.equal(v55.icons,5);assert.equal(v55.primaryIcon,1);assert.ok(v55.navSingleLine,'bottom menu text fits one line');assert.ok(v55.majorLabelOnOneLine&&v55.categoryHeadingSameRow,'category heading and region fit one row');
   await until(()=>ev('Array.from(document.querySelectorAll(".n56-feature-art")).every(i=>i.complete&&i.naturalWidth>0)'));
+  // Remote tourist photos are not guaranteed by CI; give the existing real photos time to decode.
+  await ev('Promise.race([Promise.all([...document.querySelectorAll(".n21-popular-photo img")].slice(0,2).map(i=>i.decode().catch(()=>{}))),new Promise(r=>setTimeout(r,3500))])');
   await shot('home-'+suffix);
   await ev('document.querySelector(".n51-recommend").click()');
   await until(()=>ev('window.scrollY>0&&document.querySelector("#n21-popular").getBoundingClientRect().top<innerHeight*0.65'));
   await ev('document.querySelector(".n49-program-link").click()');
   await until(()=>ev('location.hash==="#n22-public-programs"'));
+  await shot('program-'+suffix);
   await ev('document.querySelector("#n14-place-browse summary").click()');
   await until(()=>ev('!!document.querySelector("#n12-grid .n12-card")'));
   assert.ok(await ev('document.querySelector("#n14-place-browse").open'),'search opens');
@@ -83,6 +86,8 @@ try{
   await until(()=>ev('Array.from(document.querySelectorAll(".n16-hub-choice img")).filter(i=>i.complete&&i.naturalWidth>0).length===4'));
   assert.deepEqual(await ev('[...document.querySelectorAll(".n16-hub-choice img")].map(i=>i.getAttribute("src"))'),['/assets/v56/eat.webp','/assets/v56/hike.webp','/assets/v56/outing.webp','/assets/v56/travel.webp']);
   assert.ok(await ev('document.documentElement.scrollWidth<=document.documentElement.clientWidth+2'),'companion horizontal overflow');
+  assert.ok(await ev(`[...document.querySelectorAll('.n-mobile-nav>a')].every(a=>{const icon=a.querySelector('svg').getBoundingClientRect(),label=a.querySelector('span').getBoundingClientRect(),r=a.getBoundingClientRect();return getComputedStyle(a).flexDirection==='column'&&label.top>=icon.bottom-2&&label.left>=r.left-1&&label.right<=r.right+1;})`),'guide navigation labels do not overlap');
+  await until(()=>ev('document.querySelector(".n56-companion-hero").complete&&document.querySelector(".n56-companion-hero").naturalWidth>0'));
   await shot('companion-'+suffix);
   await go('/design-review.html','.n54-review-grid');await shot('design-review-'+suffix);
   await go('/community.html','#n45-community');await shot('community-'+suffix);

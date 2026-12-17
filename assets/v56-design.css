@@ -95,3 +95,27 @@ body .n54-choice-art{object-fit:contain;mix-blend-mode:normal!important}
  body[data-page=home].n12-ready .n29-discover .n28-quick-category{min-height:86px!important}
  body[data-page=home].n12-ready .n29-discover .n28-quick-category img{width:54px!important;height:54px!important;padding:3px!important}
 }
+
+/* Match the home navigation rhythm on all customer pages, including the legacy guide. */
+@media(max-width:760px){
+ body .n-mobile-nav{display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr))!important;align-items:center!important;gap:0!important;padding-inline:3px!important}
+ body .n-mobile-nav>a{display:flex!important;flex-direction:column!important;justify-content:center!important;align-items:center!important;gap:2px!important;min-width:0!important;min-height:52px!important;padding:4px 0!important;text-decoration:none!important;white-space:nowrap!important}
+ body .n-mobile-nav>a:is(.is-active,.n13-nav-companion){box-shadow:none!important;border:0!important;border-radius:0!important;background:none!important}
+ body .n-mobile-nav>a .n55-icon{max-width:100%!important;flex:none}
+ body .n-mobile-nav>a span{max-width:100%!important;text-align:center!important;font-size:11.5px!important;line-height:1.25!important}
+ body[data-companion=true] main#main{padding-top:16px!important}
+ body[data-companion=true] .n16-companion-hub{padding-top:0!important;margin-top:0!important}
+ body[data-companion=true] .n16-companion-hub .n15-hero{
+   position:relative!important;display:block!important;background:#fff2e6!important;padding:17px 16px!important;border-radius:17px!important;min-height:0!important
+ }
+ body[data-companion=true] .n15-hero .n15-hero-copy{position:static!important}
+ body[data-companion=true] .n15-hero .n15-hero-kicker,
+ body[data-companion=true] .n15-hero h1{max-width:60%!important}
+ body[data-companion=true] .n15-hero h1{font-size:23px!important;line-height:1.28!important;margin-bottom:15px!important}
+ body[data-companion=true] .n15-hero .n15-hero-kicker{font-size:11px!important;margin-bottom:7px!important}
+ body[data-companion=true] .n15-hero .n15-hero-people{position:absolute!important;display:block!important;width:44%!important;min-height:0!important;height:106px!important;top:11px!important;right:8px!important}
+ body[data-companion=true] .n15-hero-copy>p{font-size:14px!important;line-height:1.5!important;margin:0 0 8px!important;color:#514c43!important}
+ body[data-companion=true] .n15-hero-copy>small{font-size:11px!important;line-height:1.5!important;margin:0!important;color:#615a50!important}
+ body[data-companion=true] a.n16-hub-choice,body[data-companion=true] a.n16-hub-choice *{text-decoration:none!important}
+ body[data-companion=true] .n16-hub-choice small{font-size:12px!important;line-height:1.4!important;color:#626b65!important}
+}
