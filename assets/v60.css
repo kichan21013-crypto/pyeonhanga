@@ -62,3 +62,7 @@ body[data-page=home].n12-ready .n12-home #n21-popular .n21-popular-top{min-heigh
 body[data-page=home].n12-ready .n12-home #n21-popular .n21-popular-top h2{margin:0!important}
 body[data-page=home].n12-ready .n12-home .n29-discover{padding-top:0!important;margin-top:0!important}
 body[data-page=home].n12-ready .n12-home .n16-venue-card.n18-venue-card .n16-venue-together{padding-inline:4px!important;word-break:keep-all!important}
+body #n45-community .n56-board-intro, body #n40-account .n58-account-intro,body[data-page=saved] .n58-saved-heading{padding:12px!important;gap:10px!important;background:#f4f6fa!important}
+body #n45-community .n56-board-intro .n56-board-art,body #n40-account .n58-account-intro img,body[data-page=saved] .n58-saved-heading>img{width:32%!important;height:auto!important;aspect-ratio:1;object-position:center!important;border-radius:12px!important;mask-image:none!important;margin:0!important}
+body[data-companion=true] .n15-hero-people .n56-companion-hero{mask-image:none!important;object-position:center!important;border-radius:12px!important}
+body[data-page=home].n12-ready .n12-home .n52-shortcuts :is(.n35-recommend-link,.n49-program-link) .n55-icon:last-child{display:block!important}

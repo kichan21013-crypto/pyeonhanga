@@ -70,6 +70,14 @@ try{
   await ev('document.querySelector("#n22-public-programs").scrollIntoView({block:"start",behavior:"instant"})');
   await ev('Promise.race([document.querySelector(".n22-public-photo img").decode().catch(()=>{}),new Promise(r=>setTimeout(r,3000))])');
   await shot('program-fixture-'+suffix);
+  if(width===390){
+    await ev(`(async()=>{const {courseCard}=await import('/assets/v22-public-programs.js?v=20261207-v50&ui=v60');
+      const catalog=await (await fetch('/data/places.json')).json(),p=catalog.find(x=>x.name==='성수노루')||catalog.find(x=>x.image);
+      document.querySelector('#n22-public-course-list').innerHTML=courseCard({title:'산행과 식사 · 검수 예시',activity:'hike',description:'화면 검수용 예시입니다.',region:p.region,duration:'반나절',places:[p]});
+      await document.querySelector('.walk-cover>img').decode()})()`);
+    assert.ok(await ev('document.querySelector(".walk-cover>img").width>document.querySelector(".walk-cover a").offsetWidth'));
+    await shot('hike-program-'+suffix);
+  }
   await ev('document.querySelector("#n22-public-course-list").replaceChildren();document.querySelector("[data-n50-course-label]").hidden=true;document.querySelector("[data-n54-program-status]").hidden=false');
 
   await ev('document.querySelector("#n14-place-browse summary").click()');
@@ -125,26 +133,26 @@ try{
   assert.ok(await ev(`[...document.querySelectorAll('.n-mobile-nav>a')].every(a=>{const icon=a.querySelector('svg').getBoundingClientRect(),label=a.querySelector('span').getBoundingClientRect(),r=a.getBoundingClientRect();return getComputedStyle(a).flexDirection==='column'&&label.top>=icon.bottom-2&&label.left>=r.left-1&&label.right<=r.right+1;})`),'guide navigation labels do not overlap');
   await until(()=>ev('document.querySelector(".n56-companion-hero").complete&&document.querySelector(".n56-companion-hero").naturalWidth>0'));
   assert.ok(await ev(`(()=>{const h=document.querySelector('.n15-hero h1'),em=h.querySelector('em'),art=document.querySelector('.n15-hero-people');return em.getBoundingClientRect().right<=art.getBoundingClientRect().left+2})()`),'guide headline does not overlap brand artwork');
-  assert.equal(await ev('document.querySelector(".n56-companion-hero").getAttribute("src")'),'/assets/v59/scene-guide.webp');
+  assert.equal(await ev('document.querySelector(".n56-companion-hero").getAttribute("src")'),'/assets/v60/scene-guide.webp');
   await shot('companion-'+suffix);
   await go('/design-review.html','.n54-review-grid');await shot('design-review-'+suffix);
   await go('/community.html','#n45-community');
   await until(()=>ev('document.querySelector(".n56-board-art").complete&&document.querySelector(".n56-board-art").naturalWidth===720'));
-  assert.equal(await ev('document.querySelector(".n56-board-art").getAttribute("src")'),'/assets/v59/scene-community.webp');
+  assert.equal(await ev('document.querySelector(".n56-board-art").getAttribute("src")'),'/assets/v60/scene-community.webp');
   await shot('community-'+suffix);
   assert.ok(await ev('document.documentElement.scrollWidth<=document.documentElement.clientWidth+2'),'community horizontal overflow');
   await go('/account.html','#n40-account');
   await until(()=>ev('!!document.querySelector("#n40-account [data-login]")&&!!document.querySelector(".n58-history-empty")'));
   assert.ok(await ev('document.querySelector("#n40-account [data-login]").getBoundingClientRect().height>=44'));
   await until(()=>ev('document.querySelector(".n58-account-intro img").complete&&document.querySelector(".n58-account-intro img").naturalWidth===720'));
-  assert.equal(await ev('document.querySelector(".n58-account-intro img").getAttribute("src")'),'/assets/v59/scene-account.webp');
+  assert.equal(await ev('document.querySelector(".n58-account-intro img").getAttribute("src")'),'/assets/v60/scene-account.webp');
   await shot('account-'+suffix);
   assert.ok(await ev('document.documentElement.scrollWidth<=document.documentElement.clientWidth+2'),'account horizontal overflow');
   await go('/saved.html','.n58-saved-heading');
   await until(()=>ev('!!document.querySelector(".n58-empty-art")'));
   assert.equal(await ev('document.querySelector("#n58-saved-count").textContent'),'0');
   await until(()=>ev('document.querySelector(".n58-saved-heading img").complete&&document.querySelector(".n58-saved-heading img").naturalWidth===720'));
-  assert.equal(await ev('document.querySelector(".n58-saved-heading img").getAttribute("src")'),'/assets/v59/scene-saved.webp');
+  assert.equal(await ev('document.querySelector(".n58-saved-heading img").getAttribute("src")'),'/assets/v60/scene-saved.webp');
   await shot('saved-empty-'+suffix);
   const place=await ev(`(async()=>{const p=await(await fetch('/data/places.json')).json();return p.find(x=>x.name==='서대문독립공원')||p.find(x=>!x.isDemo&&x.image)})()`);
   await go('/places/'+encodeURIComponent(place.slug)+'/','.n13-detail-companion');
