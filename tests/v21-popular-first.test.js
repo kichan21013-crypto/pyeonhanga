@@ -46,7 +46,7 @@ test('실제 홈페이지는 짧은 히어로 직후 단일 카테고리 → 인
  const css=await read('assets/v21-popular-first.css');
  assert.ok(home.indexOf('n21-hero')<home.indexOf('n21-popular" id="n21-popular"'));
  assert.ok(home.indexOf('n16-invites-section')<home.indexOf('n21-popular" id="n21-popular"'));
- assert.match(home,/가고 싶은 곳, 함께할 사람\./);
+ assert.match(home,/가고 싶은 곳, <em>함께할 사람\.<\/em>/);
  assert.match(home,/href="#n21-popular"/);
  assert.match(home,/setupPopularFirst\(\{home,loadPlaces:loadCatalog,scrollToInvites\}\)/);
  assert.match(home,/scrollToPopular/);

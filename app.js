@@ -48,7 +48,7 @@ function render() {
   const ids = savedIds();
   const rhythms = page === 'home' ? recommendRhythms(places,filters) : [];
   const matches = page === 'saved' ? places.filter(p => ids.includes(p.id)) : rhythms.map(result => result.place);
-  grid.innerHTML = matches.length ? matches.map((p,i) => page === 'saved' ? savedCard(p) : card(p, ids.includes(p.id), filters, rhythms[i])).join('') : `<div class="empty-state">${page === 'saved' ? '<img class="n58-empty-art" src="/assets/v56/saved.webp" width="112" height="112" alt="">' : icon('search')}<h3>${page === 'saved' ? '아직 저장한 곳이 없어요' : '조건에 맞는 장소가 아직 없어요'}</h3><p>${page === 'saved' ? '마음에 드는 장소의 하트를 눌러보세요.' : '입력한 내용이나 지역·활동에 맞는 장소가 아직 없어요. 다른 검색으로 찾아보세요.'}</p>${page === 'saved' ? '<a href="/" class="button primary">장소 둘러보기</a>' : '<button data-reset class="button secondary">조건 초기화</button>'}</div>`;
+  grid.innerHTML = matches.length ? matches.map((p,i) => page === 'saved' ? savedCard(p) : card(p, ids.includes(p.id), filters, rhythms[i])).join('') : `<div class="empty-state">${page === 'saved' ? '<img class="n58-empty-art" src="/assets/v59/saved.webp" width="112" height="112" alt="">' : '<img class="n58-empty-art" src="/assets/v59/map.webp" width="112" height="112" alt="">'}<h3>${page === 'saved' ? '아직 저장한 곳이 없어요' : '조건에 맞는 장소가 아직 없어요'}</h3><p>${page === 'saved' ? '마음에 드는 장소의 하트를 눌러보세요.' : '입력한 내용이나 지역·활동에 맞는 장소가 아직 없어요. 다른 검색으로 찾아보세요.'}</p>${page === 'saved' ? '<a href="/" class="button primary">장소 둘러보기</a>' : '<button data-reset class="button secondary">조건 초기화</button>'}</div>`;
   if ($('#n58-saved-count')) $('#n58-saved-count').textContent = matches.length;
   if ($('#result-count')) $('#result-count').textContent = matches.length;
   if ($('#result-status')) $('#result-status').textContent = `${matches.length}개의 오늘의 리듬을 찾았습니다.`;
@@ -134,7 +134,7 @@ function companionDialog(p, trigger = null, program = null) {
     '<label class="n19-activity-choice" for="n19-activity-'+i+'">' +
     '<input type="checkbox" id="n19-activity-'+i+'" name="activity-interest" value="'+item.id+'" '+
       (item.id===initialActivity?'checked ':'')+'>' +
-    '<span><img class="n54-choice-art" src="/assets/v56/'+artFor[item.id]+'.webp" width="40" height="40" alt=""><strong>'+safe(item.label)+'</strong><small>선택</small></span></label>'
+    '<span><img class="n54-choice-art" src="/assets/v59/'+artFor[item.id]+'.webp" width="40" height="40" alt=""><strong>'+safe(item.label)+'</strong><small>선택</small></span></label>'
   ).join('');
   const radio=(name,title,cls='')=>'<fieldset class="n18-field n18-field-'+name+'"><legend>'+title+'</legend>' +
     '<div class="n18-options '+cls+'">'+choices[name].map((v,i)=>
@@ -148,7 +148,7 @@ function companionDialog(p, trigger = null, program = null) {
         '<span class="n18-dialog-eyebrow">나가치 · 동행 관심</span>' +
         '<h2 id="survey-title" tabindex="-1" autofocus>관심 남기기</h2></div>' +
         '<button type="button" class="close-dialog" aria-label="닫기">×</button></div>' +
-      '<p class="n18-selected-place"><img class="n57-interest-art" src="/assets/v56/interest.webp" width="28" height="28" alt="">' +
+      '<p class="n18-selected-place"><img class="n57-interest-art" src="/assets/v59/interest.webp" width="28" height="28" alt="">' +
         '<strong>'+safe(p.name)+'</strong> · 함께 가고 싶은 곳</p>' +
       '<div class="n13-survey-progress" aria-label="2단계 중 1단계"><span class="is-active"></span><span></span></div>' +
       '<p class="n13-survey-step-title">1 / 2 · 관심 있는 하루</p>' +
