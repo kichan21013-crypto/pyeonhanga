@@ -79,6 +79,11 @@ try{
       await document.querySelector('.walk-cover>img').decode()})()`);
     assert.ok(await ev('document.querySelector(".walk-cover>img").width>document.querySelector(".walk-cover a").offsetWidth'));
     await shot('hike-program-'+suffix);
+    await ev('document.querySelector(".n22-public-card [data-companion-interest]").click()');
+    await until(()=>ev('!!document.querySelector("dialog[open] .interest-context")'));
+    assert.ok(await ev('document.querySelector(".interest-context").textContent.includes("산행과 식사")'));
+    await shot('course-interest-'+suffix);
+    await ev('document.querySelector("dialog[open] .close-dialog").click()');
   }
   await ev('document.querySelector("#n22-public-course-list").replaceChildren();document.querySelector("[data-n50-course-label]").hidden=true;document.querySelector("[data-n54-program-status]").hidden=false');
 
@@ -86,6 +91,12 @@ try{
   await until(()=>ev('!!document.querySelector("#n12-grid .n12-card")'));
   assert.ok(await ev('document.querySelector("#n14-place-browse").open'),'search opens');
   await ev('document.querySelector("#n14-place-browse summary").click()');
+  await ev(`for(const id of ['eat','outing','hike','travel'])document.querySelector('[data-v16-invite="'+id+'"]').click()`);
+  await until(()=>ev('!!document.querySelector("#n16-venues [data-companion-activity=travel]")'));
+  assert.ok(await ev('document.querySelector("[data-v16-invite=travel]").getAttribute("aria-pressed")==="true"'));
+  await ev('document.querySelector("#n16-venues .venue-save").click()');
+  await until(()=>ev('document.querySelector("#n16-venues .venue-save").getAttribute("aria-pressed")==="true"'));
+  await ev('document.querySelector("#n16-venues .venue-save").click()');
   await ev('document.querySelector("#n16-invites button").click()');
   await until(()=>ev('!!document.querySelector("#n16-venues .n16-venue-card")'));
   assert.ok(await ev('document.querySelector("#n16-invites button").getAttribute("aria-pressed")==="true"'),'category selected state retained');
