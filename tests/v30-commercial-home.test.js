@@ -76,7 +76,7 @@ test('v34 배너 전체 사진과 하단 카피, 최신 모듈 캐시 연결',as
 test('v35 소개 문구 한 줄과 독립 추천 버튼',async()=>{
  const home=await read('assets/v12-direct-home.js'),css=await read('assets/v21-popular-first.css');
  const banner=home.slice(home.indexOf('<section class="n51-hero"'),home.indexOf('class="n16-hero-cta n35-recommend-link'));
- assert.match(banner,/<h1 id="n16-home-title">가고 싶은 곳, <em>함께할 사람\.<\/em><\/h1>/);
+ assert.match(banner,/<h1 id="n16-home-title">가고 싶은 곳, 함께할 사람\.<\/h1>/);
  assert.match(banner,/<img src="\/assets\/v59\/hero\.webp"/);assert.doesNotMatch(banner,/data-n30-hero-label/);
  assert.match(home,/class="n16-hero-cta n35-recommend-link n51-recommend" href="#n21-popular"/);
  const latest=css.slice(css.indexOf('/* v35:'));

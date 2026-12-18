@@ -25,7 +25,7 @@ test('v28 상단 버튼과 기존 동행 탐색을 연결하고 전 화면에 �
  assert.match(home,/id="n16-invites"/);
  assert.equal((home.match(/id="n16-invites"/g)||[]).length,1);
  assert.match(home,/setupTogetherJourney\(\{home,loadPlaces:loadCatalog\}\)/);
- assert.match(home,/가고 싶은 곳, <em>함께할 사람\.<\/em>/);
+ assert.match(home,/가고 싶은 곳, 함께할 사람\./);
  assert.match(core,/\/assets\/v59\/'\+invite\.id\+'\.webp/);
  assert.match(home,/\/assets\/v59\/'\+id\+'\.webp/);
  for(const item of POPULAR_ACTIVITIES)assert.equal(item.image,'v28-'+item.invite+'.webp');
