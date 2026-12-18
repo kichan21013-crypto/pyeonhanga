@@ -53,6 +53,12 @@ body .n58-saved-heading{background:#e4f5ee!important}
 @media(prefers-reduced-motion:no-preference){
  body :is(.n28-quick-category,.n21-popular-action,.n52-shortcuts a,.n19-activity-choice span){transition:transform .15s ease,background-color .18s}
  body :is(.n28-quick-category,.n21-popular-action,.n52-shortcuts a,.n19-activity-choice span):active{transform:scale(.96)}
- body :is(.n16-journey:not([hidden]),.n20-interest-dialog[open],.n18-done){animation:appear60 .2s ease-out}
- @keyframes appear60{from{opacity:0;transform:translateY(8px)}}
+ body :is(.n16-journey:not([hidden]),.n18-done){animation:appear60 .2s ease-out}
+ @keyframes appear60{from{opacity:0}}
 }
+body[data-page=home].n12-ready .n12-home .n52-shortcuts a .n55-icon{display:block!important;width:17px!important;height:17px!important;color:inherit!important}
+body[data-page=home].n12-ready .n12-home .n52-shortcuts a :is(strong,b){font-size:clamp(14px,4vw,16px)!important}
+body[data-page=home].n12-ready .n12-home #n21-popular .n21-popular-top{min-height:0!important;padding:0!important;margin:0 0 10px!important}
+body[data-page=home].n12-ready .n12-home #n21-popular .n21-popular-top h2{margin:0!important}
+body[data-page=home].n12-ready .n12-home .n29-discover{padding-top:0!important;margin-top:0!important}
+body[data-page=home].n12-ready .n12-home .n16-venue-card.n18-venue-card .n16-venue-together{padding-inline:4px!important;word-break:keep-all!important}
