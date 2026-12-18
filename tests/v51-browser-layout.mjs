@@ -21,7 +21,9 @@ try{
  function call(method,params={}){return new Promise((resolve,reject)=>{const id=++seq;const timer=setTimeout(()=>{pending.delete(id);reject(Error('CDP timeout '+method))},15000);pending.set(id,{resolve,reject,timer});ws.send(JSON.stringify({id,method,params}))})}
  async function ev(expression){const r=await call('Runtime.evaluate',{expression,returnByValue:true,awaitPromise:true});if(r.exceptionDetails)throw Error(r.exceptionDetails.exception?.description||r.exceptionDetails.text);return r.result.value}
  async function go(path,selector){await call('Page.navigate',{url:'http://127.0.0.1:4173'+path});await until(()=>ev('document.readyState==="complete"&&!!document.querySelector('+JSON.stringify(selector)+')'))}
- async function shot(name){const r=await call('Page.captureScreenshot',{format:'png',captureBeyondViewport:false});await writeFile('test-results/v51/'+name+'.png',Buffer.from(r.data,'base64'))}
+ async function shot(name){
+  await ev('Promise.allSettled(document.getAnimations().filter(a=>a.animationName==="appear60").map(a=>a.finished))');
+  const r=await call('Page.captureScreenshot',{format:'png',captureBeyondViewport:false});await writeFile('test-results/v51/'+name+'.png',Buffer.from(r.data,'base64'))}
  await mkdir('test-results/v51',{recursive:true});
  await until(async()=>(await fetch('http://127.0.0.1:4173/')).ok);
  await call('Page.enable');await call('Runtime.enable');await call('Network.enable');
