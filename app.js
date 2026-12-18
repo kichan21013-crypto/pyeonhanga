@@ -1,5 +1,5 @@
 import {rememberActivities} from './assets/v40-account-auth.js?v=20261124-v41';
-import { card, icon, escapeHtml, placeUrl } from './ui.js';
+import { savedCard, card, icon, escapeHtml, placeUrl } from './ui.js';
 import { rememberInterest } from './assets/v50-interest-history.js';
 import { savedIds, anonymousId } from './storage.js';
 import { track, trackRhythm, analyticsEnabled, recordConsentedSurvey, consentSaveFailure } from './analytics.js';
@@ -48,7 +48,8 @@ function render() {
   const ids = savedIds();
   const rhythms = page === 'home' ? recommendRhythms(places,filters) : [];
   const matches = page === 'saved' ? places.filter(p => ids.includes(p.id)) : rhythms.map(result => result.place);
-  grid.innerHTML = matches.length ? matches.map((p,i) => card(p, ids.includes(p.id), page === 'home' ? filters : undefined, rhythms[i])).join('') : `<div class="empty-state">${icon(page === 'saved' ? 'heart' : 'search')}<h3>${page === 'saved' ? '마음에 드는 곳을 담아보세요' : '조건에 맞는 장소가 아직 없어요'}</h3><p>${page === 'saved' ? '장소의 하트 버튼을 누르면 여기에 모아드려요.' : '입력한 내용이나 지역·활동에 맞는 장소가 아직 없어요. 다른 검색으로 찾아보세요.'}</p>${page === 'saved' ? '<a href="/" class="button primary">장소 둘러보기</a>' : '<button data-reset class="button secondary">조건 초기화</button>'}</div>`;
+  grid.innerHTML = matches.length ? matches.map((p,i) => page === 'saved' ? savedCard(p) : card(p, ids.includes(p.id), filters, rhythms[i])).join('') : `<div class="empty-state">${page === 'saved' ? '<img class="n58-empty-art" src="/assets/v56/saved.webp" width="112" height="112" alt="">' : icon('search')}<h3>${page === 'saved' ? '아직 저장한 곳이 없어요' : '조건에 맞는 장소가 아직 없어요'}</h3><p>${page === 'saved' ? '마음에 드는 장소의 하트를 눌러보세요.' : '입력한 내용이나 지역·활동에 맞는 장소가 아직 없어요. 다른 검색으로 찾아보세요.'}</p>${page === 'saved' ? '<a href="/" class="button primary">장소 둘러보기</a>' : '<button data-reset class="button secondary">조건 초기화</button>'}</div>`;
+  if ($('#n58-saved-count')) $('#n58-saved-count').textContent = matches.length;
   if ($('#result-count')) $('#result-count').textContent = matches.length;
   if ($('#result-status')) $('#result-status').textContent = `${matches.length}개의 오늘의 리듬을 찾았습니다.`;
   updateSaved();
@@ -324,10 +325,10 @@ function companionDialog(p, trigger = null, program = null) {
     dialog.querySelector('.dialog-content').innerHTML=
       '<div class="n18-done"><span aria-hidden="true" class="n18-done-icon">'+(success?'✓':'✦')+'</span>' +
       '<h2 id="survey-title">동행 관심을 남겼어요!</h2>' +
-      '<p>관심을 남겼어요. 모임 참가 신청은 아직 아니에요.</p>' +
+      '<p>모임을 준비할 때 참고할게요. 아직 참가 신청은 아니에요.</p>' +
       (localSaved?'<p><a href="/account.html#n50-interests">이 기기의 관심 동행 보기</a></p>':'') +
       (subscriptionMessage?'<p>'+escapeHtml(subscriptionMessage)+'</p><a class="button primary full" href="/account.html">로그인하고 일정 소식 받기</a>':'') +
-      '<button type="button" class="button primary full" id="survey-done">확인</button></div>';
+      '<button type="button" class="button primary full" id="survey-done">계속 둘러보기</button></div>';
     dialog.querySelector('#survey-done').onclick=()=>dialog.close();
     dialog.querySelector('#survey-done').focus();
   };
