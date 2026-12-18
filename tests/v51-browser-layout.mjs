@@ -52,6 +52,7 @@ try{
   // Remote tourist photos are not guaranteed by CI; give the existing real photos time to decode.
   await ev('Promise.race([Promise.all([...document.querySelectorAll(".n21-popular-photo img")].slice(0,2).map(i=>i.decode().catch(()=>{}))),new Promise(r=>setTimeout(r,3500))])');
   assert.ok(await ev('[...document.querySelectorAll(".n52-shortcuts :is(b,strong)")].every(x=>x.getBoundingClientRect().height<=parseFloat(getComputedStyle(x).lineHeight)+2)'),'shortcut names fit on one line');
+  if(width===390&&height===844)assert.ok(await ev('document.querySelector(".n21-popular-action").getBoundingClientRect().bottom<=document.querySelector(".n12-nav").getBoundingClientRect().top+1'),'first recommendation CTA fully visible at standard phone height');
   await shot('home-'+suffix);
   if(width===390&&height===844){
    assert.ok(await ev(`(()=>{const i=document.querySelector('.n21-popular-photo img');if(!i.naturalWidth)return true;i.dispatchEvent(new Event('error'));const m=i.nextElementSibling,shown=m?.classList.contains('n59-photo-message')&&m.textContent.includes('사진');i.dispatchEvent(new Event('load'));return shown&&!i.classList.contains('n59-photo-missing')})()`),'photo failure has an honest message and recovers');
