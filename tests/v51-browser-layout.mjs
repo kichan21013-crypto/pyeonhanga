@@ -125,10 +125,10 @@ try{
   const place=await ev(`(async()=>{const p=await(await fetch('/data/places.json')).json();return p.find(x=>x.name==='서대문독립공원')||p.find(x=>!x.isDemo&&x.image)})()`);
   await go('/places/'+encodeURIComponent(place.slug)+'/','.n13-detail-companion');
   await until(()=>ev('!!document.querySelector(".n58-detail-quick-actions [data-save]")'));
-  const detailGeometry=await ev(`(()=>{let b=document.querySelector("#companion-open");return {button:b.getBoundingClientRect().height,scroll:document.documentElement.scrollWidth,width:document.documentElement.clientWidth,overflow:[...document.querySelectorAll('body *')].filter(x=>x.getBoundingClientRect().right>innerWidth+2&&x.getBoundingClientRect().width>1).slice(0,8).map(x=>[x.className?.baseVal||x.className,x.getBoundingClientRect().right])}})()`);
+  const detailGeometry=await ev(`(()=>{let b=document.querySelector("#companion-open");return {button:b.getBoundingClientRect().height,color:getComputedStyle(b).color,scroll:document.documentElement.scrollWidth,width:document.documentElement.clientWidth,overflow:[...document.querySelectorAll('body *')].filter(x=>x.getBoundingClientRect().right>innerWidth+2&&x.getBoundingClientRect().width>1).slice(0,8).map(x=>[x.className?.baseVal||x.className,x.getBoundingClientRect().right])}})()`);
   console.log('DETAIL',suffix,JSON.stringify(detailGeometry));
   await shot('detail-debug-'+suffix);
-  assert.ok(detailGeometry.button>=44&&detailGeometry.scroll<=detailGeometry.width+2,'detail controls and layout');
+  assert.ok(detailGeometry.button>=44&&detailGeometry.color==='rgb(255, 255, 255)'&&detailGeometry.scroll<=detailGeometry.width+2,'detail controls and layout');
   await ev('Promise.race([document.querySelector(".detail-image img").decode().catch(()=>{}),new Promise(r=>setTimeout(r,3000))])');
   await shot('detail-'+suffix);
   await ev('document.querySelector(".n58-detail-quick-actions [data-save]").click()');

@@ -106,3 +106,7 @@ body[data-page=detail] .n58-detail-quick-actions .button{width:100%!important;ma
 @media(max-width:360px){body[data-page=detail] .n58-detail-quick-actions{grid-template-columns:repeat(2,minmax(0,1fr))!important}body[data-page=detail] .n58-detail-quick-actions .detail-map-link{grid-column:1/-1}}
 body[data-page=detail] .n58-detail-quick-actions{display:grid!important;flex-wrap:wrap!important}
 body[data-page=detail] .n58-detail-quick-actions>.button{min-width:0!important;flex:initial!important}
+/* Main conversion action needs high contrast even when older CTA color rules apply. */
+body[data-page=detail] section#companion.n13-detail-companion #companion-open,
+body[data-page=detail] section#companion.n13-detail-companion #companion-open :is(span,svg){color:#fff!important}
+body[data-page=detail] section#companion.n13-detail-companion #companion-open svg{stroke:currentColor!important}
