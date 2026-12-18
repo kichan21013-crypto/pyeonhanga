@@ -51,6 +51,7 @@ try{
   await until(()=>ev('Array.from(document.querySelectorAll(".n56-feature-art")).every(i=>i.complete&&i.naturalWidth>0)'));
   // Remote tourist photos are not guaranteed by CI; give the existing real photos time to decode.
   await ev('Promise.race([Promise.all([...document.querySelectorAll(".n21-popular-photo img")].slice(0,2).map(i=>i.decode().catch(()=>{}))),new Promise(r=>setTimeout(r,3500))])');
+  assert.ok(await ev('[...document.querySelectorAll(".n52-shortcuts :is(b,strong)")].every(x=>x.getBoundingClientRect().height<=parseFloat(getComputedStyle(x).lineHeight)+2)'),'shortcut names fit on one line');
   await shot('home-'+suffix);
   await ev('document.querySelector(".n51-recommend").click()');
   await until(()=>ev('window.scrollY>0&&document.querySelector("#n21-popular").getBoundingClientRect().top<innerHeight*0.65'));

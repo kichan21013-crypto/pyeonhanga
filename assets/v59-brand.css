@@ -143,3 +143,15 @@ body #n40-account .n58-account-intro img{width:43%!important;height:100px!import
 }
 @media(max-width:760px){body[data-companion=true] .n15-hero h1{min-height:90px!important}}
 @media(max-width:360px){body[data-companion=true] .n15-hero h1{min-height:70px!important}}
+/* Keep first recommendation visible even on wider phones. */
+@media(max-width:760px){body[data-page=home].n12-ready .n52-hero-visual img{max-height:124px!important}}
+/* Compact one-line shortcut labels and matching recommendation CTA baselines. */
+body[data-page=home].n12-ready .n52-shortcuts :is(.n35-recommend-link,.n49-program-link){min-height:54px!important;font-size:14px!important;gap:5px!important}
+body[data-page=home].n12-ready .n52-shortcuts :is(b,strong){white-space:nowrap!important;font-size:14px!important;letter-spacing:-.04em!important}
+body[data-page=home].n12-ready .n52-shortcuts .n56-feature-art{width:34px!important;height:34px!important}
+body[data-page=home].n12-ready .n21-place-card .n21-popular-photo{aspect-ratio:1.48!important}
+@media(max-width:360px){
+ body[data-page=home].n12-ready .n52-shortcuts :is(b,strong){font-size:12.5px!important}
+ body[data-page=home].n12-ready .n52-shortcuts .n56-feature-art{width:31px!important;height:31px!important}
+ body[data-page=home].n12-ready .n52-shortcuts :is(.n35-recommend-link,.n49-program-link){min-height:51px!important;gap:4px!important}
+}
