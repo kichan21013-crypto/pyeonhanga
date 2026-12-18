@@ -96,7 +96,7 @@ try{
   if(width===390&&height===844){
    for(const id of ['outing','travel','hike','eat']){
     await ev('document.querySelector("#n16-invites [data-v16-invite='+id+']").click()');
-    await until(()=>ev('document.querySelector(".n57-journey-art").getAttribute("src")==="/assets/v60/scene-'+id+'.webp"&&document.querySelector(".n57-journey-art").complete&&document.querySelector(".n57-journey-art").naturalWidth===720&&!!document.querySelector("#n16-venues .n16-venue-card")'));
+    await until(()=>ev('document.querySelector(".n57-journey-art").getAttribute("src")==="/assets/v60/scene-'+id+'.webp"&&document.querySelector(".n57-journey-art").complete&&document.querySelector(".n57-journey-art").naturalWidth===450&&!!document.querySelector("#n16-venues .n16-venue-card")'));
     await ev('document.querySelector("#n16-journey").scrollIntoView({block:"start",behavior:"instant"})');
     assert.ok(await ev('document.documentElement.scrollWidth<=document.documentElement.clientWidth+2'),'category scene fits');
     await ev('Promise.race([Promise.all([...document.querySelectorAll("#n16-venues img")].slice(0,2).map(i=>i.decode().catch(()=>{}))),new Promise(r=>setTimeout(r,3000))])');
@@ -137,21 +137,21 @@ try{
   await shot('companion-'+suffix);
   await go('/design-review.html','.n54-review-grid');await shot('design-review-'+suffix);
   await go('/community.html','#n45-community');
-  await until(()=>ev('document.querySelector(".n56-board-art").complete&&document.querySelector(".n56-board-art").naturalWidth===720'));
+  await until(()=>ev('document.querySelector(".n56-board-art").complete&&document.querySelector(".n56-board-art").naturalWidth===330'));
   assert.equal(await ev('document.querySelector(".n56-board-art").getAttribute("src")'),'/assets/v60/scene-community.webp');
   await shot('community-'+suffix);
   assert.ok(await ev('document.documentElement.scrollWidth<=document.documentElement.clientWidth+2'),'community horizontal overflow');
   await go('/account.html','#n40-account');
   await until(()=>ev('!!document.querySelector("#n40-account [data-login]")&&!!document.querySelector(".n58-history-empty")'));
   assert.ok(await ev('document.querySelector("#n40-account [data-login]").getBoundingClientRect().height>=44'));
-  await until(()=>ev('document.querySelector(".n58-account-intro img").complete&&document.querySelector(".n58-account-intro img").naturalWidth===720'));
+  await until(()=>ev('document.querySelector(".n58-account-intro img").complete&&document.querySelector(".n58-account-intro img").naturalWidth===330'));
   assert.equal(await ev('document.querySelector(".n58-account-intro img").getAttribute("src")'),'/assets/v60/scene-account.webp');
   await shot('account-'+suffix);
   assert.ok(await ev('document.documentElement.scrollWidth<=document.documentElement.clientWidth+2'),'account horizontal overflow');
   await go('/saved.html','.n58-saved-heading');
   await until(()=>ev('!!document.querySelector(".n58-empty-art")'));
   assert.equal(await ev('document.querySelector("#n58-saved-count").textContent'),'0');
-  await until(()=>ev('document.querySelector(".n58-saved-heading img").complete&&document.querySelector(".n58-saved-heading img").naturalWidth===720'));
+  await until(()=>ev('document.querySelector(".n58-saved-heading img").complete&&document.querySelector(".n58-saved-heading img").naturalWidth===330'));
   assert.equal(await ev('document.querySelector(".n58-saved-heading img").getAttribute("src")'),'/assets/v60/scene-saved.webp');
   await shot('saved-empty-'+suffix);
   const place=await ev(`(async()=>{const p=await(await fetch('/data/places.json')).json();return p.find(x=>x.name==='서대문독립공원')||p.find(x=>!x.isDemo&&x.image)})()`);
