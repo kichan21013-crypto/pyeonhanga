@@ -100,3 +100,9 @@ body[data-page=saved] .empty-state .button{background:var(--n58-action)!importan
 body #n45-community #n45-board .n45-filter button[aria-pressed=true]{background:var(--n58-tint)!important;color:#963b28!important;border-color:#e8b8a8!important}
 body #n45-community #n45-board .n45-filter button:focus-visible{outline-offset:-2px!important}
 body:has(#n45-community) .n-mobile-nav>a.is-active{background:none!important;border-radius:0!important}
+/* Allow long Korean labels to wrap rather than create a horizontal scroll on narrow phones. */
+body[data-page=detail] .detail-content,body[data-page=detail] .detail-intro,body[data-page=detail] .n58-detail-quick-actions{min-width:0!important;max-width:100%!important}
+body[data-page=detail] .n58-detail-quick-actions .button{width:100%!important;max-width:100%!important;white-space:normal!important;overflow-wrap:anywhere;flex-wrap:wrap}
+@media(max-width:360px){body[data-page=detail] .n58-detail-quick-actions{grid-template-columns:repeat(2,minmax(0,1fr))!important}body[data-page=detail] .n58-detail-quick-actions .detail-map-link{grid-column:1/-1}}
+body[data-page=detail] .n58-detail-quick-actions{display:grid!important;flex-wrap:wrap!important}
+body[data-page=detail] .n58-detail-quick-actions>.button{min-width:0!important;flex:initial!important}
