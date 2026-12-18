@@ -106,6 +106,6 @@ test('v38 가로 원본 사진이 배너 전체에 잘림 없이 표시되고 �
  assert.ok(a.length<100000,'mobile image under 100KB');
  assert.equal(createHash('sha1').update('blob '+a.length+'\0').update(a).digest('hex'),'82fc8e048cbe3863db1acb19d934e13e076d396c');
  assert.deepEqual(a,await readFile(new URL('../dist/assets/v54-group-hero.webp',import.meta.url)));
- const home=await read('assets/v12-direct-home.js');assert.match(home,/width="900" height="600"/);assert.match(home,/AI 제작 일러스트/);
+ const home=await read('assets/v12-direct-home.js');assert.match(home,/width="1080" height="360"/);assert.match(home,/AI 제작 일러스트/);
  const review=await read('dist/design-review.html');for(const f of ['v38-hero.webp','v54-group-hero.webp','nagachi-share-v54.jpg'])assert.ok(review.includes(f));
  });

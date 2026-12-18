@@ -70,3 +70,19 @@ test('v59 eight distinct local background scenes ship with the original asset co
  assert.ok(total<400000,'eight optimized backgrounds less than 400 KB');
  assert.match(await read('assets/v16-together.js'),/scene-'\+scene\+'\.webp/);
 });
+test('v60 ships nine optimized assets and the new UI layer',async()=>{
+ const ids=['eat','outing','travel','hike'];
+ let total=0;
+ for(const id of ['hero',...ids,...ids.map(x=>'scene-'+x)]){
+  const path='assets/v60/'+id+'.webp';
+  const data=await readFile(path);
+  assert.equal(data.toString('ascii',8,12),'WEBP');
+  assert.deepEqual(data,await readFile('dist/'+path));
+  total+=data.length;
+ }
+ assert.ok(total<350000);
+ for(const file of ['index','companion','account','community','saved']){
+  const html=await read('dist/'+file+'.html');
+  assert.ok(html.indexOf('v60.css')>html.indexOf('v59-brand.css'));
+ }
+});
