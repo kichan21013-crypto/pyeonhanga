@@ -159,7 +159,7 @@ async function render({more=false,scroll=false}={}) {
     grid.removeAttribute('aria-busy');
     $('#n12-status').textContent = matches.length + '곳의 장소를 찾았습니다.';
     if (scroll) {
-      const homeButton = $('[data-n12-home]');
+      const homeButton = $('.n12-nav button[data-n12-home]');
       const recButton = $('[data-n12-recommend]');
       homeButton?.classList.remove('is-active');
       recButton?.classList.add('is-active');
