@@ -9,9 +9,9 @@ import { analyticsEnabled } from '../analytics.js';
 import { productIcon } from './v55-icons.js?v=20261216-v55';
 import { BROWSE_CATEGORIES, toggleBrowseCategory, createBrowseFilters, browseHeading } from './v12-browse-state.js';
 import { TOGETHER_REGIONS, MEAL_TAGS } from './v16-together-model.js';
-import { setupTogetherJourney } from './v16-together.js?v=20261127-v49';
+import { setupTogetherJourney } from './v16-together.js?v=20261127-v49&ui=v57';
 import { setupGroupExperience } from './v19-group-ui.js?v=20261125-v44';
-import { setupPopularFirst } from './v21-popular-first.js?v=20261126-v48&ui=v56';
+import { setupPopularFirst } from './v21-popular-first.js?v=20261126-v48&ui=v57';
 import { setupPublicPrograms } from './v22-public-programs.js?v=20261207-v50&ui=v54';
 
 // Ordinary home entry starts at the top; preserve explicit detail/companion deep links.
@@ -223,7 +223,7 @@ function setupHome() {
     '</div><img class="n56-program-art" src="/assets/v56/calendar.webp" width="57" height="57" alt=""></div><h3 class="n50-section-label" data-n50-course-label hidden>기획 후보 · 일정 미정</h3><div id="n22-public-course-list" class="n22-public-course-list"></div>' +
     '<div id="n22-public-meetups"></div><p class="n54-program-status" role="status" data-n54-program-status>모임 일정을 확인하고 있어요.</p></section>' +
     '<section class="n16-journey n18-journey" id="n16-journey" aria-labelledby="n16-journey-heading" hidden>' +
-    '<div class="n16-journey-top"><span>동행 찾기</span><h2 id="n16-journey-heading">어디로 함께 갈까요?</h2>' +
+    '<div class="n16-journey-top"><img class="n57-journey-art" src="/assets/v56/map.webp" width="52" height="52" alt=""><span>동행 찾기</span><h2 id="n16-journey-heading">어디로 함께 갈까요?</h2>' +
     '<p id="n16-journey-subtitle">실제 등록된 장소 중 취향에 맞는 곳을 보여드릴게요.</p></div>' +
     '<div class="n16-filter-row"><label for="n16-region">어느 지역이 좋으세요?</label>' +
     '<select id="n16-region" aria-label="희망 지역"><option value="">전체 지역</option>' +
@@ -243,7 +243,7 @@ function setupHome() {
     '<p>향후 수익모델은 <strong>코스 제안과 동행 구성·일정 조율 서비스비</strong>입니다. ' +
     '식비·교통비·입장료 등은 각자 현장에서 직접 결제하는 방향을 검토하고 있어요. ' +
     '현재는 무료 수요 검증을 진행하며 유료 모집·차량 연결은 제공하지 않습니다.</p></details>' +
-    '<section class="n45-community-entry"><a href="/community.html"><img class="n56-community-art" src="/assets/v56/community.webp" width="56" height="56" alt=""><div><strong>나가치 이야기 · 자유게시판</strong><span>일상 자랑, 나들이, 맛집 후기를 나눠요.</span></div><span class="n46-entry-arrow" aria-hidden="true">›</span></a></section><div class="n33-utility-links"><a href="/companion.html">동행 이용 방법</a><a href="/privacy.html">개인정보 안내</a><a href="/safety.html">안전수칙</a><a href="/account.html#n50-interests">내 관심 동행</a><span class="n34-version">v56</span></div>' +
+    '<section class="n45-community-entry"><a href="/community.html"><img class="n56-community-art" src="/assets/v56/community.webp" width="56" height="56" alt=""><div><strong>나가치 이야기 · 자유게시판</strong><span>일상 자랑, 나들이, 맛집 후기를 나눠요.</span></div><span class="n46-entry-arrow" aria-hidden="true">›</span></a></section><div class="n33-utility-links"><a href="/companion.html">동행 이용 방법</a><a href="/privacy.html">개인정보 안내</a><a href="/safety.html">안전수칙</a><a href="/account.html#n50-interests">내 관심 동행</a><span class="n34-version">v57</span></div>' +
     '<details class="n15-place-drawer" id="n14-place-browse"><summary>'+productIcon('search')+'<span class="n51-search-label">가고 싶은 곳 검색</span><span class="n51-search-hint">장소명·활동</span></summary>' +
     '<div class="n15-place-content"><form id="n12-search" role="search" class="n12-search">' + svg('search') +
     '<label for="n12-query" class="sr-only">장소 이름이나 원하는 활동 검색</label>' +

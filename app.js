@@ -145,9 +145,9 @@ function companionDialog(p, trigger = null, program = null) {
     '<div class="dialog-content n18-dialog-content n19-dialog-content">' +
       '<div class="dialog-heading n18-dialog-heading"><div>' +
         '<span class="n18-dialog-eyebrow">나가치 · 동행 관심</span>' +
-        '<h2 id="survey-title"><em>관심 남기기</em></h2></div>' +
+        '<h2 id="survey-title" tabindex="-1" autofocus>관심 남기기</h2></div>' +
         '<button type="button" class="close-dialog" aria-label="닫기">×</button></div>' +
-      '<p class="n18-selected-place"><span class="n18-selected-icon" aria-hidden="true">✦</span>' +
+      '<p class="n18-selected-place"><img class="n57-interest-art" src="/assets/v56/interest.webp" width="28" height="28" alt="">' +
         '<strong>'+safe(p.name)+'</strong> · 함께 가고 싶은 곳</p>' +
       '<div class="n13-survey-progress" aria-label="2단계 중 1단계"><span class="is-active"></span><span></span></div>' +
       '<p class="n13-survey-step-title">1 / 2 · 관심 있는 하루</p>' +
@@ -163,7 +163,7 @@ function companionDialog(p, trigger = null, program = null) {
             '다음 <span aria-hidden="true">→</span></button></div></div>' +
         '<div class="n13-survey-step n20-last-step" data-n13-step="2" hidden><div class="n49-step-scroll">' +
           '<div class="n20-core-reason"><span class="n20-core-eyebrow">✦ 선택한 동행</span>' +
-          '<h3>이 동행에 <em>관심 있어요!</em></h3>' +
+          '<h3>관심 등록을 확인해 주세요</h3>' +
           '<p>관심을 남겨주시면 모임을 준비할 때 참고할게요.</p>' +
           '<span id="n20-interest-summary" class="n20-interest-summary"></span>' +
           '<p id="n20-interest-people" class="n20-interest-people" role="status">관심 인원을 확인하고 있어요.</p></div>' +
@@ -290,7 +290,10 @@ function companionDialog(p, trigger = null, program = null) {
     const desire={food:'eat',hike:'outdoor',outing:'explore',travel:'explore'};
     values.desires=[...new Set(activities.map(x=>desire[x]))];
     status.dataset.state='pending';
-    status.textContent='선택하신 관심을 안전하게 저장하고 있어요.';
+    status.textContent='등록 결과를 확인하고 있어요. 잠시만 기다려 주세요.';
+    const submitLabel=button.innerHTML;
+    button.textContent='관심 저장 중…';
+    button.setAttribute('aria-busy','true');
     const success=analyticsEnabled&&form.elements.consent.checked&&
       await recordConsentedSurvey({...metadata(p),...rhythmContext(p),...values,response_id:responseId});
     if(!success){
@@ -299,12 +302,14 @@ function companionDialog(p, trigger = null, program = null) {
         'rpc-not-installed':'지금은 관심 등록을 이용할 수 없어요.',
         'schema':'지금은 선택한 정보를 저장할 수 없어요.',
         'permission':'지금은 관심 등록을 이용할 수 없어요.',
-        'network':'연결이 불안정해 저장하지 못했어요. 잠시 후 다시 시도해 주세요.',
+        'network':'서버의 저장 결과를 확인하지 못했어요. 잠시 후 다시 시도해 주세요.',
         'server':'서버에서 저장을 완료하지 못했어요. 잠시 후 다시 시도해 주세요.',
       };
       button.disabled=false;
+      button.innerHTML=submitLabel;
+      button.removeAttribute('aria-busy');
       status.dataset.state='error';
-      status.textContent=(reasons[consentSaveFailure()]||reasons.server)+' 선택한 내용은 아직 저장되지 않았습니다.';
+      status.textContent=(reasons[consentSaveFailure()]||reasons.server);
       return;
     }
     status.dataset.state='success';
