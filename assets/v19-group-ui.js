@@ -23,7 +23,7 @@ export function setupGroupExperience(home){
    const span=document.createElement('span');
    span.id='n19-selected-interest-count';
    span.className='n19-selected-interest-count';
-   span.textContent='동행 관심 인원 확인 중';
+   span.hidden=true;
    countLabel.insertAdjacentElement('afterend',span);
  }
  const foot=document.createElement('p');
@@ -48,6 +48,7 @@ export function setupGroupExperience(home){
    const number=counts[activity];
    if(!countLabel||!id)return;
    const target=$('#n19-selected-interest-count',home);
+   if(target)target.hidden=!number;
    if(target)target.textContent=number?('이 활동에 관심을 남긴 분 '+number+'명 · 참가 확정 아님'):
      countReady?'아직 공개할 수 있는 관심 인원 집계가 없어요.':'관심 인원은 저장 서버 연결 후 확인돼요.';
   };
@@ -59,6 +60,7 @@ export function setupGroupExperience(home){
    const value=selected?.dataset.v16Invite;
    const number=counts[value==='eat'?'food':value];
    const target=$('#n19-selected-interest-count',home);
+   if(target)target.hidden=!number;
    if(target)target.textContent=number?'이 활동에 관심을 남긴 분 '+number+'명 · 참가 확정 아님':
      countReady?'아직 공개할 수 있는 관심 인원 집계가 없어요.':'관심 인원은 저장 서버 연결 후 확인돼요.';
   });

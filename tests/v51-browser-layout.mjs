@@ -49,7 +49,7 @@ try{
   console.log('CARD',width,JSON.stringify(cards));assert.ok(cards.bottom<=20&&cards.bottom>=0,'compact card footer');assert.ok(cards.save>=44&&cards.program,'save target and programme entry visible');
   assert.deepEqual(cards.nav,['홈','장소 찾기','이용 안내','게시판','저장']);
   const v55=await ev(`(()=>{const q=s=>document.querySelector(s),r=s=>q(s).getBoundingClientRect(),c=s=>getComputedStyle(q(s));return {version:q('.n34-version').textContent,columns:c('#n16-invites').gridTemplateColumns.split(' ').length,tileDirection:c('#n16-invites button').flexDirection,primary:c('.n51-recommend').backgroundColor,secondary:c('.n49-program-link').backgroundColor,primaryHeight:r('.n51-recommend').height,programHeight:r('.n49-program-link').height,icons:q('.n12-nav').querySelectorAll('.n55-icon').length,primaryIcon:q('.n51-recommend').querySelectorAll('.n55-icon').length,navSingleLine:[...q('.n12-nav').querySelectorAll('span')].every(l=>l.getBoundingClientRect().height<=parseFloat(getComputedStyle(l).lineHeight)+2),majorLabelOnOneLine:!q('.n29-section-head h2').getBoundingClientRect().height||q('.n29-section-head h2').getBoundingClientRect().height<=parseFloat(c('.n29-section-head h2').lineHeight)+2,categoryHeadingSameRow:Math.abs(r('.n29-section-head h2').top-r('#n29-region').top)<24}})()`);
-  console.log('V55 PRODUCT',suffix,JSON.stringify(v55));assert.equal(v55.version,'v60');assert.equal(v55.columns,4);assert.equal(v55.tileDirection,'column');assert.equal(v55.primary,'rgb(225, 239, 255)');assert.equal(v55.secondary,'rgb(255, 240, 222)');assert.ok(v55.primaryHeight>=48&&v55.programHeight>=48);assert.equal(v55.icons,5);assert.equal(v55.primaryIcon,1);assert.ok(v55.navSingleLine,'bottom menu text fits one line');assert.ok(v55.majorLabelOnOneLine&&v55.categoryHeadingSameRow,'category heading and region fit one row');
+  console.log('V55 PRODUCT',suffix,JSON.stringify(v55));assert.equal(v55.version,'v61');assert.equal(v55.columns,4);assert.equal(v55.tileDirection,'column');assert.equal(v55.primary,'rgb(225, 239, 255)');assert.equal(v55.secondary,'rgb(255, 240, 222)');assert.ok(v55.primaryHeight>=48&&v55.programHeight>=48);assert.equal(v55.icons,5);assert.equal(v55.primaryIcon,1);assert.ok(v55.navSingleLine,'bottom menu text fits one line');assert.ok(v55.majorLabelOnOneLine&&v55.categoryHeadingSameRow,'category heading and region fit one row');
   await until(()=>ev('Array.from(document.querySelectorAll(".n56-feature-art")).every(i=>i.complete&&i.naturalWidth>0)'));
   // Remote tourist photos are not guaranteed by CI; give the existing real photos time to decode.
   await ev('Promise.race([Promise.all([...document.querySelectorAll(".n21-popular-photo img")].slice(0,2).map(i=>i.decode().catch(()=>{}))),new Promise(r=>setTimeout(r,3500))])');
@@ -73,12 +73,17 @@ try{
   await ev('Promise.race([document.querySelector(".n22-public-photo img").decode().catch(()=>{}),new Promise(r=>setTimeout(r,3000))])');
   await shot('program-fixture-'+suffix);
   if(width===390){
-    await ev(`(async()=>{const {courseCard}=await import('/assets/v22-public-programs.js?v=20261207-v50&ui=v60');
+    await ev(`(async()=>{const {courseCard}=await import('/assets/v22-public-programs.js?v=20261207-v50&ui=v61');
       const catalog=await (await fetch('/data/places.json')).json(),p=catalog.find(x=>x.name==='성수노루')||catalog.find(x=>x.image);
       document.querySelector('#n22-public-course-list').innerHTML=courseCard({title:'산행과 식사 · 검수 예시',activity:'hike',description:'화면 검수용 예시입니다.',region:p.region,duration:'반나절',places:[p]});
       await document.querySelector('.walk-cover>img').decode()})()`);
     assert.ok(await ev('document.querySelector(".walk-cover>img").width>document.querySelector(".walk-cover a").offsetWidth'));
     await shot('hike-program-'+suffix);
+    await ev('document.querySelector(".n22-public-card [data-companion-interest]").click()');
+    await until(()=>ev('!!document.querySelector("dialog[open] .interest-context")'));
+    assert.ok(await ev('document.querySelector(".interest-context").textContent.includes("산행과 식사")'));
+    await shot('course-interest-'+suffix);
+    await ev('document.querySelector("dialog[open] .close-dialog").click()');
   }
   await ev('document.querySelector("#n22-public-course-list").replaceChildren();document.querySelector("[data-n50-course-label]").hidden=true;document.querySelector("[data-n54-program-status]").hidden=false');
 
@@ -86,12 +91,21 @@ try{
   await until(()=>ev('!!document.querySelector("#n12-grid .n12-card")'));
   assert.ok(await ev('document.querySelector("#n14-place-browse").open'),'search opens');
   await ev('document.querySelector("#n14-place-browse summary").click()');
+  await ev(`for(const id of ['eat','outing','hike','travel'])document.querySelector('[data-v16-invite="'+id+'"]').click()`);
+  await until(()=>ev('!!document.querySelector("#n16-venues [data-companion-activity=travel]")'));
+  assert.ok(await ev('document.querySelector("[data-v16-invite=travel]").getAttribute("aria-pressed")==="true"'));
+  await ev('document.querySelector("#n16-venues .venue-save").click()');
+  await until(()=>ev('document.querySelector("#n16-venues .venue-save").getAttribute("aria-pressed")==="true"'));
+  await ev('document.querySelector("#n16-venues .venue-save").click()');
+  assert.ok(await ev('document.querySelector("#toast").getBoundingClientRect().bottom<=document.querySelector(".n12-nav").getBoundingClientRect().top'),'toast above navigation');
+  await ev('document.querySelector(".n12-nav button[data-n12-home]").click()');
+  assert.ok(await ev('document.querySelector("#n16-journey").hidden && !!document.querySelector(".n52-shortcuts").offsetHeight'));
   await ev('document.querySelector("#n16-invites button").click()');
   await until(()=>ev('!!document.querySelector("#n16-venues .n16-venue-card")'));
   assert.ok(await ev('document.querySelector("#n16-invites button").getAttribute("aria-pressed")==="true"'),'category selected state retained');
   assert.ok(await ev('document.querySelector(".n29-discover").nextElementSibling.id==="n16-journey"'),'category results immediately follow category selection');
   await until(()=>ev('document.querySelector(".n57-journey-art").complete&&document.querySelector(".n57-journey-art").naturalWidth>0'));
-  await ev('document.querySelector("#n16-journey").scrollIntoView({block:"start",behavior:"instant"})');
+  await ev('document.querySelector(".n29-discover").scrollIntoView({block:"start",behavior:"instant"})');
   await ev('Promise.race([Promise.all([...document.querySelectorAll("#n16-venues img")].slice(0,2).map(i=>i.decode().catch(()=>{}))),new Promise(r=>setTimeout(r,3000))])');
   await shot('journey-'+suffix);
   assert.equal(await ev('document.querySelector(".n57-journey-art").getAttribute("src")'),'/assets/v60/scene-eat.webp');
@@ -99,7 +113,7 @@ try{
    for(const id of ['outing','travel','hike','eat']){
     await ev('document.querySelector("#n16-invites [data-v16-invite='+id+']").click()');
     await until(()=>ev('document.querySelector(".n57-journey-art").getAttribute("src")==="/assets/v60/scene-'+id+'.webp"&&document.querySelector(".n57-journey-art").complete&&document.querySelector(".n57-journey-art").naturalWidth===450&&!!document.querySelector("#n16-venues .n16-venue-card")'));
-    await ev('document.querySelector("#n16-journey").scrollIntoView({block:"start",behavior:"instant"})');
+    await ev('document.querySelector(".n29-discover").scrollIntoView({block:"start",behavior:"instant"})');
     assert.ok(await ev('document.documentElement.scrollWidth<=document.documentElement.clientWidth+2'),'category scene fits');
     await ev('Promise.race([Promise.all([...document.querySelectorAll("#n16-venues img")].slice(0,2).map(i=>i.decode().catch(()=>{}))),new Promise(r=>setTimeout(r,3000))])');
     await shot('scene-'+id+'-'+suffix);

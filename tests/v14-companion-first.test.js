@@ -43,7 +43,12 @@ test('산책·카페는 구분된 실제 출처를 보여주며 산행에 일반
   assert.ok(hike.every(p=>(p.intentTags||[]).some(t=>['hike','trail'].includes(t))));
   const travel=places.filter(p=>togetherPlaceMatches(p,{interest:'travel'}));
   assert.ok(travel.length>0);
-  assert.ok(travel.every(p=>p.category==='여행' || (p.intentTags||[]).some(t=>['drive','travel'].includes(t))));
+  assert.ok(!travel.some(p=>p.category==='맛집'));
+  assert.ok(travel.every(p=>p.category==='여행' || (p.category==='나들이' &&
+    !(p.intentTags||[]).includes('cafe') &&
+    ((p.intentTags||[]).some(t=>['travel','scenery','culture'].includes(t)) ||
+      /해수욕장|해변|폭포|전망대|미술관|박물관|수목원|고궁|한옥마을|유적지|호수공원|관광지|해안길|주상절리|등대|케이블카/.test(p.name)))));
+  console.log('travel destinations',travel.length,travel.slice(0,6).map(p=>p.name));
 });
 
 test('첫 화면에서 자연스러운 질문을 클릭하면 지역·메뉴·실제 장소를 제시한다',async()=>{

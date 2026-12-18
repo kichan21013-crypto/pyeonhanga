@@ -1,27 +1,29 @@
 /* 나가치 v16 실제 장소를 통해 "같이 가고 싶다"는 의향을 구체화하는 화면. */
-import { escapeHtml, safeUrl, placeUrl } from '../ui.js';
+import { savedIds } from '../storage.js';
+import { escapeHtml, safeUrl, placeUrl, icon } from '../ui.js';
 import { trackRhythm } from '../analytics.js';
 import { TOGETHER_INVITES, invitationById, TOGETHER_REGIONS, MEAL_TAGS,
-  cleanTogetherRegion, cleanMealTag, togetherPlaceMatches } from './v16-together-model.js';
+  cleanTogetherRegion, cleanMealTag, togetherPlaceMatches } from './v16-together-model.js?v=61';
 const $=(sel,root=document)=>root.querySelector(sel);
 const $$=(sel,root=document)=>[...root.querySelectorAll(sel)];
-const prefersReducedMotion=()=>window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 function venueCard(place,interest){
   const name=escapeHtml(place.name);
   const photo=safeUrl(place.image)||'/assets/garden.svg';
   const link=placeUrl(place);
+  const saved=savedIds().includes(place.id);
+  const area=(place.address||'').split(/\s+/).slice(1,3).find(x=>/[구군시]$/.test(x));
+  const location=area?.startsWith(place.region)?area:[place.region,area].filter(Boolean).join(' ');
   return '<article class="n16-venue-card n18-venue-card">' +
     '<div class="n18-venue-visual">' +
     '<a href="'+link+'" class="n16-venue-photo" aria-label="'+name+' 장소 상세 보기">' +
     '<img loading="lazy" src="'+photo+'" alt="'+name+' 장소 사진" width="640" height="450"></a>' +
-    '<span class="n18-photo-label">같이 가볼 곳</span></div>' +
+    '<button type="button" class="save-icon n12-save venue-save '+(saved?'is-saved':'')+'" data-save="'+escapeHtml(place.id)+'" aria-label="'+name+' 저장하기" aria-pressed="'+saved+'">'+icon('heart')+'</button></div>' +
     '<div class="n16-venue-info">' +
-    '<span class="n16-venue-category">'+escapeHtml(place.region)+' · '+escapeHtml(place.category)+'</span>' +
-    '<h3><a href="'+link+'">'+name+'</a></h3>' +
-    '<a class="n49-place-detail" href="'+link+'">장소 정보 보기 →</a>' +
+    '<span class="n16-venue-category">'+escapeHtml(location)+' · '+escapeHtml(({travel:'여행',hike:'산행'})[interest]||place.category)+'</span>' +
+    '<h3><a href="'+link+'" aria-label="'+name+' 장소 정보 보기">'+name+' <span aria-hidden="true">›</span></a></h3>' +
     '<button type="button" class="n16-venue-together" data-companion-interest="'+escapeHtml(place.id)+
-    '" data-companion-activity="'+interest+'">여기, 같이 가보고 싶어요 <span aria-hidden="true">→</span></button>' +
+    '" data-companion-activity="'+interest+'" aria-label="관심 남기기 · '+name+' · 여기, 같이 가보고 싶어요">관심 남기기 <span aria-hidden="true">→</span></button>' +
     '</div></article>';
 }
 export function setupTogetherJourney({home,loadPlaces}){
@@ -38,9 +40,6 @@ export function setupTogetherJourney({home,loadPlaces}){
   const art=$('.n57-journey-art',section);
   const status=$('#n16-journey-status',section);
   const state={interest:null,region:'',mealTag:'',visible:6,requestId:0};
-  const scrollToSection=()=>section.scrollIntoView({
-    behavior:prefersReducedMotion()?'auto':'smooth',block:'start',
-  });
   const sync=()=>{
     $$('[data-v16-invite]',invites).forEach(button=>
       button.setAttribute('aria-pressed',String(button.dataset.v16Invite===state.interest)));
@@ -49,13 +48,20 @@ export function setupTogetherJourney({home,loadPlaces}){
     $$('[data-v16-meal]',menu).forEach(button=>
       button.setAttribute('aria-pressed',String(button.dataset.v16Meal===state.mealTag)));
     const item=invitationById(state.interest);
-    heading.textContent=item?item.label:'어디로 함께 갈까요?';
+    const themes={
+      eat:['함께 먹는 한 끼','먹고 싶은 메뉴를 골라보세요.'],
+      outing:['산책과 커피 한 잔','가볍게 걸을 곳이나 카페를 찾아보세요.'],
+      travel:['함께 떠나는 여행','마음에 드는 여행지를 골라보세요.'],
+      hike:['같이 걷는 산길','함께 오르고 싶은 산이나 숲길을 찾아보세요.']
+    };
+    const theme=themes[item?.id];
+    heading.textContent=theme?.[0]||'어디로 함께 갈까요?';
     if(art){
       const scene=item?.id||'guide';
       art.src=(item?'/assets/v60/':'/assets/v59/')+'scene-'+scene+'.webp';
       art.parentElement.dataset.scene=scene;
     }
-    subtitle.textContent='관심 있는 장소를 고르면 나가치가 동행 모임을 기획할 때 참고해요.';
+    subtitle.textContent=theme?.[1]||'';
   };
   const render=async({scroll=false}={})=>{
     const requestId=++state.requestId;
@@ -68,6 +74,15 @@ export function setupTogetherJourney({home,loadPlaces}){
       const catalog=await loadPlaces();
       if(requestId!==state.requestId)return;
       const matches=catalog.filter(place=>togetherPlaceMatches(place,state));
+      if(state.interest==='travel'&&!state.region){
+        const buckets=new Map();
+        for(const p of matches){
+          if(!buckets.has(p.region))buckets.set(p.region,[]);
+          buckets.get(p.region).push(p);
+        }
+        let i=0;
+        while(i<matches.length)for(const bucket of buckets.values())if(bucket.length)matches[i++]=bucket.shift();
+      }
       count.textContent=matches.length+'곳';
       grid.innerHTML=matches.length
         ? matches.slice(0,state.visible).map(place=>venueCard(place,state.interest)).join('')
@@ -86,7 +101,7 @@ export function setupTogetherJourney({home,loadPlaces}){
       count.textContent='불러오기 실패';
       status.textContent='장소 데이터 연결 실패';
     }
-    if(scroll)scrollToSection();
+    if(scroll)invites.closest('.n29-discover').scrollIntoView({behavior:'instant',block:'start'});
   };
   invites.addEventListener('click',event=>{
     const button=event.target.closest('[data-v16-invite]');
@@ -101,7 +116,19 @@ export function setupTogetherJourney({home,loadPlaces}){
     trackRhythm('activity_selected',{activities:[item.activity],desires:[item.desire]});
     // 결과가 느린 네트워크에서도 먼저 선택 영역을 보여줍니다.
     render();
-    scrollToSection();
+    // Keep the activity row still across rapid taps. Only move if results are below the fold.
+    if(section.getBoundingClientRect().top>window.innerHeight-140){
+      invites.closest('.n29-discover').scrollIntoView({behavior:'instant',block:'start'});
+    }
+  });
+  home.addEventListener('reset-journey',()=>{
+    state.requestId++;
+    state.interest=null;
+    state.mealTag='';
+    section.hidden=true;
+    grid.replaceChildren();
+    grid.removeAttribute('aria-busy');
+    $$('[data-v16-invite]',invites).forEach(button=>button.setAttribute('aria-pressed','false'));
   });
   region.addEventListener('change',event=>{
     state.region=cleanTogetherRegion(event.target.value);
