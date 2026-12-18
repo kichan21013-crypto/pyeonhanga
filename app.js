@@ -13,6 +13,28 @@ import { GROUP_ACTIVITIES, cleanGroupActivities, fetchPublicInterestCounts } fro
 const $ = selector => document.querySelector(selector);
 let places = [], filters = emptyRhythmFilters(), toastTimer, flow;
 const page = document.body.dataset.page;
+// Error-only venue photo fallback. Never substitute an invented photograph of a real place.
+const venuePhotoSelector='.n21-popular-photo img,.n16-venue-photo img,.n12-photo > a img,.n58-saved-photo > a img,.detail-image > img,.n22-public-photo img';
+function showVenuePhotoMessage(image) {
+  if(!(image instanceof HTMLImageElement)||!image.matches(venuePhotoSelector)||image.classList.contains('n59-photo-missing'))return;
+  image.classList.add('n59-photo-missing');
+  const message=document.createElement('span');
+  message.className='n59-photo-message';
+  message.textContent='장소 사진을 불러오지 못했어요';
+  image.after(message);
+  image.parentElement.classList.add('n59-photo-shell');
+}
+document.addEventListener('error',event=>showVenuePhotoMessage(event.target),true);
+document.addEventListener('load',event=>{
+  const image=event.target;
+  if(!(image instanceof HTMLImageElement)||!image.classList.contains('n59-photo-missing')||!image.naturalWidth)return;
+  image.classList.remove('n59-photo-missing');
+  if(image.nextElementSibling?.classList.contains('n59-photo-message'))image.nextElementSibling.remove();
+  image.parentElement.classList.remove('n59-photo-shell');
+},true);
+document.querySelectorAll(venuePhotoSelector).forEach(image=>{
+  if(image.complete&&!image.naturalWidth&&image.getAttribute('src'))showVenuePhotoMessage(image);
+});
 function toast(message) {
   const el = $('#toast'); if (!el) return;
   clearTimeout(toastTimer); el.textContent = message; el.hidden = false;

@@ -53,6 +53,9 @@ try{
   await ev('Promise.race([Promise.all([...document.querySelectorAll(".n21-popular-photo img")].slice(0,2).map(i=>i.decode().catch(()=>{}))),new Promise(r=>setTimeout(r,3500))])');
   assert.ok(await ev('[...document.querySelectorAll(".n52-shortcuts :is(b,strong)")].every(x=>x.getBoundingClientRect().height<=parseFloat(getComputedStyle(x).lineHeight)+2)'),'shortcut names fit on one line');
   await shot('home-'+suffix);
+  if(width===390&&height===844){
+   assert.ok(await ev(`(()=>{const i=document.querySelector('.n21-popular-photo img');if(!i.naturalWidth)return true;i.dispatchEvent(new Event('error'));const m=i.nextElementSibling,shown=m?.classList.contains('n59-photo-message')&&m.textContent.includes('사진');i.dispatchEvent(new Event('load'));return shown&&!i.classList.contains('n59-photo-missing')})()`),'photo failure has an honest message and recovers');
+  }
   await ev('document.querySelector(".n51-recommend").click()');
   await until(()=>ev('window.scrollY>0&&document.querySelector("#n21-popular").getBoundingClientRect().top<innerHeight*0.65'));
   await ev('document.querySelector(".n49-program-link").click()');
@@ -87,6 +90,7 @@ try{
     await until(()=>ev('document.querySelector(".n57-journey-art").getAttribute("src")==="/assets/v59/scene-'+id+'.webp"&&document.querySelector(".n57-journey-art").complete&&document.querySelector(".n57-journey-art").naturalWidth===720&&!!document.querySelector("#n16-venues .n16-venue-card")'));
     await ev('document.querySelector("#n16-journey").scrollIntoView({block:"start",behavior:"instant"})');
     assert.ok(await ev('document.documentElement.scrollWidth<=document.documentElement.clientWidth+2'),'category scene fits');
+    await ev('Promise.race([Promise.all([...document.querySelectorAll("#n16-venues img")].slice(0,2).map(i=>i.decode().catch(()=>{}))),new Promise(r=>setTimeout(r,3000))])');
     await shot('scene-'+id+'-'+suffix);
    }
   }

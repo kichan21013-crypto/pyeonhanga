@@ -155,3 +155,8 @@ body[data-page=home].n12-ready .n21-place-card .n21-popular-photo{aspect-ratio:1
  body[data-page=home].n12-ready .n52-shortcuts .n56-feature-art{width:31px!important;height:31px!important}
  body[data-page=home].n12-ready .n52-shortcuts :is(.n35-recommend-link,.n49-program-link){min-height:51px!important;gap:4px!important}
 }
+/* Real place photo unavailable: no AI substitute, no misleading thumbnail. */
+body .n59-photo-shell{position:relative!important;background:#f3f4f0!important;overflow:hidden!important}
+body img.n59-photo-missing{opacity:0!important}
+body .n59-photo-message{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:5px;padding:10px;line-height:1.4;text-align:center;font-size:11px;font-weight:600;color:#52605a;background:#f3f4f0;pointer-events:none}
+body .n59-photo-message::before{content:"";display:block;width:42px;height:42px;background:url('/assets/v59/map.webp') center/contain no-repeat}
