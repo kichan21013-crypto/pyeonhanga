@@ -86,7 +86,7 @@ await writeFile(resolve(out,'companion.html'), page({
   '<span class="n15-hero-kicker">나가치 · 취향 동행</span>' +
   '<h1>오늘, 누구랑<br><em>어디 가볼까요?</em></h1>' +
   '<p>취향에 맞는 장소를 고르고 관심을 남겨주세요.</p>' +
-  '<small>현재는 무료 관심 등록 단계예요. 실제 동행 모집·예약·결제는 아직 제공하지 않아요.</small>' +
+  '<small>현재는 무료 관심 등록 단계예요. 아직 실제 동행 모집·예약·결제는 제공하지 않아요.</small>' +
   '</div><div class="n15-hero-people" aria-hidden="true"><img class="n56-companion-hero" src="/assets/v56/together.webp" width="240" height="240" alt=""></div></section>' +
   '<section class="n15-program-signup" id="n15-programs"><div class="n15-section-head"><span>같이 갈래?</span>' +
   '<h2>어떤 하루가 끌리세요?</h2>' +
