@@ -8,7 +8,7 @@ test('v46 게시판 목록·상세·글쓰기 분리 및 상태 표현',async()=
  assert.match(js,/view==='detail'/);assert.match(js,/e\(x.body\)/);assert.match(js,/view==='compose'&&accountToken\(\)/);
  assert.match(js,/게시판에 연결하지 못했어요/);assert.match(js,/아직 등록된 게시글이 없어요/);assert.match(js,/data-retry/);
  assert.match(css,/\.n46-list li/);assert.match(css,/\.n46-write\{background:#ac492d/);
- assert.match(build,/v45-community\.js\?v=20261125-v47/);assert.match(build,/aria-current="page"/);
+ assert.match(build,/v45-community\.js\?v=20261218-v58/);assert.match(build,/aria-current="page"/);
  assert.match(home,/<span>게시판<\/span>/);assert.match(actions,/data-n45-subscribe\]/);assert.match(actions,/data-n25-apply\]/);
 });
 
@@ -21,3 +21,4 @@ test('v47 댓글 공감 사진의 보안 및 무료 한도 계약',async()=>{
 });
 
 test('v47 community module is valid JavaScript',async()=>{const {execFileSync}=await import('node:child_process');const {fileURLToPath}=await import('node:url');execFileSync(process.execPath,['--check',fileURLToPath(new URL('../assets/v45-community.js',import.meta.url))]);});
+

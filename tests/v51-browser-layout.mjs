@@ -97,7 +97,11 @@ try{
   await ev('document.querySelector("dialog[open] [type=submit]").click()');
   assert.ok(await ev('document.querySelector("dialog[open] .survey-status").textContent.includes("동의")'),'no-consent submit rejected');
   await shot('interest-no-consent-'+suffix);
-  await ev('document.querySelector("dialog[open] .close-dialog").click()');
+  // Design-only success-state fixture: the transport stays blocked; no success is asserted for a real submission.
+  await ev(`(()=>{const d=document.querySelector('dialog[open]');d.querySelector('.dialog-content').innerHTML='<div class="n18-done"><span class="n18-done-icon" aria-hidden="true">✓</span><h2>동행 관심을 남겼어요!</h2><p>화면 검수용 예시 · 실제 저장하지 않았어요.</p><p><a href="/account.html#n50-interests">이 기기의 관심 동행 보기</a></p><button type="button" class="button primary full">계속 둘러보기</button></div>'})()`);
+  assert.ok(await ev('document.querySelector(".n18-done .button").getBoundingClientRect().height>=44'));
+  await shot('success-fixture-'+suffix);
+  await ev('document.querySelector("dialog[open]").close()');
   await go('/companion.html','.n16-hub-choice');
   await until(()=>ev('Array.from(document.querySelectorAll(".n16-hub-choice img")).filter(i=>i.complete&&i.naturalWidth>0).length===4'));
   assert.deepEqual(await ev('[...document.querySelectorAll(".n16-hub-choice img")].map(i=>i.getAttribute("src"))'),['/assets/v56/eat.webp','/assets/v56/hike.webp','/assets/v56/outing.webp','/assets/v56/travel.webp']);
