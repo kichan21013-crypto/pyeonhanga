@@ -26,7 +26,8 @@ test('v56 consistently loads brand layer and preserves current service access',a
  const css=await read('assets/v56-design.css');
  assert.doesNotMatch(css,/@import|https?:\/\//);
  const home=await read('assets/v12-direct-home.js');
- for(const id of ['hero','calendar','together','community','scene-guide'])assert.ok(home.includes('/assets/v59/'+id+'.webp'));
+ assert.ok(home.includes('/assets/v60/hero.webp'));
+ for(const id of ['calendar','together','community','scene-guide'])assert.ok(home.includes('/assets/v59/'+id+'.webp'));
  assert.match(home,/aria-pressed="false"/);assert.match(home,/data-n54-program-status/);
  assert.ok((await read('app.js')).includes('/assets/v59/'));
 });
