@@ -97,12 +97,14 @@ try{
   await ev('document.querySelector("#n16-venues .venue-save").click()');
   await until(()=>ev('document.querySelector("#n16-venues .venue-save").getAttribute("aria-pressed")==="true"'));
   await ev('document.querySelector("#n16-venues .venue-save").click()');
+  await ev('document.querySelector("[data-n12-home]").click()');
+  assert.ok(await ev('document.querySelector("#n16-journey").hidden && !!document.querySelector(".n52-shortcuts").offsetHeight'));
   await ev('document.querySelector("#n16-invites button").click()');
   await until(()=>ev('!!document.querySelector("#n16-venues .n16-venue-card")'));
   assert.ok(await ev('document.querySelector("#n16-invites button").getAttribute("aria-pressed")==="true"'),'category selected state retained');
   assert.ok(await ev('document.querySelector(".n29-discover").nextElementSibling.id==="n16-journey"'),'category results immediately follow category selection');
   await until(()=>ev('document.querySelector(".n57-journey-art").complete&&document.querySelector(".n57-journey-art").naturalWidth>0'));
-  await ev('document.querySelector("#n16-journey").scrollIntoView({block:"start",behavior:"instant"})');
+  await ev('document.querySelector(".n29-discover").scrollIntoView({block:"start",behavior:"instant"})');
   await ev('Promise.race([Promise.all([...document.querySelectorAll("#n16-venues img")].slice(0,2).map(i=>i.decode().catch(()=>{}))),new Promise(r=>setTimeout(r,3000))])');
   await shot('journey-'+suffix);
   assert.equal(await ev('document.querySelector(".n57-journey-art").getAttribute("src")'),'/assets/v60/scene-eat.webp');
@@ -110,7 +112,7 @@ try{
    for(const id of ['outing','travel','hike','eat']){
     await ev('document.querySelector("#n16-invites [data-v16-invite='+id+']").click()');
     await until(()=>ev('document.querySelector(".n57-journey-art").getAttribute("src")==="/assets/v60/scene-'+id+'.webp"&&document.querySelector(".n57-journey-art").complete&&document.querySelector(".n57-journey-art").naturalWidth===450&&!!document.querySelector("#n16-venues .n16-venue-card")'));
-    await ev('document.querySelector("#n16-journey").scrollIntoView({block:"start",behavior:"instant"})');
+    await ev('document.querySelector(".n29-discover").scrollIntoView({block:"start",behavior:"instant"})');
     assert.ok(await ev('document.documentElement.scrollWidth<=document.documentElement.clientWidth+2'),'category scene fits');
     await ev('Promise.race([Promise.all([...document.querySelectorAll("#n16-venues img")].slice(0,2).map(i=>i.decode().catch(()=>{}))),new Promise(r=>setTimeout(r,3000))])');
     await shot('scene-'+id+'-'+suffix);

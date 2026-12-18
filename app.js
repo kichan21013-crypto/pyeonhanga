@@ -158,7 +158,7 @@ function companionDialog(p, trigger = null, program = null) {
     '<label class="n19-activity-choice" for="n19-activity-'+i+'">' +
     '<input type="checkbox" id="n19-activity-'+i+'" name="activity-interest" value="'+item.id+'" '+
       (item.id===initialActivity?'checked ':'')+'>' +
-    '<span><img class="n54-choice-art" src="/assets/v60/'+artFor[item.id]+'.webp" width="40" height="40" alt=""><strong>'+safe(item.label)+'</strong><small>선택</small></span></label>'
+    '<span><img class="n54-choice-art" src="/assets/v60/'+artFor[item.id]+'.webp" width="40" height="40" alt=""><strong>'+safe(item.id==='travel'?'여행':item.label)+'</strong><small>선택</small></span></label>'
   ).join('');
   const radio=(name,title,cls='')=>'<fieldset class="n18-field n18-field-'+name+'"><legend>'+title+'</legend>' +
     '<div class="n18-options '+cls+'">'+choices[name].map((v,i)=>
@@ -172,7 +172,7 @@ function companionDialog(p, trigger = null, program = null) {
         '<span class="n18-dialog-eyebrow">나가치 · 동행 관심</span>' +
         '<h2 id="survey-title" tabindex="-1" autofocus>관심 남기기</h2></div>' +
         '<button type="button" class="close-dialog" aria-label="닫기">×</button></div>' +
-      '<p class="n18-selected-place"><img class="n57-interest-art" src="/assets/v59/interest.webp" width="28" height="28" alt="">' +
+      '<p class="n18-selected-place"><img class="n57-interest-art" src="/assets/v60/'+artFor[initialActivity]+'.webp" width="28" height="28" alt="">' +
         '<span class="interest-context">'+context+'</span></p>' +
       '<div class="n13-survey-progress" aria-label="2단계 중 1단계"><span class="is-active"></span><span></span></div>' +
       '<p class="n13-survey-step-title">1 / 2 · 관심 있는 하루</p>' +

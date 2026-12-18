@@ -23,7 +23,7 @@ function venueCard(place,interest){
     '<span class="n16-venue-category">'+escapeHtml(location)+' · '+escapeHtml(({travel:'여행',hike:'산행'})[interest]||place.category)+'</span>' +
     '<h3><a href="'+link+'" aria-label="'+name+' 장소 정보 보기">'+name+' <span aria-hidden="true">›</span></a></h3>' +
     '<button type="button" class="n16-venue-together" data-companion-interest="'+escapeHtml(place.id)+
-    '" data-companion-activity="'+interest+'" aria-label="관심 남기기 · 여기, 같이 가보고 싶어요">관심 남기기 <span aria-hidden="true">→</span></button>' +
+    '" data-companion-activity="'+interest+'" aria-label="관심 남기기 · '+name+' · 여기, 같이 가보고 싶어요">관심 남기기 <span aria-hidden="true">→</span></button>' +
     '</div></article>';
 }
 export function setupTogetherJourney({home,loadPlaces}){
