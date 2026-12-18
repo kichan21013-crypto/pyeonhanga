@@ -97,6 +97,7 @@ try{
   await ev('document.querySelector("#n16-venues .venue-save").click()');
   await until(()=>ev('document.querySelector("#n16-venues .venue-save").getAttribute("aria-pressed")==="true"'));
   await ev('document.querySelector("#n16-venues .venue-save").click()');
+  assert.ok(await ev('document.querySelector("#toast").getBoundingClientRect().bottom<=document.querySelector(".n12-nav").getBoundingClientRect().top'),'toast above navigation');
   await ev('document.querySelector(".n12-nav button[data-n12-home]").click()');
   assert.ok(await ev('document.querySelector("#n16-journey").hidden && !!document.querySelector(".n52-shortcuts").offsetHeight'));
   await ev('document.querySelector("#n16-invites button").click()');

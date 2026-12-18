@@ -114,3 +114,8 @@ body[data-page=home].n12-ready .n12-home{
  #n16-journey .n16-results-bar #n16-count{font-size:14px!important;font-weight:600;color:#516078}
 }
 body .n20-interest-dialog .n57-interest-art{mix-blend-mode:multiply}
+body #toast.toast{bottom:calc(84px + env(safe-area-inset-bottom,0px))!important;z-index:1200;pointer-events:none;padding:12px 18px;background:#182639}
+@media(max-width:380px){
+ body[data-page=home] #n16-meals:not([hidden]){flex-wrap:wrap!important;gap:4px!important}
+ body[data-page=home] #n16-meals button{padding-inline:clamp(5px,calc(10vw - 27px),10px)!important;min-width:44px}
+}

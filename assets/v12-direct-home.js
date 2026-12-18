@@ -368,6 +368,7 @@ function setupHome() {
   });
   nav.querySelector('[data-n12-home]').addEventListener('click', () => {
     home.dispatchEvent(new Event('reset-journey'));
+    const notice=document.querySelector("#toast");if(notice)notice.hidden=true;
     nav.querySelector('[data-n12-home]').classList.add('is-active');
     nav.querySelector('[data-n12-recommend]').classList.remove('is-active');
     const url=new URL(location.href);url.hash='';url.searchParams.delete('together');history.replaceState(history.state,'',url);
