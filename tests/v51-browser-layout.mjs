@@ -134,6 +134,7 @@ try{
   assert.equal(await ev('document.querySelector("#n58-saved-count").textContent'),'1');
   assert.ok(await ev('document.querySelector(".n58-saved-card [data-save]").getBoundingClientRect().width>=44&&document.documentElement.scrollWidth<=document.documentElement.clientWidth+2'),'saved card tap target and layout');
   await ev('Promise.race([document.querySelector(".n58-saved-photo img").decode().catch(()=>{}),new Promise(r=>setTimeout(r,3000))])');
+  assert.ok(await ev('document.querySelector(".n58-saved-card").getBoundingClientRect().width<=document.querySelector("#places-grid").clientWidth*0.55'),'two-column saved list');
   await shot('saved-'+suffix);
   await ev('document.querySelector(".n58-saved-card [data-save]").click()');
   await until(()=>ev('!!document.querySelector(".n58-empty-art")'));

@@ -83,3 +83,20 @@ body .n20-interest-dialog .n18-done p {font-size:14px!important;line-height:1.5;
 body .n20-interest-dialog .n18-done p a {display:inline-flex;align-items:center;min-height:44px;color:#963b28!important;font-weight:650}
 body .n20-interest-dialog .n18-done .button {background:var(--n58-action)!important;border:0!important;box-shadow:none!important;min-height:48px!important;border-radius:10px!important;margin:2px 0 0!important}
 @media(max-width:360px){body[data-page=detail] .n13-detail-companion{padding:12px!important}.n58-detail-art{max-width:46px}body[data-page=detail] .n13-detail-companion h2{font-size:17px!important}.n58-saved-copy h2{font-size:15px}.n58-saved-detail{font-size:12px}}
+
+/* Screen inspection: unify the remaining older page-level overrides. */
+body[data-page=detail],body[data-page=saved]{background:#fff!important}
+body[data-page=detail] main#main,body[data-page=saved] main#main{padding-block-start:10px!important}
+body[data-page=detail] .breadcrumbs{margin:0 auto 10px!important;padding:0!important;min-height:28px!important;align-items:center}
+body[data-page=detail] .detail-intro{padding:12px 0 11px!important}
+body[data-page=detail] .n58-detail-quick-actions{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:6px!important}
+body[data-page=detail] .n58-detail-quick-actions .button{margin:0!important;min-width:0!important;min-height:44px!important;padding:7px 4px!important;font-size:12px!important;background:#f4f5f3!important;color:var(--n58-ink)!important;border:0!important;gap:3px!important;box-shadow:none!important;white-space:nowrap}
+body[data-page=detail] .n58-detail-quick-actions .button svg{width:17px!important;height:17px!important}
+body[data-page=detail] .n58-detail-quick-actions .is-saved{background:var(--n58-tint)!important;color:#963b28!important}
+body[data-page=detail] section#companion.n13-detail-companion{background:var(--n58-tint)!important;border:0!important;padding:14px!important}
+body[data-page=detail] section#companion.n13-detail-companion #companion-open{margin:2px 0 0!important}
+body[data-page=saved] main.saved-main #places-grid.places-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:18px 12px!important}
+body[data-page=saved] .empty-state .button{background:var(--n58-action)!important;border:0!important;color:#fff!important}
+body #n45-community #n45-board .n45-filter button[aria-pressed=true]{background:var(--n58-tint)!important;color:#963b28!important;border-color:#e8b8a8!important}
+body #n45-community #n45-board .n45-filter button:focus-visible{outline-offset:-2px!important}
+body:has(#n45-community) .n-mobile-nav>a.is-active{background:none!important;border-radius:0!important}
