@@ -163,7 +163,7 @@ function companionDialog(p, trigger = null, program = null) {
             '다음 <span aria-hidden="true">→</span></button></div></div>' +
         '<div class="n13-survey-step n20-last-step" data-n13-step="2" hidden><div class="n49-step-scroll">' +
           '<div class="n20-core-reason"><span class="n20-core-eyebrow">✦ 선택한 동행</span>' +
-          '<h3>관심 등록을 확인해 주세요</h3>' +
+          '<h3>이 동행에 <em>관심 있어요!</em></h3>' +
           '<p>관심을 남겨주시면 모임을 준비할 때 참고할게요.</p>' +
           '<span id="n20-interest-summary" class="n20-interest-summary"></span>' +
           '<p id="n20-interest-people" class="n20-interest-people" role="status">관심 인원을 확인하고 있어요.</p></div>' +
@@ -303,13 +303,14 @@ function companionDialog(p, trigger = null, program = null) {
         'schema':'지금은 선택한 정보를 저장할 수 없어요.',
         'permission':'지금은 관심 등록을 이용할 수 없어요.',
         'network':'서버의 저장 결과를 확인하지 못했어요. 잠시 후 다시 시도해 주세요.',
-        'server':'서버에서 저장을 완료하지 못했어요. 잠시 후 다시 시도해 주세요.',
+        'server':'서버에서 저장하지 못했어요. 잠시 후 다시 시도해 주세요.',
       };
       button.disabled=false;
       button.innerHTML=submitLabel;
       button.removeAttribute('aria-busy');
       status.dataset.state='error';
-      status.textContent=(reasons[consentSaveFailure()]||reasons.server);
+      const reason=consentSaveFailure();
+      status.textContent=(reasons[reason]||reasons.server)+(['not-configured','rpc-not-installed','schema','permission'].includes(reason)?' 선택한 내용은 아직 저장되지 않았습니다.':'');
       return;
     }
     status.dataset.state='success';
