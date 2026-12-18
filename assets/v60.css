@@ -100,3 +100,17 @@ body[data-page=home].n12-ready .n12-home{
 body .n20-interest-dialog .interest-context{display:grid;gap:3px;word-break:keep-all}
 body .n20-interest-dialog .interest-context small{font-size:13px;color:#49576b}
 body .n20-interest-dialog #n20-interest-people:empty{display:none}
+body[data-page=home].n12-ready .n30-header-actions :is(button,a){background:transparent!important;border:none!important;box-shadow:none!important}
+body[data-page=home].n12-ready .n12-home{
+ .n52-shortcuts :is(.n35-recommend-link,.n49-program-link) .n55-icon:last-child{width:22px!important;height:22px!important;stroke-width:1.8!important}
+ .n52-shortcuts a{gap:3px!important}
+ #n21-popular .n21-place-card .n30-save:not(.is-saved){background:radial-gradient(circle,#10213896 54%,transparent 57%)!important}
+ #n16-venues .n16-venue-info h3 a{display:flex;justify-content:space-between;align-items:center;font-size:16px}
+ #n16-venues .n16-venue-info h3 a span{color:#5b687b;padding-right:4px}
+ #n16-venues .n16-venue-category{margin-bottom:6px!important}
+ #n16-venues .n16-venue-together{min-height:44px!important}
+ #n16-invites button.n28-quick-category[aria-pressed=true]{outline:0!important;box-shadow:inset 0 -3px #c3421d!important;background:#fff!important;border-radius:0!important}
+ #n16-invites button.n28-quick-category[aria-pressed=true]:after{display:none!important}
+ #n16-journey .n16-results-bar #n16-count{font-size:14px!important;font-weight:600;color:#516078}
+}
+body .n20-interest-dialog .n57-interest-art{mix-blend-mode:multiply}

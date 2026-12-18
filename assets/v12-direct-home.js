@@ -204,8 +204,8 @@ function setupHome() {
   ).join('');
   home.innerHTML =
     '<section class="n51-hero" aria-labelledby="n16-home-title"><div class="n56-hero-copy"><h1 id="n16-home-title">가고 싶은 곳, 함께할 사람.</h1><p class="n48-intro"><strong>나가치가 취향이 맞는 사람들의 소모임을 직접 준비해요.</strong></p></div><div class="n52-hero-visual"><img src="/assets/v60/hero.webp" width="1080" height="360" alt="" fetchpriority="high" decoding="async"><small class="n52-image-credit sr-only">AI 제작 일러스트</small></div></section>' +
-    '<a class="n16-hero-cta n35-recommend-link n51-recommend" href="#n21-popular"><img class="n56-feature-art" src="/assets/v59/together.webp" width="48" height="48" alt=""><b data-n30-hero-label>추천 동행 보기</b>' + productIcon('forward') + '</a>' +
-    '<a class="n49-program-link" href="#n22-public-programs"><img class="n56-feature-art" src="/assets/v59/calendar.webp" width="48" height="48" alt=""><strong>나가치 모임</strong>'+productIcon('forward')+'</a>' +
+    '<a class="n16-hero-cta n35-recommend-link n51-recommend" href="#n21-popular"><img class="n56-feature-art" src="/assets/v59/together.webp" width="48" height="48" alt=""><b data-n30-hero-label>추천 동행 보기</b>' + productIcon('people') + '</a>' +
+    '<a class="n49-program-link" href="#n22-public-programs"><img class="n56-feature-art" src="/assets/v59/calendar.webp" width="48" height="48" alt=""><strong>나가치 모임</strong>'+productIcon('calendar')+'</a>' +
     '<section class="n16-invites-section n29-discover" aria-labelledby="n16-invites-title">'+
     '<div class="n29-section-head"><h2 id="n16-invites-title">오늘은 어디로 갈까요?</h2><label class="n29-region"><select id="n29-region" aria-label="희망 지역"><option value="">전체 지역</option>'+TOGETHER_REGIONS.map(region=>'<option value="'+region+'">'+region+'</option>').join('')+'</select></label></div>'+
     '<div class="n28-quick-categories" id="n16-invites" role="group" aria-label="원하는 동행 찾기">'+quickCategories+'</div></section>'+
@@ -367,6 +367,7 @@ function setupHome() {
     else if (event.target.closest('#n12-load-more')) render({more:true});
   });
   nav.querySelector('[data-n12-home]').addEventListener('click', () => {
+    home.dispatchEvent(new Event('reset-journey'));
     nav.querySelector('[data-n12-home]').classList.add('is-active');
     nav.querySelector('[data-n12-recommend]').classList.remove('is-active');
     const url=new URL(location.href);url.hash='';url.searchParams.delete('together');history.replaceState(history.state,'',url);
