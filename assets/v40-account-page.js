@@ -11,7 +11,7 @@ const support=mountSupport(document.querySelector('#n50-support'),accountToken);
 function renderHistory(){
  const rows=interestHistory();
  if(!historyPanel)return;
- historyPanel.innerHTML='<h2>이 기기의 관심 동행</h2><p>이 기기에 저장된 관심 내역이에요. 참가 신청과는 다릅니다.</p>'+(rows.length?'<ul>'+rows.map(x=>'<li><strong>'+escapeHtml(x.name)+'</strong> · '+new Date(x.at).toLocaleDateString('ko-KR')+'</li>').join('')+'</ul><button type="button" data-clear-history>이 기기 내역 지우기</button>':'<div class="n58-history-empty"><img src="/assets/v56/interest.webp" width="52" height="52" alt=""><p>아직 저장한 관심 내역이 없어요.</p></div>')+'<p><a href="/#n16-invites">동행 더 찾아보기</a></p><small>기기 내역을 지워도 서버의 동의 응답은 삭제되지 않습니다.</small>';
+ historyPanel.innerHTML='<h2>이 기기의 관심 동행</h2><p>이 기기에 저장된 관심 내역이에요. 참가 신청과는 다릅니다.</p>'+(rows.length?'<ul>'+rows.map(x=>'<li><strong>'+escapeHtml(x.name)+'</strong> · '+new Date(x.at).toLocaleDateString('ko-KR')+'</li>').join('')+'</ul><button type="button" data-clear-history>이 기기 내역 지우기</button>':'<div class="n58-history-empty"><img src="/assets/v59/interest.webp" width="52" height="52" alt=""><p>아직 저장한 관심 내역이 없어요.</p></div>')+'<p><a href="/#n16-invites">동행 더 찾아보기</a></p><small>기기 내역을 지워도 서버의 동의 응답은 삭제되지 않습니다.</small>';
 }
 historyPanel?.addEventListener('click',e=>{if(e.target.closest('[data-clear-history]')&&confirm('이 기기의 관심 내역만 지울까요? 서버 기록은 유지됩니다.')){if(clearInterestHistory())renderHistory();else show('기기 내역을 지우지 못했습니다.')}});
 renderHistory();
@@ -19,7 +19,7 @@ async function render(redirectAdmin=false){
  const seq=++revision,t=accountToken();
  root.replaceChildren();
  support.reset();
- if(!t){root.innerHTML='<div class="n58-account-intro"><div><h2>나가치와 함께해요</h2><p>관심 동행의 일정 소식을 받아보세요.</p></div><img src="/assets/v56/bell.webp" width="72" height="72" alt=""></div><p>장소 둘러보기와 관심 남기기는 로그인 없이 이용할 수 있어요.</p><button class="n40-kakao" type="button" data-login '+(configured?'':'disabled')+'>카카오 로그인</button><p><a href="/privacy.html">개인정보 안내</a></p>';return}
+ if(!t){root.innerHTML='<div class="n58-account-intro"><div><h2>나가치와 함께해요</h2><p>관심 동행의 일정 소식을 받아보세요.</p></div><img src="/assets/v59/scene-account.webp" width="720" height="480" alt=""></div><p>장소 둘러보기와 관심 남기기는 로그인 없이 이용할 수 있어요.</p><button class="n40-kakao" type="button" data-login '+(configured?'':'disabled')+'>카카오 로그인</button><p><a href="/privacy.html">개인정보 안내</a></p>';return}
  const role=await accountRole();if(seq!==revision||accountToken()!==t)return;
  if(redirectAdmin){const target=takeReturn();if(target){location.replace(target);return;}}
  if(redirectAdmin&&role.ok&&role.data===true){location.replace('/admin.html');return}

@@ -50,7 +50,11 @@ export function setupTogetherJourney({home,loadPlaces}){
       button.setAttribute('aria-pressed',String(button.dataset.v16Meal===state.mealTag)));
     const item=invitationById(state.interest);
     heading.textContent=item?item.label:'어디로 함께 갈까요?';
-    if(art)art.src='/assets/v56/'+(item?.id||'map')+'.webp';
+    if(art){
+      const scene=item?.id||'guide';
+      art.src='/assets/v59/scene-'+scene+'.webp';
+      art.parentElement.dataset.scene=scene;
+    }
     subtitle.textContent='관심 있는 장소를 고르면 나가치가 동행 모임을 기획할 때 참고해요.';
   };
   const render=async({scroll=false}={})=>{
