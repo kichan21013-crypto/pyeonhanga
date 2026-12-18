@@ -35,7 +35,7 @@ try{
   console.log('HOME',width,JSON.stringify(info));
   assert.ok(info.scrollWidth<=info.width+2,'home horizontal overflow '+suffix);
   assert.ok(info.search<info.categories,'search above categories');
-  assert.ok(info.hero<230,'compact illustrated hero');assert.ok(info.popular<640,'recommendations near first fold');assert.equal(info.photo,900,'new hero photo decoded');assert.equal(info.photoHeight,600);assert.equal(info.photoSrc,'/assets/v56/hero.webp');assert.equal(info.photoCredit,'AI 제작 일러스트');assert.ok(info.shortcut<info.popular,'shortcut before recommendation cards');assert.equal(info.tiles,4);assert.ok(info.button>=44,'interest tap target');
+  assert.ok(info.hero<230,'compact illustrated hero');assert.ok(info.popular<505,'recommendations near first fold');assert.equal(info.photo,900,'new hero photo decoded');assert.equal(info.photoHeight,600);assert.equal(info.photoSrc,'/assets/v56/hero.webp');assert.equal(info.photoCredit,'AI 제작 일러스트');assert.ok(info.shortcut<info.popular,'shortcut before recommendation cards');assert.equal(info.tiles,4);assert.ok(info.button>=44,'interest tap target');
   await until(()=>ev('Array.from(document.querySelectorAll("#n16-invites button img")).filter(i=>i.complete&&i.naturalWidth>0).length===4'));
   const art=await ev(`[...document.querySelectorAll("#n16-invites button")].map(b=>{const i=b.querySelector("img"),r=i.getBoundingClientRect(),t=b.getBoundingClientRect(),s=getComputedStyle(b);return {id:b.dataset.v16Invite,src:i.getAttribute("src"),w:r.width,h:r.height,button:t.height,bg:getComputedStyle(i).backgroundColor,label:b.innerText.trim()}})`);
   console.log('ILLUSTRATIONS',width,JSON.stringify(art));
@@ -47,7 +47,7 @@ try{
   console.log('CARD',width,JSON.stringify(cards));assert.ok(cards.bottom<=20&&cards.bottom>=0,'compact card footer');assert.ok(cards.save>=44&&cards.program,'save target and programme entry visible');
   assert.deepEqual(cards.nav,['홈','장소 찾기','이용 안내','게시판','저장']);
   const v55=await ev(`(()=>{const q=s=>document.querySelector(s),r=s=>q(s).getBoundingClientRect(),c=s=>getComputedStyle(q(s));return {version:q('.n34-version').textContent,columns:c('#n16-invites').gridTemplateColumns.split(' ').length,tileDirection:c('#n16-invites button').flexDirection,primary:c('.n51-recommend').backgroundColor,secondary:c('.n49-program-link').backgroundColor,primaryHeight:r('.n51-recommend').height,programHeight:r('.n49-program-link').height,icons:q('.n12-nav').querySelectorAll('.n55-icon').length,primaryIcon:q('.n51-recommend').querySelectorAll('.n55-icon').length,navSingleLine:[...q('.n12-nav').querySelectorAll('span')].every(l=>l.getBoundingClientRect().height<=parseFloat(getComputedStyle(l).lineHeight)+2),majorLabelOnOneLine:!q('.n29-section-head h2').getBoundingClientRect().height||q('.n29-section-head h2').getBoundingClientRect().height<=parseFloat(c('.n29-section-head h2').lineHeight)+2,categoryHeadingSameRow:Math.abs(r('.n29-section-head h2').top-r('#n29-region').top)<24}})()`);
-  console.log('V55 PRODUCT',suffix,JSON.stringify(v55));assert.equal(v55.version,'v56');assert.equal(v55.columns,4);assert.equal(v55.tileDirection,'column');assert.equal(v55.primary,'rgb(172, 71, 43)');assert.equal(v55.secondary,'rgb(238, 244, 238)');assert.ok(v55.primaryHeight>=58&&v55.programHeight>=58);assert.equal(v55.icons,5);assert.equal(v55.primaryIcon,1);assert.ok(v55.navSingleLine,'bottom menu text fits one line');assert.ok(v55.majorLabelOnOneLine&&v55.categoryHeadingSameRow,'category heading and region fit one row');
+  console.log('V55 PRODUCT',suffix,JSON.stringify(v55));assert.equal(v55.version,'v57');assert.equal(v55.columns,4);assert.equal(v55.tileDirection,'column');assert.equal(v55.primary,'rgb(185, 71, 48)');assert.equal(v55.secondary,'rgb(242, 244, 238)');assert.ok(v55.primaryHeight>=48&&v55.programHeight>=48);assert.equal(v55.icons,5);assert.equal(v55.primaryIcon,1);assert.ok(v55.navSingleLine,'bottom menu text fits one line');assert.ok(v55.majorLabelOnOneLine&&v55.categoryHeadingSameRow,'category heading and region fit one row');
   await until(()=>ev('Array.from(document.querySelectorAll(".n56-feature-art")).every(i=>i.complete&&i.naturalWidth>0)'));
   // Remote tourist photos are not guaranteed by CI; give the existing real photos time to decode.
   await ev('Promise.race([Promise.all([...document.querySelectorAll(".n21-popular-photo img")].slice(0,2).map(i=>i.decode().catch(()=>{}))),new Promise(r=>setTimeout(r,3500))])');
@@ -57,6 +57,16 @@ try{
   await ev('document.querySelector(".n49-program-link").click()');
   await until(()=>ev('location.hash==="#n22-public-programs"'));
   await shot('program-'+suffix);
+  // Isolated visual fixture in the test DOM only. The place comes from the real local catalog;
+  // the course is explicitly a design fixture, not a published course or database write.
+  await until(()=>ev('!document.querySelector("[data-n54-program-status]").textContent.includes("확인하고 있어요")'));
+  const fixture=await ev(`(async()=>{const {courseCard}=await import('/assets/v22-public-programs.js?v=20261207-v50&ui=v54');const list=document.querySelector('#n22-public-course-list'),catalog=await (await fetch('/data/places.json')).json();const p=catalog.find(x=>x.name==='서대문독립공원')||catalog.find(x=>x.image);list.innerHTML=courseCard({title:'검수용 코스 · 화면 예시',description:'실제 모집 정보가 아닌 카드 디자인 검수용 예시입니다.',activity:'outing',region:p.region,duration:'반나절',places:[p]});document.querySelector('[data-n50-course-label]').hidden=false;document.querySelector('[data-n54-program-status]').hidden=true;const c=list.firstElementChild;return {width:c.getBoundingClientRect().width,list:list.clientWidth,button:c.querySelector('button').getBoundingClientRect().height}})()`);
+  assert.ok(fixture.width>=fixture.list-4&&fixture.button>=44,'single course fills the list and has a touch target');
+  await ev('document.querySelector("#n22-public-programs").scrollIntoView({block:"start",behavior:"instant"})');
+  await ev('Promise.race([document.querySelector(".n22-public-photo img").decode().catch(()=>{}),new Promise(r=>setTimeout(r,3000))])');
+  await shot('program-fixture-'+suffix);
+  await ev('document.querySelector("#n22-public-course-list").replaceChildren();document.querySelector("[data-n50-course-label]").hidden=true;document.querySelector("[data-n54-program-status]").hidden=false');
+
   await ev('document.querySelector("#n14-place-browse summary").click()');
   await until(()=>ev('!!document.querySelector("#n12-grid .n12-card")'));
   assert.ok(await ev('document.querySelector("#n14-place-browse").open'),'search opens');
@@ -64,10 +74,16 @@ try{
   await ev('document.querySelector("#n16-invites button").click()');
   await until(()=>ev('!!document.querySelector("#n16-venues .n16-venue-card")'));
   assert.ok(await ev('document.querySelector("#n16-invites button").getAttribute("aria-pressed")==="true"'),'category selected state retained');
+  assert.ok(await ev('document.querySelector(".n29-discover").nextElementSibling.id==="n16-journey"'),'category results immediately follow category selection');
+  await until(()=>ev('document.querySelector(".n57-journey-art").complete&&document.querySelector(".n57-journey-art").naturalWidth>0'));
+  await ev('document.querySelector("#n16-journey").scrollIntoView({block:"start",behavior:"instant"})');
+  await ev('Promise.race([Promise.all([...document.querySelectorAll("#n16-venues img")].slice(0,2).map(i=>i.decode().catch(()=>{}))),new Promise(r=>setTimeout(r,3000))])');
+  await shot('journey-'+suffix);
   await ev('document.querySelector("#n16-venues [data-companion-interest]").click()');
   await until(()=>ev('!!document.querySelector("dialog[open].n20-interest-dialog")'));
   const dock=await ev(`(()=>{const d=document.querySelector("dialog[open]"),b=d.querySelector("[data-n13-next]"),a=d.getBoundingClientRect(),r=b.getBoundingClientRect();const scroll=d.querySelector('[data-n13-step="1"] .n49-step-scroll'),end=d.querySelector('.n19-chosen-status').getBoundingClientRect();return {button:r.height,inside:r.bottom<=a.bottom+1&&r.top>=a.top,viewport:r.bottom<=innerHeight+1,gap:scroll.getBoundingClientRect().bottom-end.bottom,outerGap:a.bottom-r.bottom}})()`);
   console.log('DIALOG',width,JSON.stringify(dock));assert.ok(dock.button>=44&&dock.inside&&dock.viewport,'interest action reachable');assert.ok(dock.gap<=45&&dock.outerGap<=36,'no unused space after last activity choice or action dock');
+  assert.ok(await ev('Math.abs(document.querySelector("dialog[open]").getBoundingClientRect().bottom-innerHeight)<=2'),'mobile interest bottom sheet');
   await shot('interest-'+suffix);
   await until(()=>ev('Array.from(document.querySelectorAll("dialog[open] .n54-choice-art")).every(i=>i.complete&&i.naturalWidth>0)'));
   await ev('document.querySelector("dialog[open] [name=age]").click();document.querySelector("dialog[open] [data-n13-next]").click()');

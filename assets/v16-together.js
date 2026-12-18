@@ -35,6 +35,7 @@ export function setupTogetherJourney({home,loadPlaces}){
   const more=$('#n16-more',section);
   const heading=$('#n16-journey-heading',section);
   const subtitle=$('#n16-journey-subtitle',section);
+  const art=$('.n57-journey-art',section);
   const status=$('#n16-journey-status',section);
   const state={interest:null,region:'',mealTag:'',visible:6,requestId:0};
   const scrollToSection=()=>section.scrollIntoView({
@@ -49,6 +50,7 @@ export function setupTogetherJourney({home,loadPlaces}){
       button.setAttribute('aria-pressed',String(button.dataset.v16Meal===state.mealTag)));
     const item=invitationById(state.interest);
     heading.textContent=item?item.label:'어디로 함께 갈까요?';
+    if(art)art.src='/assets/v56/'+(item?.id||'map')+'.webp';
     subtitle.textContent='관심 있는 장소를 고르면 나가치가 동행 모임을 기획할 때 참고해요.';
   };
   const render=async({scroll=false}={})=>{
@@ -91,6 +93,7 @@ export function setupTogetherJourney({home,loadPlaces}){
     state.visible=6;
     state.mealTag='';
     section.hidden=false;
+    invites.closest('.n29-discover')?.after(section);
     trackRhythm('activity_selected',{activities:[item.activity],desires:[item.desire]});
     // 결과가 느린 네트워크에서도 먼저 선택 영역을 보여줍니다.
     render();
@@ -116,6 +119,7 @@ export function setupTogetherJourney({home,loadPlaces}){
   if(invitationById(requested)){
     state.interest=requested;
     section.hidden=false;
+    invites.closest('.n29-discover')?.after(section);
     render({scroll:true});
   }
 }
