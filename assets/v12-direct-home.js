@@ -223,7 +223,7 @@ function setupHome() {
     '</div><img class="n56-program-art" src="/assets/v59/calendar.webp" width="57" height="57" alt=""></div><h3 class="n50-section-label" data-n50-course-label hidden>기획 후보 · 일정 미정</h3><div id="n22-public-course-list" class="n22-public-course-list"></div>' +
     '<div id="n22-public-meetups"></div><p class="n54-program-status" role="status" data-n54-program-status>모임 일정을 확인하고 있어요.</p></section>' +
     '<section class="n16-journey n18-journey" id="n16-journey" aria-labelledby="n16-journey-heading" hidden>' +
-    '<div class="n16-journey-top"><img class="n57-journey-art" src="/assets/v59/map.webp" width="52" height="52" alt=""><span>동행 찾기</span><h2 id="n16-journey-heading">어디로 함께 갈까요?</h2>' +
+    '<div class="n16-journey-top"><img class="n57-journey-art" src="/assets/v59/scene-guide.webp" width="720" height="480" alt=""><span>동행 찾기</span><h2 id="n16-journey-heading">어디로 함께 갈까요?</h2>' +
     '<p id="n16-journey-subtitle">실제 등록된 장소 중 취향에 맞는 곳을 보여드릴게요.</p></div>' +
     '<div class="n16-filter-row"><label for="n16-region">어느 지역이 좋으세요?</label>' +
     '<select id="n16-region" aria-label="희망 지역"><option value="">전체 지역</option>' +

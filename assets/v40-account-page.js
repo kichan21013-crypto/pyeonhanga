@@ -19,7 +19,7 @@ async function render(redirectAdmin=false){
  const seq=++revision,t=accountToken();
  root.replaceChildren();
  support.reset();
- if(!t){root.innerHTML='<div class="n58-account-intro"><div><h2>나가치와 함께해요</h2><p>관심 동행의 일정 소식을 받아보세요.</p></div><img src="/assets/v59/bell.webp" width="72" height="72" alt=""></div><p>장소 둘러보기와 관심 남기기는 로그인 없이 이용할 수 있어요.</p><button class="n40-kakao" type="button" data-login '+(configured?'':'disabled')+'>카카오 로그인</button><p><a href="/privacy.html">개인정보 안내</a></p>';return}
+ if(!t){root.innerHTML='<div class="n58-account-intro"><div><h2>나가치와 함께해요</h2><p>관심 동행의 일정 소식을 받아보세요.</p></div><img src="/assets/v59/scene-account.webp" width="720" height="480" alt=""></div><p>장소 둘러보기와 관심 남기기는 로그인 없이 이용할 수 있어요.</p><button class="n40-kakao" type="button" data-login '+(configured?'':'disabled')+'>카카오 로그인</button><p><a href="/privacy.html">개인정보 안내</a></p>';return}
  const role=await accountRole();if(seq!==revision||accountToken()!==t)return;
  if(redirectAdmin){const target=takeReturn();if(target){location.replace(target);return;}}
  if(redirectAdmin&&role.ok&&role.data===true){location.replace('/admin.html');return}

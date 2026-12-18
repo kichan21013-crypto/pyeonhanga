@@ -26,7 +26,7 @@ test('v56 consistently loads brand layer and preserves current service access',a
  const css=await read('assets/v56-design.css');
  assert.doesNotMatch(css,/@import|https?:\/\//);
  const home=await read('assets/v12-direct-home.js');
- for(const id of ['hero','calendar','together','community','map'])assert.ok(home.includes('/assets/v59/'+id+'.webp'));
+ for(const id of ['hero','calendar','together','community','scene-guide'])assert.ok(home.includes('/assets/v59/'+id+'.webp'));
  assert.match(home,/aria-pressed="false"/);assert.match(home,/data-n54-program-status/);
  assert.ok((await read('app.js')).includes('/assets/v59/'));
 });
@@ -52,4 +52,20 @@ test('v59 original new brand art is local, complete, lightweight and used across
  }
  for(const p of ['app.js','ui.js','assets/v12-direct-home.js','assets/v16-together.js','assets/v40-account-page.js','assets/v45-community.js','saved.html'])assert.ok((await read(p)).includes('/assets/v59/'),p);
  assert.doesNotMatch(await read('assets/v59-brand.css'),/@import|https?:\/\//);
+});
+
+test('v59 eight distinct local background scenes ship with the original asset collection',async()=>{
+ const review=await read('dist/design-review.html');
+ let total=0;
+ for(const id of ['eat','outing','travel','hike','guide','community','saved','account']){
+  const path='assets/v59/scene-'+id+'.webp';
+  const image=await readFile(new URL('../'+path,import.meta.url));
+  total+=image.length;
+  assert.equal(image.toString('ascii',0,4),'RIFF');
+  assert.equal(image.toString('ascii',8,12),'WEBP');
+  assert.deepEqual(image,await readFile(new URL('../dist/'+path,import.meta.url)));
+  assert.ok(review.includes('/'+path),id);
+ }
+ assert.ok(total<400000,'eight optimized backgrounds less than 400 KB');
+ assert.match(await read('assets/v16-together.js'),/scene-'\+scene\+'\.webp/);
 });

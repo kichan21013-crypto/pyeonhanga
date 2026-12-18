@@ -79,6 +79,16 @@ try{
   await ev('document.querySelector("#n16-journey").scrollIntoView({block:"start",behavior:"instant"})');
   await ev('Promise.race([Promise.all([...document.querySelectorAll("#n16-venues img")].slice(0,2).map(i=>i.decode().catch(()=>{}))),new Promise(r=>setTimeout(r,3000))])');
   await shot('journey-'+suffix);
+  assert.equal(await ev('document.querySelector(".n57-journey-art").getAttribute("src")'),'/assets/v59/scene-eat.webp');
+  if(width===390&&height===844){
+   for(const id of ['outing','travel','hike','eat']){
+    await ev('document.querySelector("#n16-invites [data-v16-invite='+id+']").click()');
+    await until(()=>ev('document.querySelector(".n57-journey-art").getAttribute("src")==="/assets/v59/scene-'+id+'.webp"&&document.querySelector(".n57-journey-art").complete&&document.querySelector(".n57-journey-art").naturalWidth===720&&!!document.querySelector("#n16-venues .n16-venue-card")'));
+    await ev('document.querySelector("#n16-journey").scrollIntoView({block:"start",behavior:"instant"})');
+    assert.ok(await ev('document.documentElement.scrollWidth<=document.documentElement.clientWidth+2'),'category scene fits');
+    await shot('scene-'+id+'-'+suffix);
+   }
+  }
   await ev('document.querySelector("#n16-venues [data-companion-interest]").click()');
   await until(()=>ev('!!document.querySelector("dialog[open].n20-interest-dialog")'));
   const dock=await ev(`(()=>{const d=document.querySelector("dialog[open]"),b=d.querySelector("[data-n13-next]"),a=d.getBoundingClientRect(),r=b.getBoundingClientRect();const scroll=d.querySelector('[data-n13-step="1"] .n49-step-scroll'),end=d.querySelector('.n19-chosen-status').getBoundingClientRect();return {button:r.height,inside:r.bottom<=a.bottom+1&&r.top>=a.top,viewport:r.bottom<=innerHeight+1,gap:scroll.getBoundingClientRect().bottom-end.bottom,outerGap:a.bottom-r.bottom}})()`);
@@ -109,18 +119,26 @@ try{
   assert.ok(await ev(`[...document.querySelectorAll('.n-mobile-nav>a')].every(a=>{const icon=a.querySelector('svg').getBoundingClientRect(),label=a.querySelector('span').getBoundingClientRect(),r=a.getBoundingClientRect();return getComputedStyle(a).flexDirection==='column'&&label.top>=icon.bottom-2&&label.left>=r.left-1&&label.right<=r.right+1;})`),'guide navigation labels do not overlap');
   await until(()=>ev('document.querySelector(".n56-companion-hero").complete&&document.querySelector(".n56-companion-hero").naturalWidth>0'));
   assert.ok(await ev(`(()=>{const h=document.querySelector('.n15-hero h1'),em=h.querySelector('em'),art=document.querySelector('.n15-hero-people');return em.getBoundingClientRect().right<=art.getBoundingClientRect().left+2})()`),'guide headline does not overlap brand artwork');
+  assert.equal(await ev('document.querySelector(".n56-companion-hero").getAttribute("src")'),'/assets/v59/scene-guide.webp');
   await shot('companion-'+suffix);
   await go('/design-review.html','.n54-review-grid');await shot('design-review-'+suffix);
-  await go('/community.html','#n45-community');await shot('community-'+suffix);
+  await go('/community.html','#n45-community');
+  await until(()=>ev('document.querySelector(".n56-board-art").complete&&document.querySelector(".n56-board-art").naturalWidth===720'));
+  assert.equal(await ev('document.querySelector(".n56-board-art").getAttribute("src")'),'/assets/v59/scene-community.webp');
+  await shot('community-'+suffix);
   assert.ok(await ev('document.documentElement.scrollWidth<=document.documentElement.clientWidth+2'),'community horizontal overflow');
   await go('/account.html','#n40-account');
   await until(()=>ev('!!document.querySelector("#n40-account [data-login]")&&!!document.querySelector(".n58-history-empty")'));
   assert.ok(await ev('document.querySelector("#n40-account [data-login]").getBoundingClientRect().height>=44'));
+  await until(()=>ev('document.querySelector(".n58-account-intro img").complete&&document.querySelector(".n58-account-intro img").naturalWidth===720'));
+  assert.equal(await ev('document.querySelector(".n58-account-intro img").getAttribute("src")'),'/assets/v59/scene-account.webp');
   await shot('account-'+suffix);
   assert.ok(await ev('document.documentElement.scrollWidth<=document.documentElement.clientWidth+2'),'account horizontal overflow');
   await go('/saved.html','.n58-saved-heading');
   await until(()=>ev('!!document.querySelector(".n58-empty-art")'));
   assert.equal(await ev('document.querySelector("#n58-saved-count").textContent'),'0');
+  await until(()=>ev('document.querySelector(".n58-saved-heading img").complete&&document.querySelector(".n58-saved-heading img").naturalWidth===720'));
+  assert.equal(await ev('document.querySelector(".n58-saved-heading img").getAttribute("src")'),'/assets/v59/scene-saved.webp');
   await shot('saved-empty-'+suffix);
   const place=await ev(`(async()=>{const p=await(await fetch('/data/places.json')).json();return p.find(x=>x.name==='서대문독립공원')||p.find(x=>!x.isDemo&&x.image)})()`);
   await go('/places/'+encodeURIComponent(place.slug)+'/','.n13-detail-companion');

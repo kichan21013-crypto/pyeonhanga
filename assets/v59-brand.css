@@ -94,3 +94,52 @@ body :is(.n12-nav,.n-mobile-nav) .is-active span{color:var(--n59-deep)!important
  body[data-page=home].n12-ready .n51-hero .n48-intro{font-size:15px!important}
  body[data-page=home].n12-ready .n29-discover .n28-quick-category img{width:72px!important;height:72px!important}
 }
+
+/* Contextual scene art: each activity and service destination has its own visual setting.
+ * Text stays in a dedicated clear column, never on an uncontrolled image or fake venue photo. */
+body[data-page=home].n12-ready .n51-hero{min-height:128px!important;margin-bottom:10px!important}
+body[data-page=home].n12-ready .n52-shortcuts{margin-bottom:10px!important}
+body[data-page=home].n12-ready .n21-popular{margin-top:8px!important;padding-top:11px!important}
+body[data-page=home].n12-ready .n29-discover .n28-quick-category{min-height:80px!important}
+body[data-page=home].n12-ready .n21-popular:not(.n30-expanded) .n21-popular-card.n21-place-card{align-self:stretch!important}
+body[data-page=home].n12-ready .n21-popular-card.n21-place-card .n21-popular-content{flex:1 1 auto!important}
+body[data-page=home].n12-ready .n21-popular-card.n21-place-card .n21-popular-action{margin-top:auto!important}
+body .n16-journey-top{position:relative!important;overflow:hidden!important;isolation:isolate;padding:13px 43% 13px 13px!important;min-height:128px!important;background:#f7eee5!important}
+body .n16-journey-top[data-scene=outing]{background:#faeee9!important}
+body .n16-journey-top[data-scene=travel]{background:#edf3f6!important}
+body .n16-journey-top[data-scene=hike]{background:#edf2e9!important}
+body .n16-journey-top :is(h2,p){position:relative;z-index:1}
+body .n16-journey-top h2{font-size:18px!important;line-height:1.34!important}
+body .n16-journey-top p{font-size:12px!important;line-height:1.45!important}
+body .n16-journey-top .n57-journey-art{position:absolute!important;inset:0 0 0 auto!important;width:45%!important;height:100%!important;max-width:none!important;object-fit:cover!important;object-position:92% center!important;mask-image:linear-gradient(90deg,transparent,#000 24%);border-radius:0!important}
+body[data-companion=true] .n15-hero .n15-hero-people{overflow:hidden!important;border-radius:12px!important;right:0!important;top:0!important;width:39%!important;height:105px!important}
+body[data-companion=true] .n15-hero-people .n56-companion-hero{object-fit:cover!important;object-position:90% center!important;mask-image:linear-gradient(90deg,transparent,#000 21%)}
+body[data-companion=true] .n15-hero-copy>p{position:relative;z-index:1}
+body #n45-community .n56-board-intro{padding:15px 0 15px 15px!important;min-height:113px;overflow:hidden;gap:3px!important;background:#e5efe3!important}
+body #n45-community .n56-board-intro>div{flex:1;min-width:0}
+body #n45-community .n56-board-art{width:43%!important;height:113px!important;object-fit:cover!important;object-position:90% center!important;mask-image:linear-gradient(90deg,transparent,#000 24%);margin:-15px 0!important;max-width:43%!important}
+body[data-page=saved] .n58-saved-heading{padding:13px 0 13px 13px!important;overflow:hidden;gap:2px;min-height:105px;background:#faefe3}
+body[data-page=saved] .n58-saved-heading>div{flex:1;min-width:0}
+body[data-page=saved] .n58-saved-heading>img{width:43%!important;height:105px!important;object-fit:cover;object-position:right;mask-image:linear-gradient(90deg,transparent,#000 24%);margin:-13px 0}
+body #n40-account .n58-account-intro{padding:12px 0 12px 12px!important;min-height:100px;overflow:hidden;gap:2px!important;background:#edf2e3}
+body #n40-account .n58-account-intro>div{flex:1;min-width:0}
+body #n40-account .n58-account-intro img{width:43%!important;height:100px!important;object-fit:cover!important;object-position:right!important;mask-image:linear-gradient(90deg,transparent,#000 23%);margin:-12px 0!important}
+.n59-scene-review{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-bottom:20px}
+.n59-scene-review figure{margin:0;min-width:0}
+.n59-scene-review img{width:100%;height:auto;display:block;border-radius:12px}
+.n59-scene-review figcaption{padding:5px 0;font-weight:650;font-size:13px}
+@media(max-width:360px){
+ body[data-page=home].n12-ready .n29-discover .n28-quick-category{min-height:76px!important}
+ body .n16-journey-top{padding-right:42%!important}
+ body[data-companion=true] .n15-hero .n15-hero-people{width:35%!important;height:84px!important}
+ body #n45-community .n56-board-intro h1{font-size:21px!important}
+ body #n40-account .n58-account-intro h2{font-size:18px!important}
+}
+@media(min-width:761px){
+ body[data-page=home].n12-ready .n51-hero{min-height:195px!important}
+ body .n16-journey-top{min-height:150px!important}
+ body .n16-journey-top h2{font-size:22px!important}
+ body .n16-journey-top p{font-size:14px!important}
+}
+@media(max-width:760px){body[data-companion=true] .n15-hero h1{min-height:90px!important}}
+@media(max-width:360px){body[data-companion=true] .n15-hero h1{min-height:70px!important}}
