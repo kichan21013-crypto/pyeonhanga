@@ -57,6 +57,16 @@ try{
   await ev('document.querySelector(".n49-program-link").click()');
   await until(()=>ev('location.hash==="#n22-public-programs"'));
   await shot('program-'+suffix);
+  // Isolated visual fixture in the test DOM only. The place comes from the real local catalog;
+  // the course is explicitly a design fixture, not a published course or database write.
+  await until(()=>ev('!document.querySelector("[data-n54-program-status]").textContent.includes("확인하고 있어요")'));
+  const fixture=await ev(`(async()=>{const {courseCard}=await import('/assets/v22-public-programs.js?v=20261207-v50&ui=v54');const list=document.querySelector('#n22-public-course-list'),catalog=await (await fetch('/data/places.json')).json();const p=catalog.find(x=>x.name==='서대문독립공원')||catalog.find(x=>x.image);list.innerHTML=courseCard({title:'검수용 코스 · 화면 예시',description:'실제 모집 정보가 아닌 카드 디자인 검수용 예시입니다.',activity:'outing',region:p.region,duration:'반나절',places:[p]});document.querySelector('[data-n50-course-label]').hidden=false;document.querySelector('[data-n54-program-status]').hidden=true;const c=list.firstElementChild;return {width:c.getBoundingClientRect().width,list:list.clientWidth,button:c.querySelector('button').getBoundingClientRect().height}})()`);
+  assert.ok(fixture.width>=fixture.list-4&&fixture.button>=44,'single course fills the list and has a touch target');
+  await ev('document.querySelector("#n22-public-programs").scrollIntoView({block:"start",behavior:"instant"})');
+  await ev('Promise.race([document.querySelector(".n22-public-photo img").decode().catch(()=>{}),new Promise(r=>setTimeout(r,3000))])');
+  await shot('program-fixture-'+suffix);
+  await ev('document.querySelector("#n22-public-course-list").replaceChildren();document.querySelector("[data-n50-course-label]").hidden=true;document.querySelector("[data-n54-program-status]").hidden=false');
+
   await ev('document.querySelector("#n14-place-browse summary").click()');
   await until(()=>ev('!!document.querySelector("#n12-grid .n12-card")'));
   assert.ok(await ev('document.querySelector("#n14-place-browse").open'),'search opens');
@@ -67,6 +77,7 @@ try{
   assert.ok(await ev('document.querySelector(".n29-discover").nextElementSibling.id==="n16-journey"'),'category results immediately follow category selection');
   await until(()=>ev('document.querySelector(".n57-journey-art").complete&&document.querySelector(".n57-journey-art").naturalWidth>0'));
   await ev('document.querySelector("#n16-journey").scrollIntoView({block:"start",behavior:"instant"})');
+  await ev('Promise.race([Promise.all([...document.querySelectorAll("#n16-venues img")].slice(0,2).map(i=>i.decode().catch(()=>{}))),new Promise(r=>setTimeout(r,3000))])');
   await shot('journey-'+suffix);
   await ev('document.querySelector("#n16-venues [data-companion-interest]").click()');
   await until(()=>ev('!!document.querySelector("dialog[open].n20-interest-dialog")'));

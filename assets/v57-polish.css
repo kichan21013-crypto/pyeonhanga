@@ -130,3 +130,24 @@ body .n20-interest-dialog [aria-busy=true]{cursor:wait}
  body[data-page=home].n12-ready .n52-hero-visual img{max-height:155px!important}
  body[data-page=home].n12-ready .n51-hero .n48-intro{font-size:15px!important}
 }
+/* Second visual review: keep the first real place card's action in reach and avoid duplicate guide copy. */
+body[data-page=home].n12-ready .n21-popular:not(.n30-expanded) .n21-popular-card.n21-place-card{align-self:flex-start!important}
+body[data-page=home].n12-ready .n21-place-card .n21-popular-photo{aspect-ratio:1.62!important}
+body[data-page=home].n12-ready .n21-popular-card.n21-place-card .n21-popular-content{flex:0 1 auto!important}
+body[data-page=home].n12-ready .n21-popular-card.n21-place-card .n21-popular-action{margin-top:3px!important}
+body[data-companion=true] .n15-program-hub .n15-program-signup{margin:18px 0!important}
+body[data-companion=true] .n15-section-head{margin:0 0 10px!important}
+body[data-companion=true] .n15-section-head>span,body[data-companion=true] .n15-hero-kicker{display:none!important}
+body[data-companion=true] .n15-section-head h2{color:var(--n57-text)!important;font-size:20px!important;font-weight:730!important;margin:0 0 6px!important}
+body[data-companion=true] .n15-section-head p{color:var(--n57-muted)!important;font-size:13px!important;line-height:1.45!important}
+body[data-companion=true] .n15-intent-grid{gap:8px!important}
+body[data-companion=true] .n16-hub-choice{margin:0!important}
+body[data-companion=true] .n16-hub-choice small{word-break:keep-all!important}
+@media(max-width:760px){
+ body[data-page=home].n12-ready .n52-hero-visual img{max-height:109px!important}
+ body[data-page=home].n12-ready .n52-shortcuts .n35-recommend-link.n51-recommend,
+ body[data-page=home].n12-ready .n52-shortcuts .n49-program-link{min-height:49px!important}
+ body[data-companion=true] .n15-hero .n15-hero-people{height:72px!important;width:37%!important;top:5px!important}
+ body[data-companion=true] .n15-hero h1{min-height:58px!important;max-width:63%!important}
+ body[data-companion=true] .n15-hero-copy>small{color:#5d5b52!important}
+}

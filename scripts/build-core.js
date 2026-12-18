@@ -74,7 +74,7 @@ for (const p of places) {
 const invitationLinks = TOGETHER_INVITES.map(invite =>
   '<a class="n15-intent-choice n16-hub-choice" data-n53-category="'+invite.id+'" href="/?together='+invite.id+'">' +
   '<span class="n15-intent-icon" aria-hidden="true"><img src="/assets/v56/'+invite.id+'.webp" width="240" height="240" alt="" decoding="async"></span>' +
-  '<span><strong>'+invite.label+'</strong><small>'+invite.help+' · 실제 장소 먼저 고르기</small></span>' +
+  '<span><strong>'+invite.label+'</strong><small>'+invite.help+'</small></span>' +
   '<span class="n15-intent-arrow" aria-hidden="true">→</span></a>'
 ).join('');
 await writeFile(resolve(out,'companion.html'), page({
@@ -85,12 +85,12 @@ await writeFile(resolve(out,'companion.html'), page({
   '<section class="n15-hero"><div class="n15-hero-copy">' +
   '<span class="n15-hero-kicker">나가치 · 취향 동행</span>' +
   '<h1>오늘, 누구랑<br><em>어디 가볼까요?</em></h1>' +
-  '<p>취향이 맞는 사람과 맛있는 걸 먹고, 산을 걷고, 새로운 곳을 둘러보고 싶은 마음부터 시작해요.</p>' +
-  '<small>아직 실제 동행 모집·예약·결제는 제공하지 않아요. 마음 맞는 하루를 함께 고민하는 단계예요.</small>' +
-  '</div><div class="n15-hero-people" aria-hidden="true"><img class="n56-companion-hero" src="/assets/v56/hero.webp" width="900" height="600" alt=""></div></section>' +
+  '<p>취향에 맞는 장소를 고르고 관심을 남겨주세요.</p>' +
+  '<small>현재는 무료 관심 등록 단계예요. 실제 동행 모집·예약·결제는 아직 제공하지 않아요.</small>' +
+  '</div><div class="n15-hero-people" aria-hidden="true"><img class="n56-companion-hero" src="/assets/v56/together.webp" width="240" height="240" alt=""></div></section>' +
   '<section class="n15-program-signup" id="n15-programs"><div class="n15-section-head"><span>같이 갈래?</span>' +
   '<h2>어떤 하루가 끌리세요?</h2>' +
-  '<p>하나만 누르면 취향에 맞는 실제 장소를 보여드려요. 마음에 드는 장소에서 동행 희망을 남길 수 있습니다.</p></div>' +
+  '<p>활동을 선택하면 함께 가볼 실제 장소를 보여드려요.</p></div>' +
   '<div class="n15-intent-grid">'+invitationLinks+'</div></section>' +
   '<div class="n15-fee-info"><strong>나가치가 앞으로 하고 싶은 일</strong>' +
   '<p>실제 장소·코스를 제안하고 관심사가 비슷한 사람들끼리 하루를 즐길 수 있게 돕는 서비스입니다. ' +
