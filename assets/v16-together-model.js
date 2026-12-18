@@ -27,6 +27,11 @@ export function togetherPlaceMatches(place,{interest='',region='',mealTag=''}={}
   if(interest==='outing')return tags.includes('cafe') || ((place.category==='나들이'||place.category==='여행') &&
     tags.some(tag=>['walk','outing','culture','scenery'].includes(tag)));
   // '산책+카페'는 확인된 산책 장소와 카페를 함께 보여주되, 동선·이동시간을 가정하지 않습니다.
-  if(interest==='travel')return place.category==='여행'||tags.some(tag=>['drive','travel'].includes(tag));
+  if(interest==='travel'){
+    if(place.category==='여행')return true;
+    if(place.category!=='나들이'||tags.includes('cafe'))return false;
+    return tags.some(tag=>['travel','scenery','culture'].includes(tag)) ||
+      /해수욕장|해변|폭포|전망대|미술관|박물관|수목원|고궁|한옥마을|유적지|호수공원|관광지|해안길|주상절리|등대|케이블카/.test(place.name||'');
+  }
   return false;
 }

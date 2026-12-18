@@ -66,3 +66,37 @@ body #n45-community .n56-board-intro, body #n40-account .n58-account-intro,body[
 body #n45-community .n56-board-intro .n56-board-art,body #n40-account .n58-account-intro img,body[data-page=saved] .n58-saved-heading>img{width:32%!important;height:auto!important;aspect-ratio:1;object-position:center!important;border-radius:12px!important;mask-image:none!important;margin:0!important}
 body[data-companion=true] .n15-hero-people .n56-companion-hero{mask-image:none!important;object-position:center!important;border-radius:12px!important}
 body[data-page=home].n12-ready .n12-home .n52-shortcuts :is(.n35-recommend-link,.n49-program-link) .n55-icon:last-child{display:block!important}
+
+/* v61 · Activity discovery */
+body[data-page=home].n12-ready .n12-home{
+ .n29-discover{scroll-margin-top:72px}
+ #n29-region{background:#f3f5f8!important;border-radius:22px!important;padding-inline:10px!important}
+ #n16-invites button.n28-quick-category[aria-pressed=true]{box-shadow:none!important;background:#fff2ea!important;color:#ae3513!important;border-radius:14px!important}
+ #n16-invites button.n28-quick-category[aria-pressed=true] img{mix-blend-mode:multiply}
+ .n29-discover:has(+ #n16-journey:not([hidden])) .n52-shortcuts{display:none!important}
+ #n16-journey{padding-top:0!important;border:0!important;margin-top:12px!important}
+ #n16-journey .n16-journey-top{display:flex!important;flex-direction:column;align-items:flex-start;justify-content:center;min-height:104px!important;padding:14px 38% 14px 16px!important;gap:5px!important}
+ #n16-journey .n16-journey-top[data-scene=eat]{background:#fff1dc!important}
+ #n16-journey .n16-journey-top[data-scene=outing]{background:#eff7dd!important}
+ #n16-journey .n16-journey-top[data-scene=travel]{background:#e5f4ff!important}
+ #n16-journey .n16-journey-top[data-scene=hike]{background:#e3f4ec!important}
+ #n16-journey .n16-journey-top .n57-journey-art{width:36%!important;mask-image:linear-gradient(90deg,transparent,#000 26%)!important}
+ #n16-journey-heading{font-size:clamp(17px,4.8vw,22px)!important;margin:0!important;word-break:keep-all}
+ #n16-journey-subtitle{margin:0!important;font-weight:500!important;font-size:14px!important;word-break:keep-all}
+ #n16-journey .n16-filter-row{display:none!important}
+ #n16-journey .n16-results-bar{margin:16px 0 12px!important}
+ #n19-selected-interest-count[hidden]{display:none!important}
+ #n16-venues .n18-venue-visual{position:relative!important}
+ #n16-venues .venue-save{display:grid!important;place-items:center;position:absolute!important;top:3px!important;right:3px!important;width:44px!important;height:44px!important;z-index:2;border-radius:50%!important;border:0;background:radial-gradient(circle,#10213896 54%,transparent 57%)!important;color:white!important;box-shadow:none!important}
+ #n16-venues .venue-save[aria-pressed=true]{color:#be3512!important;background:radial-gradient(circle,white 54%,transparent 57%)!important}
+ #n16-venues .venue-save svg{width:21px;height:21px}
+ #n16-venues .n16-venue-info{gap:4px!important;padding-top:8px!important}
+ #n16-venues .n16-venue-category{font-size:13px!important;font-weight:500!important}
+ #n16-venues .n49-place-detail{margin:0!important;min-height:44px!important}
+ #n22-public-programs .n56-program-art{display:none!important}
+ #n22-public-programs .n22-public-tag{background:#e4f4ec!important;color:#16604c!important}
+ #n22-public-programs .n22-public-bottom button{background:#bd3e18!important;border-radius:14px!important}
+}
+body .n20-interest-dialog .interest-context{display:grid;gap:3px;word-break:keep-all}
+body .n20-interest-dialog .interest-context small{font-size:13px;color:#49576b}
+body .n20-interest-dialog #n20-interest-people:empty{display:none}

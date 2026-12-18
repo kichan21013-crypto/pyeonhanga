@@ -91,7 +91,7 @@ test('v38 가로 원본 사진이 배너 전체에 잘림 없이 표시되고 �
  const home=await read('assets/v12-direct-home.js'),css=await read('assets/v21-popular-first.css');
  const latest=css.slice(css.indexOf('/* v38:'));
  assert.match(home,/class="n51-hero"/);
- assert.match(home,/class="n34-version">v60/);
+ assert.match(home,/class="n34-version">v61/);
  assert.match(home,/class="n16-hero-cta n35-recommend-link n51-recommend" href="#n21-popular"/);
  assert.match(latest,/aspect-ratio:3 \/ 2!important/);
  assert.match(latest,/object-fit:contain!important;object-position:center!important/);
@@ -109,3 +109,12 @@ test('v38 가로 원본 사진이 배너 전체에 잘림 없이 표시되고 �
  const home=await read('assets/v12-direct-home.js');assert.match(home,/width="1080" height="360"/);assert.match(home,/AI 제작 일러스트/);
  const review=await read('dist/design-review.html');for(const f of ['v38-hero.webp','v54-group-hero.webp','nagachi-share-v54.jpg'])assert.ok(review.includes(f));
  });
+
+test('여행은 식당 드라이브 태그를 제외하고 사진이 있는 명소와 지역을 확인한다',()=>{
+ const p={region:'강릉',image:'https://example.org/place.jpg',intentTags:['drive','travel']};
+ const travel={interest:'travel',region:'강릉'};
+ assert.equal(togetherPlaceMatches({...p,category:'맛집'},travel),false);
+ assert.equal(togetherPlaceMatches({...p,category:'나들이',name:'해변',intentTags:[]},travel),true);
+ assert.equal(togetherPlaceMatches({...p,category:'여행',region:'서울'},travel),false);
+ assert.equal(togetherPlaceMatches({...p,category:'여행',isDemo:true},travel),false);
+});
