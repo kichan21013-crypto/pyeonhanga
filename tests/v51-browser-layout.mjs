@@ -47,7 +47,7 @@ try{
   console.log('CARD',width,JSON.stringify(cards));assert.ok(cards.bottom<=20&&cards.bottom>=0,'compact card footer');assert.ok(cards.save>=44&&cards.program,'save target and programme entry visible');
   assert.deepEqual(cards.nav,['홈','장소 찾기','이용 안내','게시판','저장']);
   const v55=await ev(`(()=>{const q=s=>document.querySelector(s),r=s=>q(s).getBoundingClientRect(),c=s=>getComputedStyle(q(s));return {version:q('.n34-version').textContent,columns:c('#n16-invites').gridTemplateColumns.split(' ').length,tileDirection:c('#n16-invites button').flexDirection,primary:c('.n51-recommend').backgroundColor,secondary:c('.n49-program-link').backgroundColor,primaryHeight:r('.n51-recommend').height,programHeight:r('.n49-program-link').height,icons:q('.n12-nav').querySelectorAll('.n55-icon').length,primaryIcon:q('.n51-recommend').querySelectorAll('.n55-icon').length,navSingleLine:[...q('.n12-nav').querySelectorAll('span')].every(l=>l.getBoundingClientRect().height<=parseFloat(getComputedStyle(l).lineHeight)+2),majorLabelOnOneLine:!q('.n29-section-head h2').getBoundingClientRect().height||q('.n29-section-head h2').getBoundingClientRect().height<=parseFloat(c('.n29-section-head h2').lineHeight)+2,categoryHeadingSameRow:Math.abs(r('.n29-section-head h2').top-r('#n29-region').top)<24}})()`);
-  console.log('V55 PRODUCT',suffix,JSON.stringify(v55));assert.equal(v55.version,'v57');assert.equal(v55.columns,4);assert.equal(v55.tileDirection,'column');assert.equal(v55.primary,'rgb(185, 71, 48)');assert.equal(v55.secondary,'rgb(242, 244, 238)');assert.ok(v55.primaryHeight>=48&&v55.programHeight>=48);assert.equal(v55.icons,5);assert.equal(v55.primaryIcon,1);assert.ok(v55.navSingleLine,'bottom menu text fits one line');assert.ok(v55.majorLabelOnOneLine&&v55.categoryHeadingSameRow,'category heading and region fit one row');
+  console.log('V55 PRODUCT',suffix,JSON.stringify(v55));assert.equal(v55.version,'v58');assert.equal(v55.columns,4);assert.equal(v55.tileDirection,'column');assert.equal(v55.primary,'rgb(185, 71, 48)');assert.equal(v55.secondary,'rgb(242, 244, 238)');assert.ok(v55.primaryHeight>=48&&v55.programHeight>=48);assert.equal(v55.icons,5);assert.equal(v55.primaryIcon,1);assert.ok(v55.navSingleLine,'bottom menu text fits one line');assert.ok(v55.majorLabelOnOneLine&&v55.categoryHeadingSameRow,'category heading and region fit one row');
   await until(()=>ev('Array.from(document.querySelectorAll(".n56-feature-art")).every(i=>i.complete&&i.naturalWidth>0)'));
   // Remote tourist photos are not guaranteed by CI; give the existing real photos time to decode.
   await ev('Promise.race([Promise.all([...document.querySelectorAll(".n21-popular-photo img")].slice(0,2).map(i=>i.decode().catch(()=>{}))),new Promise(r=>setTimeout(r,3500))])');
@@ -97,7 +97,11 @@ try{
   await ev('document.querySelector("dialog[open] [type=submit]").click()');
   assert.ok(await ev('document.querySelector("dialog[open] .survey-status").textContent.includes("동의")'),'no-consent submit rejected');
   await shot('interest-no-consent-'+suffix);
-  await ev('document.querySelector("dialog[open] .close-dialog").click()');
+  // Design-only success-state fixture: the transport stays blocked; no success is asserted for a real submission.
+  await ev(`(()=>{const d=document.querySelector('dialog[open]');d.querySelector('.dialog-content').innerHTML='<div class="n18-done"><span class="n18-done-icon" aria-hidden="true">✓</span><h2>동행 관심을 남겼어요!</h2><p>화면 검수용 예시 · 실제 저장하지 않았어요.</p><p><a href="/account.html#n50-interests">이 기기의 관심 동행 보기</a></p><button type="button" class="button primary full">계속 둘러보기</button></div>'})()`);
+  assert.ok(await ev('document.querySelector(".n18-done .button").getBoundingClientRect().height>=44'));
+  await shot('success-fixture-'+suffix);
+  await ev('document.querySelector("dialog[open]").close()');
   await go('/companion.html','.n16-hub-choice');
   await until(()=>ev('Array.from(document.querySelectorAll(".n16-hub-choice img")).filter(i=>i.complete&&i.naturalWidth>0).length===4'));
   assert.deepEqual(await ev('[...document.querySelectorAll(".n16-hub-choice img")].map(i=>i.getAttribute("src"))'),['/assets/v56/eat.webp','/assets/v56/hike.webp','/assets/v56/outing.webp','/assets/v56/travel.webp']);
@@ -109,8 +113,36 @@ try{
   await go('/design-review.html','.n54-review-grid');await shot('design-review-'+suffix);
   await go('/community.html','#n45-community');await shot('community-'+suffix);
   assert.ok(await ev('document.documentElement.scrollWidth<=document.documentElement.clientWidth+2'),'community horizontal overflow');
-  await go('/account.html','#n40-account');await shot('account-'+suffix);
+  await go('/account.html','#n40-account');
+  await until(()=>ev('!!document.querySelector("#n40-account [data-login]")&&!!document.querySelector(".n58-history-empty")'));
+  assert.ok(await ev('document.querySelector("#n40-account [data-login]").getBoundingClientRect().height>=44'));
+  await shot('account-'+suffix);
   assert.ok(await ev('document.documentElement.scrollWidth<=document.documentElement.clientWidth+2'),'account horizontal overflow');
+  await go('/saved.html','.n58-saved-heading');
+  await until(()=>ev('!!document.querySelector(".n58-empty-art")'));
+  assert.equal(await ev('document.querySelector("#n58-saved-count").textContent'),'0');
+  await shot('saved-empty-'+suffix);
+  const place=await ev(`(async()=>{const p=await(await fetch('/data/places.json')).json();return p.find(x=>x.name==='서대문독립공원')||p.find(x=>!x.isDemo&&x.image)})()`);
+  await go('/places/'+encodeURIComponent(place.slug)+'/','.n13-detail-companion');
+  await until(()=>ev('!!document.querySelector(".n58-detail-quick-actions [data-save]")'));
+  const detailGeometry=await ev(`(()=>{let b=document.querySelector("#companion-open");return {button:b.getBoundingClientRect().height,color:getComputedStyle(b).color,scroll:document.documentElement.scrollWidth,width:document.documentElement.clientWidth,overflow:[...document.querySelectorAll('body *')].filter(x=>x.getBoundingClientRect().right>innerWidth+2&&x.getBoundingClientRect().width>1).slice(0,8).map(x=>[x.className?.baseVal||x.className,x.getBoundingClientRect().right])}})()`);
+  console.log('DETAIL',suffix,JSON.stringify(detailGeometry));
+  await shot('detail-debug-'+suffix);
+  assert.ok(detailGeometry.button>=44&&detailGeometry.color==='rgb(255, 255, 255)'&&detailGeometry.scroll<=detailGeometry.width+2,'detail controls and layout');
+  await ev('Promise.race([document.querySelector(".detail-image img").decode().catch(()=>{}),new Promise(r=>setTimeout(r,3000))])');
+  await shot('detail-'+suffix);
+  await ev('document.querySelector(".n58-detail-quick-actions [data-save]").click()');
+  await until(()=>ev('document.querySelector(".n58-detail-quick-actions [data-save]").getAttribute("aria-pressed")==="true"'));
+  await go('/saved.html','.n58-saved-card');
+  assert.equal(await ev('document.querySelector("#n58-saved-count").textContent'),'1');
+  assert.ok(await ev('document.querySelector(".n58-saved-card [data-save]").getBoundingClientRect().width>=44&&document.documentElement.scrollWidth<=document.documentElement.clientWidth+2'),'saved card tap target and layout');
+  await ev('Promise.race([document.querySelector(".n58-saved-photo img").decode().catch(()=>{}),new Promise(r=>setTimeout(r,3000))])');
+  assert.ok(await ev('document.querySelector(".n58-saved-card").getBoundingClientRect().width<=document.querySelector("#places-grid").clientWidth*0.55'),'two-column saved list');
+  await shot('saved-'+suffix);
+  await ev('document.querySelector(".n58-saved-card [data-save]").click()');
+  await until(()=>ev('!!document.querySelector(".n58-empty-art")'));
+  assert.equal(await ev('document.querySelector("#n58-saved-count").textContent'),'0');
+
  }
  assert.deepEqual(errors,[],'uncaught browser JS errors');
  console.log('v51 local browser layout checks passed. Production database requests blocked; no signup or interest submissions.');

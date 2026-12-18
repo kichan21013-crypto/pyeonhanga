@@ -41,7 +41,7 @@ test('동행이 전용 콘텐츠와 네 번째 하단 메뉴로 노출된다',as
 test('장소 상세는 동행 콘텐츠가 방문 핵심정보보다 먼저 보인다',async()=>{
   const src=await read('ui.js');
   assert.match(src,/id="companion"/);
-  assert.match(src,/나가치 · 같이갈래\?/);
+  assert.match(src,/이곳, 같이 가보고 싶으세요\?/);assert.match(src,/n58-detail-art/);
   assert.match(src,/간단한 취향 선택/);
   assert.ok(src.indexOf('<section id="companion"')<src.indexOf('\${verifiedFactsPanel(p)}'));
 });
@@ -58,7 +58,7 @@ test('2단계 설문은 익명/동의/저장결과/실패를 명확히 표시한
   assert.match(src,/response_id:responseId/);
   assert.match(src,/await recordConsentedSurvey/);
   assert.match(src,/저장하지 못했어요/);
-  assert.match(src,/관심을 남겼어요\. 모임 참가 신청은 아직 아니에요/);
+  assert.match(src,/동행 관심을 남겼어요!/);assert.match(src,/아직 참가 신청은 아니에요/);
   assert.match(src,/선택한 내용은 아직 저장되지 않았습니다/);
   assert.match(src,/어느 연령대이세요\?/);
   assert.match(styles,/\.n13-survey-step\[hidden\]/);
@@ -77,3 +77,4 @@ test('기존 저장·무료 운영·개인정보 경계가 유지된다',async()
   assert.match(analytics,/premium_willingness/);
   assert.doesNotMatch(analytics,/\'email\'|\'phone_number\'|\'full_name\'/);
 });
+
