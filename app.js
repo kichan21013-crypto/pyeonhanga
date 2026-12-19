@@ -124,11 +124,14 @@ function recordRhythmAction(name) {
   });
 }
 async function sharePlace(p) {
-  const url = new URL(placeUrl(p), location.origin).href;
+  const shared = new URL(placeUrl(p), location.origin);
+  const activity=document.querySelector('#companion-open')?.dataset.companionActivity;
+  if(document.body.dataset.placeId===p.id&&invitationById(activity))shared.searchParams.set('activity',activity);
+  const url=shared.href;
   const outcome = await shareOrCopy({ title: `${p.name} — 나가치`, text: p.isDemo ? 'DEMO SAMPLE · 가상 장소' : p.shortDescription, url });
   if (outcome === 'cancelled') return;
   if (outcome === 'manual') { showCopyFallback(url,p); return; }
-  if (outcome === 'copied') toast('리듬 링크를 복사했어요.');
+  if (outcome === 'copied') toast('장소 링크를 복사했어요.');
   trackRhythm('rhythm_share',{ ...metadata(p), ...rhythmContext(p) });
 }
 function showCopyFallback(url, p) {
@@ -189,8 +192,8 @@ function companionDialog(p, trigger = null, program = null) {
             '다음 <span aria-hidden="true">→</span></button></div></div>' +
         '<div class="n13-survey-step n20-last-step" data-n13-step="2" hidden><div class="n49-step-scroll">' +
           '<div class="n20-core-reason"><span class="n20-core-eyebrow">✦ 선택한 동행</span>' +
-          '<h3>이 동행에 <em>관심 있어요!</em></h3>' +
-          '<p>선택한 내용을 확인해 주세요.</p>' +
+          '<h3>연령대와 활동을 확인해 주세요</h3>' +
+          '<p>모임을 준비할 때 참고할게요.</p>' +
           '<span id="n20-interest-summary" class="n20-interest-summary"></span>' +
           '<p id="n20-interest-people" class="n20-interest-people" role="status">관심 인원을 확인하고 있어요.</p></div>' +
           '<details class="n54-extra"><summary>추가로 알려주기 (선택)</summary><details class="n50-optional"><summary>희망 모임 구성 (선택)</summary><p>기본값은 성별·인원 상관없음입니다. 원하면 변경해 주세요.</p>'+radio('preference','어떤 분들이 편하세요?','n18-pref-grid') +
@@ -208,7 +211,7 @@ function companionDialog(p, trigger = null, program = null) {
             '<a href="/privacy.html" target="_blank" rel="noopener">데이터 안내</a></span></label>' +
           '<p class="n54-submit-note">무료 관심 등록 · 참가 신청 아님</p>' +
           '<button type="submit" class="button primary full n18-submit n20-submit-interest">' +
-            (analyticsEnabled?'♡ 이 동행에 관심 있어요':'등록 준비 중 · 서버 확인 필요') +
+            (analyticsEnabled?'♡ 이 동행에 관심 있어요':'지금은 등록할 수 없어요') +
             ' <span aria-hidden="true">→</span></button>' +
           '<p class="survey-status n20-save-status" role="status" aria-live="polite"></p>' +
           '<button type="button" class="n13-back" data-n13-back>← 이전 단계</button></div></div>' +
@@ -218,6 +221,7 @@ function companionDialog(p, trigger = null, program = null) {
   document.body.append(dialog);
   dialog.showModal();
   const form=dialog.querySelector('form');
+  if(!analyticsEnabled)form.querySelector(".n20-submit-interest")?.classList.add("unavailable");
   const step1=dialog.querySelector('[data-n13-step="1"]');
   const step2=dialog.querySelector('[data-n13-step="2"]');
   const progress=dialog.querySelector('.n13-survey-progress');
@@ -232,7 +236,7 @@ function companionDialog(p, trigger = null, program = null) {
     const node=dialog.querySelector('#n20-interest-people');
     if(!node)return;
     if(!publicInterest){node.textContent='관심 인원을 확인하고 있어요.';return;}
-    if(!publicInterest.ok){node.textContent='지금은 관심 집계를 불러오지 못했어요.';return;}
+    if(!publicInterest.ok){node.textContent='';return;}
     const items=GROUP_ACTIVITIES
       .filter(item=>chosenActivities().includes(item.id)&&publicInterest.counts[item.id]>=5)
       .map(item=>item.label+' 관심 '+publicInterest.counts[item.id]+'건');
@@ -271,7 +275,7 @@ function companionDialog(p, trigger = null, program = null) {
     if(number===2){
       const interests=chosenActivities();
       const summary=dialog.querySelector('#n20-interest-summary');
-      if(summary)summary.textContent=form.elements.age.value+' · '+GROUP_ACTIVITIES.filter(x=>interests.includes(x.id)).map(x=>x.id==='travel'?'여행':x.label).join(' + ');
+      if(summary)summary.textContent=form.elements.age.value.replace('70+','70세 이상').replace(/(\d)$/,'$1세')+' · '+GROUP_ACTIVITIES.filter(x=>interests.includes(x.id)).map(x=>x.id==='travel'?'여행':x.label).join(' + ');
       syncInterestPeople();
     }
     dialog.scrollTop=0;

@@ -28,6 +28,10 @@ try{
  await until(async()=>(await fetch('http://127.0.0.1:4173/')).ok);
  await call('Page.enable');await call('Runtime.enable');await call('Network.enable');
  await call('Network.setBlockedURLs',{urls:['*supabase.co*','*supabase.com*','*geoapify.com*']});
+ const catalogue=JSON.parse(await readFile('dist/data/places.json','utf8')).filter(p=>!p.isDemo);
+ const photos=catalogue.filter(p=>p.image?.startsWith('https://'));
+ console.log('PHOTO AUDIT',JSON.stringify({total:catalogue.length,https:photos.length,unique:new Set(photos.map(p=>p.image)).size}));
+ const activityLinks={};
  for(const [width,height] of [[320,844],[390,844],[430,844],[320,640]]){
   const suffix=height===844?String(width):width+'x'+height;
   await call('Emulation.setDeviceMetricsOverride',{width,height,deviceScaleFactor:1,mobile:true,screenWidth:width,screenHeight:height});
@@ -117,6 +121,7 @@ try{
     await ev('document.querySelector(".n29-discover").scrollIntoView({block:"start",behavior:"instant"})');
     assert.ok(await ev('document.documentElement.scrollWidth<=document.documentElement.clientWidth+2'),'category scene fits');
     await ev('Promise.race([Promise.all([...document.querySelectorAll("#n16-venues img")].slice(0,2).map(i=>i.decode().catch(()=>{}))),new Promise(r=>setTimeout(r,3000))])');
+    activityLinks[id]=await ev('document.querySelector("#n16-venues .n16-venue-photo").getAttribute("href")');
     await shot('scene-'+id+'-'+suffix);
    }
   }
@@ -177,15 +182,25 @@ try{
     assert.ok(await ev('!document.querySelector(".n51-hero").offsetHeight'));
     const trail=await ev('document.querySelector("#n16-venues .n16-venue-photo").getAttribute("href")');
     assert.match(trail,/\?activity=hike$/);
-    await go(trail,'#companion-open');
-    await until(()=>ev('document.querySelector("#companion-open").dataset.companionActivity==="hike"'));
-    await shot('trail-detail-390');
-    await ev('document.querySelector("#companion-open").click()');
-    await until(()=>ev('!!document.querySelector("dialog[open]")'));
-    assert.equal(await ev('document.querySelector("[name=activity-interest]:checked").value'),'hike');
-    await ev('document.querySelector("dialog[open] [name=age]").click();document.querySelector("[data-n13-next]").click()');
-    assert.match(await ev('document.querySelector("#n20-interest-summary").textContent'),/산행/);
-    await shot('trail-confirm-390');
+    const bulam=catalogue.find(p=>p.name==='불암산');
+    assert.ok(bulam);
+    const paths=Object.entries(activityLinks);
+    paths.push(['hike','/places/'+encodeURIComponent(bulam.slug)+'/?activity=hike']);
+    for(const [id,path] of paths){
+      assert.ok(path.endsWith('?activity='+id));
+      await go(path,'#companion-open');
+      await until(()=>ev('document.querySelector("#companion-open").dataset.companionActivity==="'+id+'"'));
+      if(id==='hike')await shot('trail-detail-390');
+      await ev('document.querySelector("#companion-open").click()');
+      await until(()=>ev('!!document.querySelector("dialog[open]")'));
+      assert.equal(await ev('document.querySelector("[name=activity-interest]:checked").value'),id==='eat'?'food':id);
+      await ev('document.querySelector("dialog[open] [name=age]").click();document.querySelector("[data-n13-next]").click()');
+      const summary=await ev('document.querySelector("#n20-interest-summary").textContent');
+      console.log('ACTIVITY CHECK',id,summary);
+      assert.match(summary,{eat:/한 끼/,outing:/산책/,travel:/여행/,hike:/산행/}[id]);
+      if(id==='hike')await shot('trail-confirm-390');
+      await ev('document.querySelector("dialog[open]").close()');
+    }
   }
   const place=await ev(`(async()=>{const p=await(await fetch('/data/places.json')).json();return p.find(x=>x.name==='서대문독립공원')||p.find(x=>!x.isDemo&&x.image)})()`);
   await go('/places/'+encodeURIComponent(place.slug)+'/','.n13-detail-companion');
