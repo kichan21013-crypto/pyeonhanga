@@ -49,7 +49,16 @@ try{
   assert.deepEqual(art.map(a=>a.label),['맛집','나들이','여행','산행']);
   for(const a of art){assert.equal(a.src,'/assets/v71/'+a.id+'.webp');assert.ok(a.w>=44&&a.h>=44&&a.button>=44,'recognizable art and tap target');}
   assert.ok(await ev('[...document.querySelectorAll("#n16-invites button img")].every(i=>i.naturalWidth===168&&getComputedStyle(i).filter==="none"&&getComputedStyle(i).mixBlendMode==="normal")'),"category icons render without tinting");
-  assert.equal(new Set(art.map(a=>a.bg)).size,4,'four distinct category colors');
+  assert.ok(art.every(a=>a.bg==='rgba(0, 0, 0, 0)'),'no coloured tile behind the icon');
+  const hues=await ev(`[...document.querySelectorAll("#n16-invites button img")].map(img=>{
+    const canvas=document.createElement('canvas');canvas.width=canvas.height=32;
+    const ctx=canvas.getContext('2d');ctx.drawImage(img,0,0,32,32);
+    const pixels=ctx.getImageData(0,0,32,32).data, sums=[0,0,0];
+    for(let i=0;i<pixels.length;i+=4)if(pixels[i+3]>180)for(let j=0;j<3;j++)sums[j]+=pixels[i+j];
+    const [r,g,b]=sums;
+    return Math.round(Math.atan2(Math.sqrt(3)*(g-b),2*r-g-b)*180/Math.PI+360)%360;
+  })`);
+  assert.ok(hues.every((h,i)=>hues.slice(i+1).every(k=>Math.abs(h-k)>15&&Math.abs(h-k)<345)), 'distinct artwork hues '+hues);
   const cards=await ev(`(()=>{const a=document.querySelector('.n21-place-card'),b=a.querySelector('.n21-popular-action'),r=a.getBoundingClientRect(),s=b.getBoundingClientRect();return {bottom:r.bottom-s.bottom,save:a.querySelector('.n30-save').getBoundingClientRect().width,program:!document.querySelector('.n49-program-link').hidden,nav:[...document.querySelectorAll('.n12-nav span')].map(x=>x.textContent)}})()`);
   console.log('CARD',width,JSON.stringify(cards));assert.ok(cards.bottom<=20&&cards.bottom>=0,'compact card footer');assert.ok(cards.save>=44&&cards.program,'save target and programme entry visible');
   assert.deepEqual(cards.nav,['홈','장소 찾기','이용 안내','게시판','저장']);
