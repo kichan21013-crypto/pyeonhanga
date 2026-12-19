@@ -44,3 +44,8 @@ body[data-page=home].n12-ready .n12-home{
 }
 
 body[data-page=home].n12-ready .n12-home.activity-open .n29-discover{scroll-margin-top:150px!important}
+/* Leave the list switcher above the first featured item, below the pinned header. */
+body[data-page=home].n12-ready .n12-home {
+ #n22-public-programs{scroll-margin-top:124px!important}
+ #n22-public-meetups,#n22-public-programs:not(:has(.n22-meetup-preview)) #n22-public-course-list{scroll-margin-top:176px!important}
+}

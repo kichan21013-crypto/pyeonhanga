@@ -114,6 +114,7 @@ try{
     await until(()=>ev('location.hash==="#n22-public-course-list"&&!!document.querySelector("#n22-public-course-list").offsetHeight'));
     assert.ok(await ev('document.querySelector(".n49-program-link").getAttribute("aria-current")==="true"'));
     await shot('hike-program-'+suffix);
+    assert.ok(await ev('document.querySelector(".n52-shortcuts").getBoundingClientRect().top>=document.querySelector(".site-header").getBoundingClientRect().bottom-1'),'featured course keeps both tabs below header');
     await ev('document.querySelector(".n22-public-card [data-companion-interest]").click()');
     await until(()=>ev('!!document.querySelector("dialog[open] .interest-context")'));
     assert.ok(await ev('document.querySelector(".interest-context").textContent.includes("산행과 식사")'));
