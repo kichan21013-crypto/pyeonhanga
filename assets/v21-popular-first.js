@@ -13,14 +13,16 @@ const categoryLabel={food:'맛집',outing:'나들이',travel:'여행',hike:'산�
 function placeCard(entry,index=0){
  const p=entry.place,ranked=Number.isSafeInteger(entry.interestedCount)&&entry.interestedCount>=5;
  const image=safeUrl(p.image)||'/assets/garden.svg',title=escapeHtml(p.name);
+ const district=String(p.address||'').split(/\s+/).slice(1,3).find(x=>/^[가-힣]{1,6}[구군시]$/.test(x));
+ const location=[p.region,district].filter(Boolean).join(' ');
  const saved=savedIds().includes(p.id);
  return '<article class="n21-popular-card n21-place-card">'+
   '<div class="n30-card-media"><a class="n21-popular-photo" href="'+placeUrl(p)+'?activity='+encodeURIComponent(entry.activity.invite)+'" aria-label="'+title+' 장소 자세히 보기">'+
   '<img src="'+image+'" alt="'+title+' 장소 사진" loading="lazy" width="480" height="340"></a>'+
   '<span class="n30-rank '+(ranked?'is-ranked':'')+'">'+(ranked?'인기 '+(index+1)+'위':'동행 추천')+'</span>'+
   '<button type="button" class="save-icon n12-save n30-save '+(saved?'is-saved':'')+'" data-save="'+escapeHtml(p.id)+'" aria-label="'+title+' 저장하기" aria-pressed="'+saved+'">'+icon('heart')+'</button></div>'+
-  '<div class="n21-popular-content"><h3>'+title+'</h3>'+
-  '<div class="n30-meta"><span class="n21-popular-type">'+icon('pin')+escapeHtml(p.region||'')+' · '+escapeHtml(categoryLabel[entry.activity.id]||p.category)+'</span>'+
+  '<div class="n21-popular-content"><h3><a href="'+placeUrl(p)+'?activity='+encodeURIComponent(entry.activity.invite)+'">'+title+'</a></h3>'+
+  '<div class="n30-meta"><span class="n21-popular-type">'+icon('pin')+escapeHtml(location)+' · '+escapeHtml(categoryLabel[entry.activity.id]||p.category)+'</span>'+
   (ranked?'<span class="n30-count">'+icon('people')+entry.interestedCount+'건 관심</span>':'')+'</div>'+
   '<button type="button" data-companion-interest="'+escapeHtml(p.id)+'" data-companion-activity="'+entry.activity.id+'" class="n21-popular-action">관심 남기기 <span aria-hidden="true">→</span></button></div></article>';
 }
@@ -57,18 +59,37 @@ export function setupPopularFirst({home,loadPlaces,scrollToInvites}){
  async function refresh(){
   const request=++serial;
   // 빠른 로컬 장소 자료와 Supabase 공개 집계만 사용; 로그인/연락처 요구 없음.
-  const [popularResult,activityResult,catalogResult]=await Promise.allSettled([
-   fetchPopularCompanionPlaces(),fetchPublicInterestCounts(),loadPlaces()
-  ]);
+  const counts=Promise.allSettled([fetchPopularCompanionPlaces(),fetchPublicInterestCounts()]);
+  const region=regionSelect?.value||'';
+  let catalog;
+  try{catalog=await loadPlaces();}catch{catalog=null;}
   if(request!==serial||!target.isConnected)return;
+  if(!Array.isArray(catalog)||!catalog.length){
+   heading.textContent='추천 장소';sub.textContent='장소 정보를 불러오지 못했어요.';
+   content.innerHTML='<button type="button" class="n21-popular-action" data-reload-places>장소 다시 불러오기</button>';
+   all.hidden=true;
+   return;
+  }
+  const regionalCatalog=catalog.filter(p=>!region||p.region===region);
+  // Show the local list promptly. Never replace a card while someone is using it.
+  let interacted=false;
+  const protect=()=>{interacted=true;};
+  const events=['pointerdown','focusin','keydown'];
+  events.forEach(name=>target.addEventListener(name,protect));
+  if(!content.querySelector('.n21-place-card')||target.dataset.region!==region){
+   target.dataset.region=region;
+   render('discovery',[],[]);
+  }
+  const [popularResult,activityResult]=await counts;
+  events.forEach(name=>target.removeEventListener(name,protect));
+  if(request!==serial||!target.isConnected||interacted||target.contains(document.activeElement))return;
   const pop=popularResult.status==='fulfilled'?popularResult.value:{ok:false};
   const acts=activityResult.status==='fulfilled'?activityResult.value:{ok:false};
-  const catalog=catalogResult.status==='fulfilled'?catalogResult.value:[];
-  const region=regionSelect?.value||'';
-  const regionalCatalog=Array.isArray(catalog)?catalog.filter(p=>!region||p.region===region):[];
   const places=pop.ok?normalizePopularPlaces(pop.items,regionalCatalog):[];
   const activities=acts.ok&&!region?rankPopularActivities(acts.counts):[];
   const view=choosePopularView({places,activities});
+  if(view!=='discovery'||target.dataset.view!==view)render(view,places,activities);
+  function render(view,places,activities){
   target.dataset.view=view;
   setExpanded(false);
   if(heroLabel){heroLabel.title=view==='discovery'?'추천 동행 보기':'인기 동행 보기';heroLabel.textContent=view==='discovery'?'추천 장소':view==='places'?'인기 장소':'인기 활동';}
@@ -87,8 +108,10 @@ export function setupPopularFirst({home,loadPlaces,scrollToInvites}){
   }
   if(all)all.hidden=content.querySelectorAll('.n21-popular-card').length<3;
   find.textContent='다른 장소 더 찾아보기 →';
+  }
  }
  target.addEventListener('click',event=>{
+  if(event.target.closest('[data-reload-places]')){refresh();return;}
   const activity=event.target.closest('[data-n21-activity]');
   if(activity){
     const item=labelFor(activity.dataset.n21Activity);

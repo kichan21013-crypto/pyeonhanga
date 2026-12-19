@@ -15,12 +15,16 @@ export function setupFeature(home){
  hero.after(box.querySelector('.day-controls'));
  const image=box.querySelector('img'),link=box.querySelector('a');
  const slides=ideas.map(([id,title,action])=>({id,title,action,label:id==='brand'?'나가치가 준비하는 소모임':'나가치 소모임 제안'}));
+ image.addEventListener('error',()=>{
+  if(image.getAttribute('src')==='/assets/v70/ridge.webp')image.src='/assets/v67/hike.webp';
+ });
  let index=0,interacted=false,start;
  function paint(){
   const {id,title,action,label,target}=slides[index];
   hero.dataset.scene=id;
+  hero.dataset.featured=String(!!target);
   image.hidden=id==='brand';
-  if(!image.hidden)image.src='/assets/v67/'+id+'.webp';
+  if(!image.hidden)image.src=id==='hike'?'/assets/v70/ridge.webp':'/assets/v67/'+id+'.webp';
   link.querySelector('span').textContent=label;
   link.querySelector('strong').textContent=title;
   link.querySelector('b').textContent=action+'  →';

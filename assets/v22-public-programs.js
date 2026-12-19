@@ -21,6 +21,11 @@ export function courseCard(course){
  const title=escapeHtml(course.title);
  const mealsOnly=course.activity==='hike'&&course.places.every(p=>p.category==='맛집');
  const routeNote=mealsOnly?'<p class="route-note"><strong>산행지 미공개</strong> 식사 장소만 먼저 소개해요.</p>':'';
+ const info='<details class="course-info"><summary>일정과 비용 안내</summary><dl>'+
+  '<dt>일정</dt><dd>아직 정해지지 않았어요.</dd>'+
+  (course.activity==='hike'?'<dt>산행</dt><dd>거리와 난이도는 공개 전이에요.</dd>':'')+
+  '<dt>비용</dt><dd>관심 등록은 무료예요. 모임 비용은 미정이에요.</dd>'+
+  '<dt>참여 방법</dt><dd>모집이 시작되면 나가치 모임에서 따로 신청해 주세요.</dd></dl></details>';
  const stopUrl=p=>placeUrl(p)+'?activity='+activityToInvite[course.activity];
  const stops=course.places.map((p,i)=>{
   const index='<i>'+(mealsOnly?'식사':String(i+1).padStart(2,'0'))+'</i>';
@@ -36,7 +41,7 @@ export function courseCard(course){
   '<div class="n22-public-card-copy">'+
   '<h3>'+title+'</h3><p class="n22-public-desc">'+escapeHtml(course.description)+'</p>'+
   routeNote+(stops?'<div role="group" class="n22-public-route" aria-label="코스에 포함된 장소">'+stops+'</div>':'')+links+(course.places.some(p=>p.source==='geoapify')?'<small class="n44-attribution">Powered by <a href="https://www.geoapify.com/" target="_blank" rel="noopener">Geoapify</a> · <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors</a></small>':'')+
-  '<div class="n22-public-bottom">'+
+  info+'<div class="n22-public-bottom">'+
   (first.external?'<button type="button" data-n43-course-news="'+escapeHtml(course.activity)+'">이 활동 일정 소식 받기 →</button>':'<button type="button" data-companion-interest="'+escapeHtml(first.id)+'" data-companion-activity="'+escapeHtml(course.activity)+'">이 코스에 관심 남기기 →</button>')+'</div></div></article>';
 }
 const interestKey='nagachi.meetup-interest-token';

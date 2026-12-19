@@ -1,0 +1,25 @@
+/* Feature art has a 2.5:1 safe area. Keep the action on the quiet half. */
+body[data-page=home].n12-ready .n12-home{
+ .n51-hero[data-scene=hike] .day-cover img.day-scene{object-fit:cover;object-position:55% center}
+ .n51-hero[data-featured=true] .day-cover .day-open{justify-content:center;padding:0 0 0 5%!important;gap:5px}
+ .n51-hero[data-featured=true] .day-cover .day-open b{font-size:13px;line-height:1.3;background:#183d36;color:white;padding:7px 12px;border-radius:18px;text-shadow:none}
+ .n51-hero[data-featured=true] .day-cover .day-open span{font-size:12px;color:#35443f}
+ .n51-hero[data-featured=true] .day-cover .day-open strong{font-size:clamp(19px,5.9vw,28px)}
+ #n21-popular .n21-popular-content h3 a{color:inherit;text-decoration:none}
+ #n21-popular .n30-meta .n21-popular-type{font-size:13px!important;color:#526070!important}
+ #n22-public-programs .course-info{border-top:1px solid #e8ebeb;color:#354655;margin-top:3px}
+ .course-info summary{display:flex;justify-content:space-between;align-items:center;cursor:pointer;font-weight:650;font-size:15px;min-height:46px}
+ .course-info summary::-webkit-details-marker{display:none}
+ .course-info summary:after{content:"";height:7px;width:7px;border-right:2px solid;border-bottom:2px solid;transform:rotate(45deg);margin:0 6px 4px}
+ .course-info[open] summary:after{transform:rotate(225deg);margin:3px 6px 0}
+ .course-info dl{margin:2px 0 8px;display:grid;grid-template-columns:auto 1fr;gap:10px 17px;font-size:15px;line-height:1.5;word-break:keep-all;overflow-wrap:anywhere}
+ .course-info dt{color:#626b74}
+ .course-info dd{margin:0;color:#25323a}
+ .n22-public-route a:focus-visible,.course-info summary:focus-visible,.day-open:focus-visible{outline:3px solid #215cb1;outline-offset:-3px}
+ #n22-public-programs .n22-public-card-copy .n22-public-desc{font-size:15px!important;line-height:1.55!important}
+ #n22-public-programs .n22-public-card-copy .n22-public-bottom{margin-top:0!important}
+ #n22-public-programs .n22-public-card-copy .route-note{margin-top:0;font-size:14px}
+ #n22-public-programs .n22-public-route a i{font-size:14px}
+ .n29-discover .n52-shortcuts{scroll-margin-top:67px}
+}
+@media(max-width:355px){body[data-page=home].n12-ready .n12-home .n51-hero[data-featured=true] .day-cover .day-open b{padding:6px 10px}}
