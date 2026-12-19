@@ -49,3 +49,13 @@ body[data-page=home].n12-ready .n12-home {
  #n22-public-programs{scroll-margin-top:124px!important}
  #n22-public-meetups,#n22-public-programs:not(:has(.n22-meetup-preview)) #n22-public-course-list{scroll-margin-top:176px!important}
 }
+body[data-page=home] .n45-community-entry a>div {
+ word-break:keep-all;
+ overflow-wrap:anywhere;
+ text-wrap:balance;
+}
+@media(max-width:360px){
+ body[data-page=home] .n45-community-entry a{padding-inline:10px!important;gap:6px!important}
+ body[data-page=home] .n45-community-entry a img.n56-community-art{width:36px!important;height:36px!important}
+ body[data-page=home] .n45-community-entry a strong{font-size:16px!important}
+}
