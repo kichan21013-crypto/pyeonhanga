@@ -12,7 +12,7 @@ const dir=await mkdtemp(join(tmpdir(),'ng-v51-'));
 const chrome=spawn(bin,['--headless=new','--no-sandbox','--disable-dev-shm-usage','--remote-debugging-port=0','--user-data-dir='+dir,'about:blank'],{stdio:'ignore'});
 let ws;
 try{
- const port=(await until(async()=>await readFile(join(dir,'DevToolsActivePort'),'utf8'))).split('\n')[0];
+ const port=(await until(async()=>await readFile(join(dir,'DevToolsActivePort'),'utf8'),35000)).split('\n')[0];
  const tab=await (await fetch('http://127.0.0.1:'+port+'/json/new?about:blank',{method:'PUT'})).json();
  ws=new WebSocket(tab.webSocketDebuggerUrl);
  await new Promise((resolve,reject)=>{ws.addEventListener('open',resolve,{once:true});ws.addEventListener('error',reject,{once:true})});
@@ -61,6 +61,13 @@ try{
   if(width===390&&height===844)assert.ok(await ev('document.querySelector(".n21-popular-action").getBoundingClientRect().bottom<=document.querySelector(".n12-nav").getBoundingClientRect().top+1'),'first recommendation CTA fully visible at standard phone height');
   await ev('document.querySelector(".day-scene").decode()');
   await shot('home-'+suffix);
+  if(width===390){
+    await ev('document.querySelector(".n12-home").dispatchEvent(new CustomEvent("public-feature",{detail:{scheduled:false,item:{title:"산행과 식사 · 검수 예시",activity:"hike"}}}))');
+    assert.equal(await ev('document.querySelector(".day-open").hash'),'#n22-public-course-list');
+    await ev('document.querySelector(".day-scene").decode()');
+    await shot('course-cover-390');
+    await ev('document.querySelector(".day-controls button:last-child").click()');
+  }
   await ev('document.querySelector(".day-controls button:last-child").click()');
   assert.equal(await ev('document.querySelector(".n51-hero").dataset.scene'),'outing');
   await ev('document.querySelector(".day-controls button").click()');
