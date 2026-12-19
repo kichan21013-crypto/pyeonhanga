@@ -42,3 +42,5 @@ body[data-page=home].n12-ready .n12-home{
 @media(max-width:360px){
  body[data-page=home].n12-ready .n12-home .n51-hero .day-cover .day-open b{font-size:12px}
 }
+
+body[data-page=home].n12-ready .n12-home.activity-open .n29-discover{scroll-margin-top:150px!important}

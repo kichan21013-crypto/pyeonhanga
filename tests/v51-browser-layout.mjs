@@ -110,12 +110,19 @@ try{
     await ev('Promise.race([document.querySelector("img.n22-public-photo").decode().catch(()=>{}),new Promise(r=>setTimeout(r,3500))])');
     assert.equal(await ev('document.querySelector(".n22-public-route a").search'),'?activity=hike');
     assert.ok(await ev('document.querySelector(".walk-cover>div strong").getBoundingClientRect().bottom<=document.querySelector(".walk-cover>div small").getBoundingClientRect().top'));
+    await ev('document.querySelector(".n51-recommend").click();document.querySelector(".day-controls button").click();document.querySelector(".day-open").click()');
+    await until(()=>ev('location.hash==="#n22-public-course-list"&&!!document.querySelector("#n22-public-course-list").offsetHeight'));
+    assert.ok(await ev('document.querySelector(".n49-program-link").getAttribute("aria-current")==="true"'));
     await shot('hike-program-'+suffix);
     await ev('document.querySelector(".n22-public-card [data-companion-interest]").click()');
     await until(()=>ev('!!document.querySelector("dialog[open] .interest-context")'));
     assert.ok(await ev('document.querySelector(".interest-context").textContent.includes("산행과 식사")'));
     await shot('course-interest-'+suffix);
     await ev('document.querySelector("dialog[open] .close-dialog").click()');
+  }
+  if(width===390){
+    await ev('document.querySelector(".n12-nav [data-n12-home]").click()');
+    assert.ok(await ev('!location.hash&&!!document.querySelector("#n21-popular").offsetHeight&&!document.querySelector("#n22-public-programs").offsetHeight'));
   }
   await ev('document.querySelector("#n22-public-course-list").replaceChildren();document.querySelector("[data-n50-course-label]").hidden=true;document.querySelector("[data-n54-program-status]").hidden=false');
 

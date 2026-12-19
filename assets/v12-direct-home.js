@@ -16,7 +16,7 @@ import { setupPopularFirst } from './v21-popular-first.js?v=20261126-v48&ui=v68'
 import { setupPublicPrograms } from './v22-public-programs.js?v=20261207-v50&ui=v68';
 
 // Ordinary home entry starts at the top; preserve explicit detail/companion deep links.
-const deepLink=()=>new URLSearchParams(location.search).has('together')||['#n16-invites-title','#n16-invites','#n21-popular','#n12-results','#rhythm-results','#n14-place-browse'].includes(location.hash);
+const deepLink=()=>location.hash.startsWith('#n22-')||new URLSearchParams(location.search).has('together')||['#n16-invites-title','#n16-invites','#n21-popular','#n12-results','#rhythm-results','#n14-place-browse'].includes(location.hash);
 if(document.body?.dataset.page==='home'&&!deepLink()&&'scrollRestoration' in history)history.scrollRestoration='manual';
 const $ = selector => document.querySelector(selector);
 const $$ = (selector, root = document) => [...root.querySelectorAll(selector)];

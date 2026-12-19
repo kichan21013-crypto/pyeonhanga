@@ -128,6 +128,8 @@ export function setupPublicPrograms({home,loadPlaces}){
      ['food','hike','outing','travel'].includes(m.activity)&&
      m.stage==='announced'&&typeof m.title==='string'&&typeof m.intro==='string');
   openIds=new Set(shownEvents.filter(m=>!m.meet_at||new Date(m.meet_at).getTime()>Date.now()).map(m=>Number(m.id)));
+  // Preserve the server ordering within upcoming and past groups.
+  shownEvents.sort((a,b)=>Number(openIds.has(Number(b.id)))-Number(openIds.has(Number(a.id))));
   if(programLink)programLink.hidden=false;
   const listingsReady=courseRes.ok&&Array.isArray(courseRes.data)&&meetRes.ok&&Array.isArray(meetRes.data);
   const preview=programLink?.querySelector('[data-program-preview]');
@@ -152,6 +154,8 @@ export function setupPublicPrograms({home,loadPlaces}){
   if(shownEvents.length||storedToken())meetups.insertAdjacentHTML('beforeend','<div class="n24-interest-privacy"><small>관심은 기기 단위로 저장되며 참가 예약이 아닙니다. <a href="/privacy.html">데이터 안내</a></small> <button type="button" data-n24-clear>이 기기의 모든 모임 관심 취소</button><p role="status" data-n24-clear-message></p></div>');
   meetups.insertAdjacentHTML('beforeend','<div class="n24-interest" data-n25-own hidden></div><p role="status" data-n25-message></p>');
   section.hidden=false;
+  const anchor=document.getElementById(location.hash.slice(1));
+  if(anchor && section.contains(anchor) && anchor.offsetHeight)anchor.scrollIntoView({block:'start',behavior:'instant'});
   await Promise.all([loadMine(),refreshParty()]);renderInterest();
  }
  home.addEventListener('click',async e=>{
