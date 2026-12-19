@@ -47,7 +47,7 @@ try{
   console.log('ILLUSTRATIONS',width,JSON.stringify(art));
   assert.deepEqual(art.map(a=>a.id),['eat','outing','travel','hike']);
   assert.deepEqual(art.map(a=>a.label),['맛집','나들이','여행','산행']);
-  for(const a of art){assert.equal(a.src,'/assets/v60/'+a.id+'.webp');assert.ok(a.w>=44&&a.h>=44&&a.button>=44,'recognizable art and tap target');}
+  for(const a of art){assert.equal(a.src,'/assets/v70/'+a.id+'.webp');assert.ok(a.w>=44&&a.h>=44&&a.button>=44,'recognizable art and tap target');}
   assert.equal(new Set(art.map(a=>a.bg)).size,4,'four distinct category colors');
   const cards=await ev(`(()=>{const a=document.querySelector('.n21-place-card'),b=a.querySelector('.n21-popular-action'),r=a.getBoundingClientRect(),s=b.getBoundingClientRect();return {bottom:r.bottom-s.bottom,save:a.querySelector('.n30-save').getBoundingClientRect().width,program:!document.querySelector('.n49-program-link').hidden,nav:[...document.querySelectorAll('.n12-nav span')].map(x=>x.textContent)}})()`);
   console.log('CARD',width,JSON.stringify(cards));assert.ok(cards.bottom<=20&&cards.bottom>=0,'compact card footer');assert.ok(cards.save>=44&&cards.program,'save target and programme entry visible');
@@ -115,12 +115,12 @@ try{
     await until(()=>ev('location.hash==="#n22-public-course-list"&&!!document.querySelector("#n22-public-course-list").offsetHeight'));
     assert.ok(await ev('document.querySelector(".n49-program-link").getAttribute("aria-current")==="true"'));
     assert.ok(await ev('document.querySelector(".route-note")?.textContent.includes("산행지 미공개")'),'a restaurant alone does not identify a trail');
+    assert.ok(await ev('document.querySelector(".n52-shortcuts").getBoundingClientRect().top>=document.querySelector(".site-header").getBoundingClientRect().bottom-1'),'featured course keeps both tabs below header');
     await shot('hike-program-'+suffix);
     await ev('document.querySelector(".course-info summary").click();document.querySelector(".course-info").scrollIntoView({block:"center",behavior:"instant"})');
     assert.ok(await ev('document.querySelector(".course-info").open&&document.querySelector(".course-info dd").offsetHeight&&document.querySelector(".course-info").textContent.includes("모임 비용은 미정")'));
     await shot('course-info-390');
     await ev('document.querySelector(".course-info summary").click()');
-    assert.ok(await ev('document.querySelector(".n52-shortcuts").getBoundingClientRect().top>=document.querySelector(".site-header").getBoundingClientRect().bottom-1'),'featured course keeps both tabs below header');
     await ev('document.querySelector(".n22-public-card [data-companion-interest]").click()');
     await until(()=>ev('!!document.querySelector("dialog[open] .interest-context")'));
     assert.ok(await ev('document.querySelector(".interest-context").textContent.includes("산행과 식사")'));
@@ -199,7 +199,7 @@ try{
   await ev('document.querySelector("dialog[open]").close()');
   await go('/companion.html','.n16-hub-choice');
   await until(()=>ev('Array.from(document.querySelectorAll(".n16-hub-choice img")).filter(i=>i.complete&&i.naturalWidth>0).length===4'));
-  assert.deepEqual(await ev('[...document.querySelectorAll(".n16-hub-choice img")].map(i=>i.getAttribute("src"))'),['/assets/v60/eat.webp','/assets/v60/hike.webp','/assets/v60/outing.webp','/assets/v60/travel.webp']);
+  assert.deepEqual(await ev('[...document.querySelectorAll(".n16-hub-choice img")].map(i=>i.getAttribute("src"))'),['/assets/v70/eat.webp','/assets/v70/hike.webp','/assets/v70/outing.webp','/assets/v70/travel.webp']);
   assert.ok(await ev('document.documentElement.scrollWidth<=document.documentElement.clientWidth+2'),'companion horizontal overflow');
   assert.ok(await ev(`[...document.querySelectorAll('.n-mobile-nav>a')].every(a=>{const icon=a.querySelector('svg').getBoundingClientRect(),label=a.querySelector('span').getBoundingClientRect(),r=a.getBoundingClientRect();return getComputedStyle(a).flexDirection==='column'&&label.top>=icon.bottom-2&&label.left>=r.left-1&&label.right<=r.right+1;})`),'guide navigation labels do not overlap');
   await until(()=>ev('document.querySelector(".n56-companion-hero").complete&&document.querySelector(".n56-companion-hero").naturalWidth>0'));

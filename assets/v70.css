@@ -23,3 +23,8 @@ body[data-page=home].n12-ready .n12-home{
  .n29-discover .n52-shortcuts{scroll-margin-top:67px}
 }
 @media(max-width:355px){body[data-page=home].n12-ready .n12-home .n51-hero[data-featured=true] .day-cover .day-open b{padding:6px 10px}}
+body[data-page=home].n12-ready .n12-home #n16-invites button.n28-quick-category:not([aria-pressed=true]) img{
+ padding:2px!important;filter:saturate(.82);background:color-mix(in srgb,var(--tile-bg) 45%,white)!important
+}
+body[data-page=home].n12-ready .n12-home #n16-invites button.n28-quick-category[aria-pressed=true] img{padding:1px!important}
+body :is(.n57-interest-art,.n54-choice-art,.n15-intent-icon img,.n57-detail-art){mix-blend-mode:multiply}

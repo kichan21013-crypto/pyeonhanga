@@ -167,7 +167,7 @@ function companionDialog(p, trigger = null, program = null) {
     '<label class="n19-activity-choice" for="n19-activity-'+i+'">' +
     '<input type="checkbox" id="n19-activity-'+i+'" name="activity-interest" value="'+item.id+'" '+
       (item.id===initialActivity?'checked ':'')+'>' +
-    '<span><img class="n54-choice-art" src="/assets/v60/'+artFor[item.id]+'.webp" width="40" height="40" alt=""><strong>'+safe(item.id==='travel'?'여행':item.label)+'</strong><small>선택</small></span></label>'
+    '<span><img class="n54-choice-art" src="/assets/v70/'+artFor[item.id]+'.webp" width="40" height="40" alt=""><strong>'+safe(item.id==='travel'?'여행':item.label)+'</strong><small>선택</small></span></label>'
   ).join('');
   const radio=(name,title,cls='')=>'<fieldset class="n18-field n18-field-'+name+'"><legend>'+title+'</legend>' +
     '<div class="n18-options '+cls+'">'+choices[name].map((v,i)=>
@@ -181,7 +181,7 @@ function companionDialog(p, trigger = null, program = null) {
         '<span class="n18-dialog-eyebrow">나가치 · 동행 관심</span>' +
         '<h2 id="survey-title" tabindex="-1" autofocus>관심 남기기</h2></div>' +
         '<button type="button" class="close-dialog" aria-label="닫기">×</button></div>' +
-      '<p class="n18-selected-place"><img class="n57-interest-art" src="/assets/v60/'+artFor[initialActivity]+'.webp" width="28" height="28" alt="">' +
+      '<p class="n18-selected-place"><img class="n57-interest-art" src="/assets/v70/'+artFor[initialActivity]+'.webp" width="28" height="28" alt="">' +
         '<span class="interest-context">'+context+'</span></p>' +
       '<div class="n13-survey-progress" aria-label="2단계 중 1단계"><span class="is-active"></span><span></span></div>' +
       '<p class="n13-survey-step-title">1 / 2 · 연령대 선택</p>' +
@@ -260,7 +260,7 @@ function companionDialog(p, trigger = null, program = null) {
     const choices=chosenActivities();
     const selected=choices.length;
     const badge=dialog.querySelector('.n57-interest-art');
-    if(badge){badge.hidden=!selected;if(selected)badge.src='/assets/v60/'+artFor[choices[0]]+'.webp';}
+    if(badge){badge.hidden=!selected;if(selected)badge.src='/assets/v70/'+artFor[choices[0]]+'.webp';}
     const count=dialog.querySelector('#n19-choice-total');
     if(count)count.textContent=selected+'개';
     dialog.querySelector('#chosen-label').textContent=GROUP_ACTIVITIES.filter(x=>choices.includes(x.id)).map(x=>x.id==='travel'?'여행':x.label).join(' · ')||'활동을 골라주세요';
@@ -469,7 +469,7 @@ async function init() {
     const open=$('#companion-open');
     open.dataset.companionActivity=activity;
     const art=$('#companion .n58-detail-art');
-    if(art)art.src='/assets/v60/'+activity+'.webp';
+    if(art)art.src='/assets/v70/'+activity+'.webp';
     const crumb=$('.breadcrumbs a:last-child');
     if(crumb){crumb.textContent=label;crumb.href='/?together='+activity;}
     const eyebrow=$('.detail-intro .eyebrow');
