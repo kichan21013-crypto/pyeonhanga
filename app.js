@@ -198,8 +198,7 @@ function companionDialog(p, trigger = null, program = null) {
         '<div class="n13-survey-step n20-last-step" data-n13-step="2" hidden><div class="n49-step-scroll">' +
           '<div class="n20-core-reason"><span class="n20-core-eyebrow">✦ 선택한 동행</span>' +
           '<h3>연령대와 활동을 확인해 주세요</h3>' +
-          '<p class="receipt-place">'+safe(courseTitle||p.name)+'</p>'+
-      '<p>모임을 준비할 때 참고할게요.</p>' +
+          '<p>모임을 준비할 때 참고할게요.</p>' +
           '<span id="n20-interest-summary" class="n20-interest-summary"></span>' +
           '<p id="n20-interest-people" class="n20-interest-people" role="status">관심 인원을 확인하고 있어요.</p></div>' +
           '<details class="n54-extra"><summary>추가로 알려주기 (선택)</summary><details class="n50-optional"><summary>희망 모임 구성 (선택)</summary><p>기본값은 성별·인원 상관없음입니다. 원하면 변경해 주세요.</p>'+radio('preference','어떤 분들이 편하세요?','n18-pref-grid') +

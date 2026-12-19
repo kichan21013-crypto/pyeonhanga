@@ -133,7 +133,7 @@ export function setupPublicPrograms({home,loadPlaces}){
   loading=true;
   setStatus('모임 일정을 확인하고 있어요.');
   try{await load();}
-  catch{section.hidden=false;showNext(true,'모임 소식을 불러오지 못했어요');}
+  catch{section.hidden=false;if(programLink)programLink.hidden=false;showNext(true,'모임 소식을 불러오지 못했어요');}
   finally{loading=false;}
  }
  async function load(){
