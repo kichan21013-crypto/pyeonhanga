@@ -25,3 +25,5 @@ body[data-page] img:is(.n57-interest-art,.n54-choice-art,.n57-detail-art),body[d
 body[data-page=home].n12-ready .n12-home #n16-invites button.n28-quick-category[aria-pressed=true] img{
  border:2px solid var(--n71-flare)!important;border-radius:15px!important;padding:2px!important
 }
+body dialog.n20-interest-dialog .n18-selected-place>svg{color:var(--n62-accent);width:21px;height:21px;flex:none}
+body dialog.n20-interest-dialog .n18-selected-place .interest-context strong{font-size:15px!important}

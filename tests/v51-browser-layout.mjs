@@ -185,6 +185,7 @@ try{
   console.log('DIALOG',width,JSON.stringify(dock));assert.ok(dock.button>=44&&dock.inside&&dock.viewport,'interest action reachable');assert.ok(dock.gap<=45&&dock.outerGap<=36,'no unused space after last activity choice or action dock');
   assert.ok(await ev('Math.abs(document.querySelector("dialog[open]").getBoundingClientRect().bottom-innerHeight)<=2'),'mobile interest bottom sheet');
   assert.ok(await ev('!document.querySelector(".activity-edit").open&&!!document.querySelector("#chosen-label").textContent'));
+  assert.ok(await ev('!!document.querySelector("dialog[open] .n18-selected-place svg")'),"location marker remains independent of activity");
   await shot('interest-'+suffix);
   await ev('document.querySelector(".activity-edit summary").click()');
   await ev('document.querySelector("[name=activity-interest]:not(:checked)").click()');
