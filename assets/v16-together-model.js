@@ -42,7 +42,7 @@ export function orderCandidates(places,interest){
   const tags=p?.intentTags||[],name=p?.name||'';
   if(!p?.image||p.isDemo)return -100;
   const mountain=tags.includes('hike')||tags.includes('trail');
-  if(interest==='hike')return tags.includes('hike')?4:1;
+  if(interest==='hike')return p.category==='맛집'?-4:tags.includes('hike')?4:1;
   if(interest==='outing')return mountain?-3:tags.includes('walk')||tags.includes('cafe')?3:1;
   if(interest==='travel')return /해변|해수욕장|폭포|해안|등대|한옥마을|주상절리/.test(name)?6:
    p.category==='여행'||tags.includes('travel')?4:mountain?-2:0;
