@@ -17,6 +17,10 @@ const page = document.body.dataset.page;
 // Error-only venue photo fallback. Never substitute an invented photograph of a real place.
 const venuePhotoSelector='.n21-popular-photo img,.n16-venue-photo img,.n12-photo > a img,.n58-saved-photo > a img,.detail-image > img,.n22-public-photo img';
 function showVenuePhotoMessage(image) {
+  if(image instanceof HTMLImageElement&&image.matches('img.n22-public-photo')){
+    image.hidden=true;
+    return;
+  }
   if(!(image instanceof HTMLImageElement)||!image.matches(venuePhotoSelector)||image.classList.contains('n59-photo-missing'))return;
   image.classList.add('n59-photo-missing');
   const message=document.createElement('span');
@@ -28,6 +32,7 @@ function showVenuePhotoMessage(image) {
 document.addEventListener('error',event=>showVenuePhotoMessage(event.target),true);
 document.addEventListener('load',event=>{
   const image=event.target;
+  if(image instanceof HTMLImageElement&&image.matches('img.n22-public-photo'))image.hidden=false;
   if(!(image instanceof HTMLImageElement)||!image.classList.contains('n59-photo-missing')||!image.naturalWidth)return;
   image.classList.remove('n59-photo-missing');
   if(image.nextElementSibling?.classList.contains('n59-photo-message'))image.nextElementSibling.remove();

@@ -28,9 +28,9 @@ export function courseCard(course){
  }).join('');
  const links=course.places.filter(p=>p.external).map(p=>'<a class="n43-map-link" href="'+safeUrl(p.map_url)+'" target="_blank" rel="noopener noreferrer"><strong>'+escapeHtml(p.name)+'</strong><small>'+escapeHtml(p.address)+'</small><span>'+escapeHtml(p.provider)+'에서 확인 ↗</span></a>').join('');
  return '<article class="n22-public-card">'+
-  '<div class="walk-cover" data-kind="'+artwork+'"><img src="/assets/v67/'+artwork+'.webp" alt="모임 주제 일러스트">'+
+  (first.external?'<div class="n43-map-cover"><span aria-hidden="true">⌖</span><strong>'+escapeHtml(first.name)+'</strong><small>운영자 등록 · 지도에서 장소 확인</small></div>':'<div class="walk-cover" data-kind="'+artwork+'"><img src="/assets/v67/'+artwork+'.webp" alt="모임 주제 일러스트">'+
   '<div><span class="n22-public-tag">일정 미정</span><strong>'+escapeHtml(ADMIN_ACTIVITY_LABELS[course.activity]||'동행')+'</strong>'+
-  '<small>'+escapeHtml([course.region,course.duration].filter(Boolean).join(' · '))+'</small></div></div>'+
+  '<small>'+escapeHtml([course.region,course.duration].filter(Boolean).join(' · '))+'</small></div></div>')+
   '<div class="n22-public-card-copy">'+
   '<h3>'+title+'</h3><p class="n22-public-desc">'+escapeHtml(course.description)+'</p>'+
   (stops?'<div role="group" class="n22-public-route" aria-label="코스에 포함된 장소">'+stops+'</div>':'')+links+(course.places.some(p=>p.source==='geoapify')?'<small class="n44-attribution">Powered by <a href="https://www.geoapify.com/" target="_blank" rel="noopener">Geoapify</a> · <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors</a></small>':'')+

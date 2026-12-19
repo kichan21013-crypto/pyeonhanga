@@ -1,13 +1,13 @@
 /* The two walkers share the same arch as the original mark. */
-body .site-header .brand-mark{
+body:is([data-page].n12-ready,[data-page]) .site-header .brand-mark{
  background:#e95532!important;transform:rotate(-7deg)!important;border-radius:38%!important;
  font-size:0!important;position:relative;overflow:hidden;box-shadow:none!important
 }
-body .site-header .brand-mark::before,body .site-header .brand-mark::after{
+body:is([data-page].n12-ready,[data-page]) .site-header .brand-mark::before,body:is([data-page].n12-ready,[data-page]) .site-header .brand-mark::after{
  content:"";position:absolute;width:53%;height:45%;bottom:8%;border:3px solid white;border-bottom:0;border-radius:60% 60% 0 0;box-sizing:border-box;transform:rotate(0deg);left:7%;background:transparent
 }
-body .site-header .brand-mark::after{left:40%;height:38%}
-body .site-header .brand-mark{background:radial-gradient(circle at 32% 30%,white 10%,transparent 11%),radial-gradient(circle at 67% 37%,#ffe7ad 9%,transparent 10%),#df502e!important}
+body:is([data-page].n12-ready,[data-page]) .site-header .brand-mark::after{left:40%;height:38%}
+body:is([data-page].n12-ready,[data-page]) .site-header .brand-mark{background:radial-gradient(circle at 32% 30%,white 10%,transparent 11%),radial-gradient(circle at 67% 37%,#ffe7ad 9%,transparent 10%),#df502e!important}
 body[data-page=home].n12-ready .n12-home{
  .n51-hero .day-cover img.day-scene{width:100%!important;mask-image:none!important;object-fit:fill;filter:none!important}
  .n51-hero .day-cover .day-open{justify-content:flex-start;padding-top:5%;gap:4px}
@@ -37,3 +37,4 @@ body dialog.n20-interest-dialog .activity-edit summary.n19-chosen-status{display
 .activity-edit[open] .n19-multi-field{padding-bottom:10px!important}
 .activity-edit fieldset p,.activity-edit fieldset [role=status]{font-size:14px;color:#586272;margin:4px 0}
 @media(min-width:540px){body[data-page=home].n12-ready .n12-home .n51-hero .day-cover .day-open{padding-top:18px}}
+body #n22-public-programs .n22-public-route img.n22-public-photo[hidden]{display:none!important}
