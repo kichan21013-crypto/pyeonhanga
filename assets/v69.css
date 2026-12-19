@@ -27,3 +27,16 @@ body #n22-public-programs .route-note{
 }
 body #n22-public-programs .route-note strong{color:#91431e;font-weight:700;margin-right:4px}
 body #n22-public-programs .n22-public-route i{white-space:nowrap}
+body[data-page=home] #n22-public-meetups{
+ .n22-meetup-header h3{font-size:19px!important;color:#202a34!important;font-weight:750}
+ .n22-meetup-header p,.n22-meetup-preview>p,.n22-meetup-bottom small{font-size:15px!important;color:#4b5967!important;line-height:1.55!important;word-break:keep-all;overflow-wrap:anywhere}
+ .n22-meetup-preview{padding:16px;overflow-wrap:anywhere}
+ .n22-meetup-preview h3{font-size:20px!important;color:#202a34!important;line-height:1.4!important}
+ .n22-meetup-kicker{display:inline-block;background:#f1f4f6!important;color:#455262!important;font-size:14px!important;font-weight:650;padding:5px 9px;border-radius:7px}
+ .n22-meetup-kicker[data-open=true]{background:#dcf6ec!important;color:#095643!important}
+ .n22-meetup-bottom{display:grid;gap:10px;margin:12px 0}
+ .n22-meetup-bottom small{font-weight:650}
+ .n22-meetup-preview button{min-height:44px;font-size:15px!important}
+ .n22-meetup-preview [data-n25-apply]{background:#bc3c1b!important;color:white!important}
+ .n22-meetup-preview [data-n24-interest][aria-pressed=false]:enabled{color:#9c351c!important;background:#fff1ea!important;border:0!important}
+}

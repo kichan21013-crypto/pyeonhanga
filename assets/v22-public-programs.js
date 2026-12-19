@@ -13,7 +13,7 @@ function dateText(value){
  if(!value)return '일정 조율 중';
  const d=new Date(value);
  return Number.isNaN(d.getTime())?'일정 조율 중':
-   new Intl.DateTimeFormat('ko-KR',{dateStyle:'medium',timeStyle:'short'}).format(d);
+   new Intl.DateTimeFormat('ko-KR',{timeZone:'Asia/Seoul',month:'long',day:'numeric',year:'numeric',weekday:'short',hour:'numeric',minute:'2-digit'}).format(d);
 }
 export function courseCard(course){
  const artwork=activityToInvite[course.activity]||'outing';
@@ -53,8 +53,8 @@ function meetupCard(meetup){
  return '<article class="n22-meetup-preview">'+
    '<span class="n22-meetup-kicker" data-n50-state>일정 확인 중 · '+escapeHtml(ADMIN_ACTIVITY_LABELS[meetup.activity]||'동행')+'</span>'+
    '<h3>'+escapeHtml(meetup.title)+'</h3><p>'+escapeHtml(meetup.intro)+'</p>'+
-   '<div class="n22-meetup-bottom"><small>예정: '+escapeHtml(dateText(meetup.meet_at))+
-    ' · 실제 참가 확정 아님</small>'+
+   '<div class="n22-meetup-bottom"><small>'+escapeHtml(dateText(meetup.meet_at))+
+    (meetup.meet_at?' (한국 시간)':'')+'</small>'+
    '<button type="button" data-n22-open-activity="'+escapeHtml(activityToInvite[meetup.activity]||'outing')+
    '">관련 장소 살펴보기 →</button></div>'+
    '<div class="n24-interest"><button type="button" data-n24-interest="'+Number(meetup.id)+'" aria-pressed="false" disabled>관심 확인 중</button>'+
@@ -85,8 +85,8 @@ export function setupPublicPrograms({home,loadPlaces}){
    const id=Number(slot.dataset.n25Slot),own=partyRows.find(x=>Number(x.meetup_id)===id);
    slot.hidden=false;
    const label=slot.closest('article')?.querySelector('[data-n50-state]');
-   if(label){const isOpen=partyReady&&partyOpen.has(id);label.textContent=!partyReady?'모집 상태 확인 불가':isOpen?'참가 모집 중':openIds.has(id)?'모임 준비 중 · 모집 전':'관심 접수 종료';label.dataset.open=String(isOpen);}
-   slot.innerHTML=(openIds.has(id)||subscribed.has(id)?'<button type="button" data-n45-subscribe="'+id+'" '+(partyBusy||!subReady?'disabled':'')+'>'+(subscribed.has(id)?'모임 알림 해지':'이 모임 일정 알림 받기')+'</button> ':'')+(own?'<strong>'+escapeHtml(partyLabels[own.status])+'</strong>':partyReady&&partyOpen.has(id)?'<button type="button" data-n25-apply="'+id+'" '+(partyBusy?'disabled':'')+'>무료 동행 참가 신청</button>':'');
+   if(label){const isOpen=partyReady&&partyOpen.has(id)&&openIds.has(id);label.textContent=!partyReady?'모집 상태 확인 불가':isOpen?'참가 모집 중':openIds.has(id)?'모임 준비 중 · 모집 전':'관심 접수 종료';label.dataset.open=String(isOpen);}
+   slot.innerHTML=(openIds.has(id)||subscribed.has(id)?'<button type="button" data-n45-subscribe="'+id+'" '+(partyBusy||!subReady?'disabled':'')+'>'+(subscribed.has(id)?'모임 알림 해지':'이 모임 일정 알림 받기')+'</button> ':'')+(own?'<strong>'+escapeHtml(partyLabels[own.status])+'</strong>':partyReady&&partyOpen.has(id)&&openIds.has(id)?'<button type="button" data-n25-apply="'+id+'" '+(partyBusy?'disabled':'')+'>무료 동행 참가 신청</button>':'');
   }
   const panel=meetups.querySelector('[data-n25-own]');
   if(!panel)return;
@@ -175,7 +175,7 @@ export function setupPublicPrograms({home,loadPlaces}){
   section.querySelector('.n22-public-heading')?.after(meetups);
   meetups.innerHTML=shownEvents.length?
    '<div class="n22-meetup-header"><h3>나가치 모임 일정</h3>'+
-   '<p>모집 중 표시가 있는 무료 시범 모임만 참가 신청이 가능해요. 준비 중인 일정은 아직 모집 전입니다.</p></div>'+
+   '<p>‘참가 모집 중’인 모임만 신청할 수 있어요.</p></div>'+
    '<div class="n22-meetup-grid">'+shownEvents.slice(0,6).map(meetupCard).join('')+'</div>':'';
   if(shownEvents.length||storedToken())meetups.insertAdjacentHTML('beforeend','<div class="n24-interest-privacy"><small>관심은 기기 단위로 저장되며 참가 예약이 아닙니다. <a href="/privacy.html">데이터 안내</a></small> <button type="button" data-n24-clear>이 기기의 모든 모임 관심 취소</button><p role="status" data-n24-clear-message></p></div>');
   meetups.insertAdjacentHTML('beforeend','<div class="n24-interest" data-n25-own hidden></div><p role="status" data-n25-message></p>');

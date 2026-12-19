@@ -314,12 +314,16 @@ try{
  await ev('document.querySelector(".n20-submit-interest").click()');
  await until(()=>ev('!!document.querySelector("#survey-done")'));
  assert.ok(await ev('requests.length===4&&requests[0].details.response_id&&requests[0].details.response_id===requests[1].details.response_id&&requests[0].place_id===requests[1].place_id&&!!document.querySelector(".receipt-place").textContent'));
+ await ev('Promise.race([Promise.allSettled([...document.querySelectorAll(".n21-popular-photo img")].slice(0,2).map(i=>i.decode())),new Promise(r=>setTimeout(r,2500))])');
  await shot('receipt-390');
  await go('/?qa=events','.n51-hero');
  await until(()=>ev('document.querySelector(".day-open strong")?.textContent==="산행 일정 예시"'));
  await ev('document.querySelector(".day-open").click()');
  await until(()=>ev('!!document.querySelector(".n22-meetup-preview")?.offsetHeight'));
  assert.ok(await ev('document.querySelector(".n22-meetup-preview h3").textContent==="산행 일정 예시"&&!document.querySelector("[data-n25-apply]")'));
+ await until(()=>ev('document.querySelector("[data-n50-state]")?.textContent.includes("모집 전")'));
+ assert.ok(await ev('document.querySelector(".n22-meetup-bottom small").textContent.includes("한국 시간")&&parseFloat(getComputedStyle(document.querySelector(".n22-meetup-bottom small")).fontSize)>=15'));
+ await ev('document.querySelector("#n22-public-meetups").scrollIntoView({behavior:"instant",block:"start"})');
  await shot('scheduled-390');
  await call('Fetch.disable');ws.removeEventListener('message',intercept);
  assert.deepEqual(errors,[],'uncaught browser JS errors');
