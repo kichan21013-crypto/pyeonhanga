@@ -94,6 +94,8 @@ try{
       document.querySelector('#n22-public-course-list').innerHTML=courseCard({title:'산행과 식사 · 검수 예시',activity:'hike',description:'화면 검수용 예시입니다.',region:p.region,duration:'반나절',places:[p]});
       await document.querySelector('.walk-cover>img').decode()})()`);
     assert.ok(await ev('document.querySelector(".walk-cover>img").width>document.querySelector(".walk-cover a").offsetWidth'));
+    await ev('Promise.race([document.querySelector(".walk-cover a img").decode().catch(()=>{}),new Promise(r=>setTimeout(r,3500))])');
+    assert.equal(await ev('document.querySelector(".n22-public-route a").search'),'?activity=hike');
     await shot('hike-program-'+suffix);
     await ev('document.querySelector(".n22-public-card [data-companion-interest]").click()');
     await until(()=>ev('!!document.querySelector("dialog[open] .interest-context")'));

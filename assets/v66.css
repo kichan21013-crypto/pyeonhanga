@@ -29,3 +29,17 @@ body[data-page=home].n12-ready .n12-home{
  #n22-public-programs .n22-public-route{padding:10px 12px;background:#f4f7f6;border-radius:10px;line-height:1.6;color:#22483f;font-size:14px;overflow-wrap:anywhere}
  #n22-public-programs .n22-public-route span{font-weight:700}
 }
+body[data-page=home].n12-ready .n12-home{
+ .n29-discover .n52-shortcuts a:is(.n35-recommend-link.n51-recommend,.n49-program-link){display:grid!important;grid-template-columns:20px max-content!important;grid-template-areas:"icon label";align-items:center!important;justify-content:center!important;padding-inline:2px!important}
+ .n52-shortcuts a :is(.program-copy,b){grid-area:label;margin:0!important}
+ .n52-shortcuts a .n55-icon:last-child{grid-area:icon;margin:0!important}
+ .day-cover .day-open strong{max-width:46%;font-size:clamp(19px,5.6vw,30px)}
+ .day-cover .day-open span{font-size:clamp(11px,3.2vw,15px)}
+ #n22-public-programs .n22-public-route{display:grid;gap:0;padding:2px 12px}
+ #n22-public-programs .n22-public-route a{min-height:44px;display:flex;align-items:center;gap:8px;color:#21483f;font-size:14px;font-weight:650;text-decoration:none}
+ .n22-public-route a+a{border-top:1px solid #dce7e5}
+ .n22-public-route a i{font:600 12px system-ui;color:#176553;flex:none}
+ .n22-public-route a b{margin-left:auto;font-size:18px}
+ .walk-cover .n22-public-photo{background:#e8f0ec url('/assets/v60/hike.webp') center / 54px no-repeat}
+ .walk-cover .n22-public-photo img{object-fit:cover;width:100%;height:100%}
+}
