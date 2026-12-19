@@ -177,7 +177,7 @@ export function setupPublicPrograms({home,loadPlaces}){
    '<div class="n22-meetup-header"><h3>나가치 모임 일정</h3>'+
    '<p>‘참가 모집 중’인 모임만 신청할 수 있어요.</p></div>'+
    '<div class="n22-meetup-grid">'+shownEvents.slice(0,6).map(meetupCard).join('')+'</div>':'';
-  if(shownEvents.length||storedToken())meetups.insertAdjacentHTML('beforeend','<div class="n24-interest-privacy"><small>관심은 기기 단위로 저장되며 참가 예약이 아닙니다. <a href="/privacy.html">데이터 안내</a></small> <button type="button" data-n24-clear>이 기기의 모든 모임 관심 취소</button><p role="status" data-n24-clear-message></p></div>');
+  if(shownEvents.length||storedToken())meetups.insertAdjacentHTML('beforeend','<div class="n24-interest-privacy"><small>관심은 이 기기에 연결됩니다. 아직 실제 참가 예약은 아닙니다. <a href="/privacy.html">데이터 안내</a></small> <button type="button" data-n24-clear>이 기기의 모든 모임 관심 취소</button><p role="status" data-n24-clear-message></p></div>');
   meetups.insertAdjacentHTML('beforeend','<div class="n24-interest" data-n25-own hidden></div><p role="status" data-n25-message></p>');
   section.hidden=false;
   const anchor=document.getElementById(location.hash.slice(1));
