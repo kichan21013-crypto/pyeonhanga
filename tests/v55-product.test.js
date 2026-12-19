@@ -23,6 +23,6 @@ test('v55 layer ships after v54 with cache versioning; preserves noindex and all
  assert.doesNotMatch(css,/@import|https?:\/\//);
  assert.match(css,/min-height:58px/);assert.match(css,/grid-template-columns:repeat\(2,minmax\(0,1fr\)\)/);
  assert.match(css,/focus-visible/);assert.match(css,/prefers-reduced-motion/);
- const index=await read('dist/index.html');assert.match(index,/v12-direct-home\.js\?v=20261207-v50&ui=v65/);
+ const index=await read('dist/index.html');assert.match(index,/v12-direct-home\.js\?v=20261207-v50&ui=v66/);
  assert.match(index,/nagachi-share-v54.jpg/);
 });

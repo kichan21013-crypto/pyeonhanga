@@ -128,6 +128,7 @@ export function setupPublicPrograms({home,loadPlaces}){
   const preview=programLink?.querySelector('[data-program-preview]');
   if(preview){
    const event=shownEvents.find(m=>openIds.has(Number(m.id)));
+   home.dispatchEvent(new CustomEvent('public-feature',{detail:{item:event||shownCourses[0],scheduled:!!event}}));
    preview.textContent=event?'일정 · '+event.title:shownCourses.length?'기획 중 · '+shownCourses[0].title:
      !listingsReady?'소식 확인하기':shownEvents.length?'지난 모임 보기':'다음 모임 준비 중';
   }
