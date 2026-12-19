@@ -1,0 +1,41 @@
+/* Activity artwork replaces the home banner once a visitor chooses a theme. */
+:root{--n62-accent:#c64020;--n62-line:#e9ebef;--n62-muted:#586272}
+body[data-page=home].n12-ready .n12-home{
+ &.activity-open .n51-hero{display:none!important}
+ .n51-hero .n56-hero-copy{top:10%!important}
+ .host-kicker{display:block;font-size:clamp(12px,3.3vw,15px);font-weight:650;color:#36584a;margin-bottom:3px;letter-spacing:-.04em}
+ #n16-invites button.n28-quick-category{
+  & img{padding:3px!important;border-radius:15px!important;filter:saturate(.84)}
+  &[aria-pressed=true] img{padding:2px!important}
+  &[aria-pressed=true]::after{right:calc(50% - 26px)!important;top:1px!important;box-shadow:0 0 0 1.5px white!important}
+ }
+ .n52-shortcuts a.n49-program-link{background:#207563!important}
+ .n52-shortcuts .program-copy{min-width:0;display:grid;gap:2px;text-align:left}
+ .program-copy small{color:white;font-size:12px;line-height:1.25;font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+ .n52-shortcuts a.n49-program-link .n55-icon{flex:none}
+ #n16-journey .n16-journey-top{min-height:86px!important;padding-block:10px!important}
+ #n21-popular .n21-place-card .n21-popular-photo{aspect-ratio:1.52!important}
+ #n16-venues .n18-venue-visual{overflow:hidden;border-radius:15px}
+ #n16-venues .n16-venue-info h3 a{line-height:1.4;word-break:keep-all;overflow-wrap:anywhere}
+ #n21-popular .n21-place-card .n21-popular-action,#n16-venues .n16-venue-together{border-radius:12px!important;background:#fff1eb!important;color:#a5381a!important}
+}
+body[data-page=detail]{
+ .breadcrumbs{font-size:14px!important}
+ #companion .small-text{word-break:keep-all;line-height:1.5;color:#586272!important}
+ #companion .n13-detail-companion-top p{word-break:keep-all}
+ #companion #companion-open{min-height:50px!important}
+}
+body dialog.n20-interest-dialog{
+ .n18-selected-place{background:#f2f6f4!important;color:#204c40!important}
+ .n18-option input:checked+span,.n19-activity-choice input:checked+span{
+  box-shadow:none!important;border:2px solid var(--n62-accent)!important;background:#fff4ef!important;color:#9e3217!important
+ }
+ .n18-consent span,.n19-multi-field p{word-break:keep-all;line-height:1.5}
+ .n20-core-reason{background:#f6f7f9!important}
+ #n20-interest-summary{font-size:15px!important;color:#204c40!important}
+ .survey button.button.primary:is([data-n13-next],.n20-submit-interest):enabled{background:var(--n62-accent)!important}
+}
+body dialog.n20-interest-dialog .survey .n20-action-dock button.button.primary.n20-submit-interest.unavailable:enabled{background:#596574!important}
+body dialog.n20-interest-dialog .n20-submit-interest.unavailable span{display:none}
+body dialog.n20-interest-dialog #n20-interest-people:empty{display:none!important}
+body dialog.n20-interest-dialog .n20-core-reason h3{word-break:keep-all}
