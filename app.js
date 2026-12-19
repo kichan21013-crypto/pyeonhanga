@@ -1,3 +1,4 @@
+import { togetherPlaceMatches, invitationById } from './assets/v16-together-model.js?v=65';
 import {rememberActivities} from './assets/v40-account-auth.js?v=20261124-v41';
 import { savedCard, card, icon, escapeHtml, placeUrl } from './ui.js';
 import { rememberInterest } from './assets/v50-interest-history.js';
@@ -144,7 +145,7 @@ const choices = SURVEY_CHOICES;
 function companionDialog(p, trigger = null, program = null) {
   if(document.querySelector('dialog.n13-survey-dialog'))return;
   const interestMap={walk:'outing',eat:'food',hike:'hike',outing:'outing',travel:'travel'};
-  const initialActivity=interestMap[trigger?.dataset?.companionActivity] ||
+  const initialActivity=interestMap[trigger?.dataset?.companionActivity==='food'?'eat':trigger?.dataset?.companionActivity] ||
     interestMap[program?.interest] || (p.category==='맛집'?'food':p.category==='여행'?'travel':'outing');
   const dialog=document.createElement('dialog');
   dialog.className='n13-survey-dialog n18-preference-dialog n19-preference-dialog n20-interest-dialog';
@@ -179,8 +180,8 @@ function companionDialog(p, trigger = null, program = null) {
       '<form class="survey n18-preference-form n19-preference-form" id="companion-survey" novalidate>' +
         '<div class="n13-survey-step" data-n13-step="1"><div class="n49-step-scroll">' +
           radio('age','어느 연령대이세요?','n18-age-grid') +
-          '<fieldset class="n19-multi-field"><legend>함께 해보고 싶은 건?</legend>' +
-          '<p>여러 개를 선택할 수 있어요.</p>' +
+          '<fieldset class="n19-multi-field"><legend>함께하고 싶은 활동</legend>' +
+          '<p>선택한 활동을 바꾸거나 더 고를 수 있어요.</p>' +
           '<div class="n19-activity-options">'+activityCards+'</div>' +
           '<div class="n19-chosen-status" role="status">선택한 취향 <strong id="n19-choice-total">1개</strong></div></fieldset></div>' +
           '<div class="n49-step-actions"><p class="n20-first-status" role="status" aria-live="polite"></p>' +
@@ -188,8 +189,8 @@ function companionDialog(p, trigger = null, program = null) {
             '다음 <span aria-hidden="true">→</span></button></div></div>' +
         '<div class="n13-survey-step n20-last-step" data-n13-step="2" hidden><div class="n49-step-scroll">' +
           '<div class="n20-core-reason"><span class="n20-core-eyebrow">✦ 선택한 동행</span>' +
-          '<h3>이 동행에 <em>관심 있어요!</em></h3>' +
-          '<p>관심을 남겨주시면 모임을 준비할 때 참고할게요.</p>' +
+          '<h3>선택한 내용을 확인해 주세요</h3>' +
+          '<p>나가치가 모임을 기획할 때 참고해요.</p>' +
           '<span id="n20-interest-summary" class="n20-interest-summary"></span>' +
           '<p id="n20-interest-people" class="n20-interest-people" role="status">관심 인원을 확인하고 있어요.</p></div>' +
           '<details class="n54-extra"><summary>추가로 알려주기 (선택)</summary><details class="n50-optional"><summary>희망 모임 구성 (선택)</summary><p>기본값은 성별·인원 상관없음입니다. 원하면 변경해 주세요.</p>'+radio('preference','어떤 분들이 편하세요?','n18-pref-grid') +
@@ -247,7 +248,10 @@ function companionDialog(p, trigger = null, program = null) {
     publicInterest={ok:false};syncInterestPeople();
   }});
   function syncChoiceCount(){
-    const selected=chosenActivities().length;
+    const choices=chosenActivities();
+    const selected=choices.length;
+    const badge=dialog.querySelector('.n57-interest-art');
+    if(badge){badge.hidden=!selected;if(selected)badge.src='/assets/v60/'+artFor[choices[0]]+'.webp';}
     const count=dialog.querySelector('#n19-choice-total');
     if(count)count.textContent=selected+'개';
     syncInterestPeople();
@@ -267,7 +271,7 @@ function companionDialog(p, trigger = null, program = null) {
     if(number===2){
       const interests=chosenActivities();
       const summary=dialog.querySelector('#n20-interest-summary');
-      if(summary)summary.textContent='내가 고른 활동 · '+GROUP_ACTIVITIES.filter(x=>interests.includes(x.id)).map(x=>x.label).join(' + ');
+      if(summary)summary.textContent='내가 고른 활동 · '+GROUP_ACTIVITIES.filter(x=>interests.includes(x.id)).map(x=>x.id==='travel'?'여행':x.label).join(' + ');
       syncInterestPeople();
     }
     dialog.scrollTop=0;
@@ -442,6 +446,19 @@ async function init() {
   }
   if (page === 'saved') render();
   if (page === 'detail' && current) {
+    const requested=new URLSearchParams(location.search).get('activity');
+    const direct=current.category==='맛집'?'eat':current.intentTags?.includes('hike')?'hike':current.category==='여행'?'travel':'outing';
+    const activity=invitationById(requested)&&togetherPlaceMatches(current,{interest:requested})?requested:direct;
+    const label={eat:'맛집',hike:'산행',outing:'나들이',travel:'여행'}[activity];
+    const open=$('#companion-open');
+    open.dataset.companionActivity=activity;
+    const art=$('#companion .n58-detail-art');
+    if(art)art.src='/assets/v60/'+activity+'.webp';
+    const crumb=$('.breadcrumbs a:last-child');
+    if(crumb){crumb.textContent=label;crumb.href='/?together='+activity;}
+    const eyebrow=$('.detail-intro .eyebrow');
+    if(eyebrow)eyebrow.textContent=[current.region,label].filter(Boolean).join(' · ');
+    $('#n13-companion-heading').textContent={eat:'여기서 함께 한 끼 어때요?',hike:'이 산길, 함께 걸어볼까요?',outing:'같이 산책하실래요?',travel:'함께 떠나볼까요?'}[activity];
     updateSaved(); track('place_view', metadata(current));
     $('#share-place').onclick = () => sharePlace(current);
     $('#companion-open').onclick = () => companionDialog(current,$('#companion-open'));

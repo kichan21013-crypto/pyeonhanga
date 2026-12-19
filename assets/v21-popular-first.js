@@ -2,7 +2,7 @@
    실제 참가 확정자/운영 중인 모임/좋아요 수를 가장하거나 만들지 않습니다. */
 import { escapeHtml, safeUrl, placeUrl, icon } from '../ui.js';
 import { savedIds } from '../storage.js';
-import { togetherPlaceMatches } from './v16-together-model.js';
+import { togetherPlaceMatches, orderCandidates } from './v16-together-model.js?v=65';
 import { fetchPublicInterestCounts, fetchPopularCompanionPlaces } from './v19-companion-service.js';
 import { POPULAR_ACTIVITIES, normalizePopularPlaces, rankPopularActivities,choosePopularView } from './v21-popular-model.js';
 const $=(s,root=document)=>root.querySelector(s);
@@ -15,12 +15,12 @@ function placeCard(entry,index=0){
  const image=safeUrl(p.image)||'/assets/garden.svg',title=escapeHtml(p.name);
  const saved=savedIds().includes(p.id);
  return '<article class="n21-popular-card n21-place-card">'+
-  '<div class="n30-card-media"><a class="n21-popular-photo" href="'+placeUrl(p)+'" aria-label="'+title+' 장소 자세히 보기">'+
+  '<div class="n30-card-media"><a class="n21-popular-photo" href="'+placeUrl(p)+'?activity='+encodeURIComponent(entry.activity.invite)+'" aria-label="'+title+' 장소 자세히 보기">'+
   '<img src="'+image+'" alt="'+title+' 장소 사진" loading="lazy" width="480" height="340"></a>'+
   '<span class="n30-rank '+(ranked?'is-ranked':'')+'">'+(ranked?'인기 '+(index+1)+'위':'동행 추천')+'</span>'+
   '<button type="button" class="save-icon n12-save n30-save '+(saved?'is-saved':'')+'" data-save="'+escapeHtml(p.id)+'" aria-label="'+title+' 저장하기" aria-pressed="'+saved+'">'+icon('heart')+'</button></div>'+
   '<div class="n21-popular-content"><h3>'+title+escapeHtml(headlineSuffix[entry.activity.id]||' 함께 가요')+'</h3>'+
-  '<div class="n30-meta"><span class="n21-popular-type">'+icon('pin')+escapeHtml(p.region||'')+' · '+escapeHtml(p.category||categoryLabel[entry.activity.id])+'</span>'+
+  '<div class="n30-meta"><span class="n21-popular-type">'+icon('pin')+escapeHtml(p.region||'')+' · '+escapeHtml(categoryLabel[entry.activity.id]||p.category)+'</span>'+
   (ranked?'<span class="n30-count">'+icon('people')+entry.interestedCount+'건 관심</span>':'')+'</div>'+
   '<button type="button" data-companion-interest="'+escapeHtml(p.id)+'" data-companion-activity="'+entry.activity.id+'" class="n21-popular-action">관심 남기기 <span aria-hidden="true">→</span></button></div></article>';
 }
@@ -36,7 +36,7 @@ function discovery(catalog){
  const candidates=[];
  for(const activity of ['food','outing','travel','hike']){
    const item=labelFor(activity);
-   const place=catalog.find(p=>p&&!p.isDemo&&p.id&&p.name&&safeUrl(p.image)&&!candidates.some(x=>x.place.id===p.id)&&togetherPlaceMatches(p,{interest:item.invite}));
+   const place=orderCandidates(catalog,item.invite).find(p=>p&&!p.isDemo&&p.id&&p.name&&safeUrl(p.image)&&!candidates.some(x=>x.place.id===p.id||x.place.image===p.image)&&togetherPlaceMatches(p,{interest:item.invite}));
    if(place)candidates.push({place,activity:item});
  }
  return candidates.length?'<div class="n21-popular-rail n29-candidate-rail">'+candidates.map(placeCard).join('')+'</div>':'<p class="n29-empty-note">해당 지역의 동행 후보를 찾지 못했어요. 다른 지역을 선택해 주세요.</p>';

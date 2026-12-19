@@ -3,14 +3,14 @@ import { savedIds } from '../storage.js';
 import { escapeHtml, safeUrl, placeUrl, icon } from '../ui.js';
 import { trackRhythm } from '../analytics.js';
 import { TOGETHER_INVITES, invitationById, TOGETHER_REGIONS, MEAL_TAGS,
-  cleanTogetherRegion, cleanMealTag, togetherPlaceMatches } from './v16-together-model.js?v=61';
+  cleanTogetherRegion, cleanMealTag, togetherPlaceMatches, orderCandidates } from './v16-together-model.js?v=65';
 const $=(sel,root=document)=>root.querySelector(sel);
 const $$=(sel,root=document)=>[...root.querySelectorAll(sel)];
 
 function venueCard(place,interest){
   const name=escapeHtml(place.name);
   const photo=safeUrl(place.image)||'/assets/garden.svg';
-  const link=placeUrl(place);
+  const link=placeUrl(place)+'?activity='+encodeURIComponent(interest);
   const saved=savedIds().includes(place.id);
   const area=(place.address||'').split(/\s+/).slice(1,3).find(x=>/[구군시]$/.test(x));
   const location=area?.startsWith(place.region)?area:[place.region,area].filter(Boolean).join(' ');
@@ -20,7 +20,7 @@ function venueCard(place,interest){
     '<img loading="lazy" src="'+photo+'" alt="'+name+' 장소 사진" width="640" height="450"></a>' +
     '<button type="button" class="save-icon n12-save venue-save '+(saved?'is-saved':'')+'" data-save="'+escapeHtml(place.id)+'" aria-label="'+name+' 저장하기" aria-pressed="'+saved+'">'+icon('heart')+'</button></div>' +
     '<div class="n16-venue-info">' +
-    '<span class="n16-venue-category">'+escapeHtml(location)+' · '+escapeHtml(({travel:'여행',hike:'산행'})[interest]||place.category)+'</span>' +
+    '<span class="n16-venue-category">'+escapeHtml(location)+' · '+escapeHtml(({eat:'맛집',outing:'나들이',travel:'여행',hike:'산행'})[interest]||place.category)+'</span>' +
     '<h3><a href="'+link+'" aria-label="'+name+' 장소 정보 보기">'+name+' <span aria-hidden="true">›</span></a></h3>' +
     '<button type="button" class="n16-venue-together" data-companion-interest="'+escapeHtml(place.id)+
     '" data-companion-activity="'+interest+'" aria-label="관심 남기기 · '+name+' · 여기, 같이 가보고 싶어요">관심 남기기 <span aria-hidden="true">→</span></button>' +
@@ -73,7 +73,7 @@ export function setupTogetherJourney({home,loadPlaces}){
     try{
       const catalog=await loadPlaces();
       if(requestId!==state.requestId)return;
-      const matches=catalog.filter(place=>togetherPlaceMatches(place,state));
+      const matches=orderCandidates(catalog.filter(place=>togetherPlaceMatches(place,state)),state.interest);
       if(state.interest==='travel'&&!state.region){
         const buckets=new Map();
         for(const p of matches){
@@ -111,7 +111,11 @@ export function setupTogetherJourney({home,loadPlaces}){
     state.interest=item.id;
     state.visible=6;
     state.mealTag='';
+    const discover=invites.closest('.n29-discover');
+    const previousTop=discover.getBoundingClientRect().top;
     section.hidden=false;
+    home.classList.add('activity-open');
+    if(previousTop<72)discover.scrollIntoView({block:'start',behavior:'instant'});
     invites.closest('.n29-discover')?.after(section);
     trackRhythm('activity_selected',{activities:[item.activity],desires:[item.desire]});
     // 결과가 느린 네트워크에서도 먼저 선택 영역을 보여줍니다.
@@ -126,6 +130,7 @@ export function setupTogetherJourney({home,loadPlaces}){
     state.interest=null;
     state.mealTag='';
     section.hidden=true;
+    home.classList.remove('activity-open');
     grid.replaceChildren();
     grid.removeAttribute('aria-busy');
     $$('[data-v16-invite]',invites).forEach(button=>button.setAttribute('aria-pressed','false'));
@@ -149,7 +154,11 @@ export function setupTogetherJourney({home,loadPlaces}){
   const requested=new URLSearchParams(location.search).get('together');
   if(invitationById(requested)){
     state.interest=requested;
+    const discover=invites.closest('.n29-discover');
+    const previousTop=discover.getBoundingClientRect().top;
     section.hidden=false;
+    home.classList.add('activity-open');
+    if(previousTop<72)discover.scrollIntoView({block:'start',behavior:'instant'});
     invites.closest('.n29-discover')?.after(section);
     render({scroll:true});
   }

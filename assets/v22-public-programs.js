@@ -125,6 +125,12 @@ export function setupPublicPrograms({home,loadPlaces}){
   openIds=new Set(shownEvents.filter(m=>!m.meet_at||new Date(m.meet_at).getTime()>Date.now()).map(m=>Number(m.id)));
   if(programLink)programLink.hidden=false;
   const listingsReady=courseRes.ok&&Array.isArray(courseRes.data)&&meetRes.ok&&Array.isArray(meetRes.data);
+  const preview=programLink?.querySelector('[data-program-preview]');
+  if(preview){
+   const event=shownEvents.find(m=>openIds.has(Number(m.id)));
+   preview.textContent=event?'일정 · '+event.title:shownCourses.length?'기획 중 · '+shownCourses[0].title:
+     !listingsReady?'소식 확인하기':shownEvents.length?'지난 모임 보기':'다음 모임 준비 중';
+  }
   setStatus(!listingsReady?'모임 소식을 불러오지 못했어요. 잠시 후 다시 확인해 주세요.':!shownCourses.length&&!shownEvents.length?'아직 공개된 모임이 없어요. 가고 싶은 곳에 관심을 남겨주세요.':'');
   const popular=$('#n21-popular',home);if(popular&&shownEvents.length)popular.before(section);
   if(!shownCourses.length&&!shownEvents.length&&!storedToken()&&!accountToken()){

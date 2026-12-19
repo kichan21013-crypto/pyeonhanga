@@ -1,3 +1,4 @@
+import {orderCandidates} from '../assets/v16-together-model.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
@@ -20,7 +21,7 @@ test('v38 가로 배너 사진의 원본 및 빌드 사본 일치',async()=>{
 });
 test('v30 실측 순위만 표시하고 추천 카드에 인원 수 조작 없음',async()=>{
  const src=(await read('assets/v21-popular-first.js')).replace(/^import .*?;\s*$/gm,'').replace(/^export /gm,'');
- const {placeCard,discovery}=new Function('POPULAR_ACTIVITIES','togetherPlaceMatches','escapeHtml','safeUrl','placeUrl','icon','savedIds',src+'\nreturn {placeCard,discovery};')(POPULAR_ACTIVITIES,togetherPlaceMatches,escapeHtml,safeUrl,placeUrl,icon,()=>['food']);
+ const {placeCard,discovery}=new Function('orderCandidates','POPULAR_ACTIVITIES','togetherPlaceMatches','escapeHtml','safeUrl','placeUrl','icon','savedIds',src+'\nreturn {placeCard,discovery};')(orderCandidates,POPULAR_ACTIVITIES,togetherPlaceMatches,escapeHtml,safeUrl,placeUrl,icon,()=>['food']);
  const p={id:'food',name:'테스트 맛집',category:'맛집',region:'서울',image:'https://example.test/a.jpg',slug:'test',intentTags:[]};
  const ranked=normalizePopularPlaces([{place_id:'food',activity:'food',interested_count:8}],[p]);
  const html=ranked.map(placeCard).join('');
@@ -91,7 +92,7 @@ test('v38 가로 원본 사진이 배너 전체에 잘림 없이 표시되고 �
  const home=await read('assets/v12-direct-home.js'),css=await read('assets/v21-popular-first.css');
  const latest=css.slice(css.indexOf('/* v38:'));
  assert.match(home,/class="n51-hero"/);
- assert.match(home,/class="n34-version">v62/);
+ assert.match(home,/class="n34-version">v65/);
  assert.match(home,/class="n16-hero-cta n35-recommend-link n51-recommend" href="#n21-popular"/);
  assert.match(latest,/aspect-ratio:3 \/ 2!important/);
  assert.match(latest,/object-fit:contain!important;object-position:center!important/);

@@ -49,7 +49,7 @@ try{
   console.log('CARD',width,JSON.stringify(cards));assert.ok(cards.bottom<=20&&cards.bottom>=0,'compact card footer');assert.ok(cards.save>=44&&cards.program,'save target and programme entry visible');
   assert.deepEqual(cards.nav,['홈','장소 찾기','이용 안내','게시판','저장']);
   const v55=await ev(`(()=>{const q=s=>document.querySelector(s),r=s=>q(s).getBoundingClientRect(),c=s=>getComputedStyle(q(s));return {version:q('.n34-version').textContent,columns:c('#n16-invites').gridTemplateColumns.split(' ').length,tileDirection:c('#n16-invites button').flexDirection,primary:c('.n51-recommend').backgroundColor,secondary:c('.n49-program-link').backgroundColor,primaryHeight:r('.n51-recommend').height,programHeight:r('.n49-program-link').height,icons:q('.n12-nav').querySelectorAll('.n55-icon').length,primaryIcon:q('.n51-recommend').querySelectorAll('.n55-icon').length,navSingleLine:[...q('.n12-nav').querySelectorAll('span')].every(l=>l.getBoundingClientRect().height<=parseFloat(getComputedStyle(l).lineHeight)+2),majorLabelOnOneLine:!q('.n29-section-head h2').getBoundingClientRect().height||q('.n29-section-head h2').getBoundingClientRect().height<=parseFloat(c('.n29-section-head h2').lineHeight)+2,categoryHeadingSameRow:Math.abs(r('.n29-section-head h2').top-r('#n29-region').top)<24}})()`);
-  console.log('V55 PRODUCT',suffix,JSON.stringify(v55));assert.equal(v55.version,'v62');assert.equal(v55.columns,4);assert.equal(v55.tileDirection,'column');assert.equal(v55.primary,'rgb(243, 245, 246)');assert.equal(v55.secondary,'rgb(18, 96, 82)');assert.ok(v55.primaryHeight>=48&&v55.programHeight>=48);assert.equal(v55.icons,5);assert.equal(v55.primaryIcon,1);assert.ok(v55.navSingleLine,'bottom menu text fits one line');assert.ok(v55.majorLabelOnOneLine&&v55.categoryHeadingSameRow,'category heading and region fit one row');
+  console.log('V55 PRODUCT',suffix,JSON.stringify(v55));assert.equal(v55.version,'v65');assert.equal(v55.columns,4);assert.equal(v55.tileDirection,'column');assert.equal(v55.primary,'rgb(243, 245, 246)');assert.equal(v55.secondary,'rgb(32, 117, 99)');assert.ok(v55.primaryHeight>=48&&v55.programHeight>=48);assert.equal(v55.icons,5);assert.equal(v55.primaryIcon,1);assert.ok(v55.navSingleLine,'bottom menu text fits one line');assert.ok(v55.majorLabelOnOneLine&&v55.categoryHeadingSameRow,'category heading and region fit one row');
   await until(()=>ev('Array.from(document.querySelectorAll(".n56-feature-art")).every(i=>i.complete&&i.naturalWidth>0)'));
   // Remote tourist photos are not guaranteed by CI; give the existing real photos time to decode.
   await ev('Promise.race([Promise.all([...document.querySelectorAll(".n21-popular-photo img")].slice(0,2).map(i=>i.decode().catch(()=>{}))),new Promise(r=>setTimeout(r,3500))])');
@@ -171,6 +171,22 @@ try{
   await until(()=>ev('document.querySelector(".n58-saved-heading img").complete&&document.querySelector(".n58-saved-heading img").naturalWidth===330'));
   assert.equal(await ev('document.querySelector(".n58-saved-heading img").getAttribute("src")'),'/assets/v60/scene-saved.webp');
   await shot('saved-empty-'+suffix);
+  if(width===390&&height===844){
+    await go('/?together=hike','#n16-invites');
+    await until(()=>ev('!!document.querySelector("#n16-venues .n16-venue-photo")'));
+    assert.ok(await ev('!document.querySelector(".n51-hero").offsetHeight'));
+    const trail=await ev('document.querySelector("#n16-venues .n16-venue-photo").getAttribute("href")');
+    assert.match(trail,/\?activity=hike$/);
+    await go(trail,'#companion-open');
+    await until(()=>ev('document.querySelector("#companion-open").dataset.companionActivity==="hike"'));
+    await shot('trail-detail-390');
+    await ev('document.querySelector("#companion-open").click()');
+    await until(()=>ev('!!document.querySelector("dialog[open]")'));
+    assert.equal(await ev('document.querySelector("[name=activity-interest]:checked").value'),'hike');
+    await ev('document.querySelector("dialog[open] [name=age]").click();document.querySelector("[data-n13-next]").click()');
+    assert.match(await ev('document.querySelector("#n20-interest-summary").textContent'),/산행/);
+    await shot('trail-confirm-390');
+  }
   const place=await ev(`(async()=>{const p=await(await fetch('/data/places.json')).json();return p.find(x=>x.name==='서대문독립공원')||p.find(x=>!x.isDemo&&x.image)})()`);
   await go('/places/'+encodeURIComponent(place.slug)+'/','.n13-detail-companion');
   await until(()=>ev('!!document.querySelector(".n58-detail-quick-actions [data-save]")'));
