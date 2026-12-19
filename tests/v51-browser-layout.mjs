@@ -110,7 +110,7 @@ try{
   assert.ok(await ev('document.querySelector(".n29-discover").nextElementSibling.id==="n16-journey"'),'category results immediately follow category selection');
   await until(()=>ev('document.querySelector(".n57-journey-art").complete&&document.querySelector(".n57-journey-art").naturalWidth>0'));
   await ev('document.querySelector(".n29-discover").scrollIntoView({block:"start",behavior:"instant"})');
-  await ev('Promise.race([Promise.all([...document.querySelectorAll("#n16-venues img")].slice(0,2).map(i=>i.decode().catch(()=>{}))),new Promise(r=>setTimeout(r,3000))])');
+  await ev('Promise.race([Promise.all([...document.querySelectorAll("#n16-venues img")].slice(0,4).map(i=>i.decode().catch(()=>{}))),new Promise(r=>setTimeout(r,3000))])');
   await shot('journey-'+suffix);
   assert.equal(await ev('getComputedStyle(document.querySelector("#n16-invites [aria-pressed=true] img")).borderTopWidth'),"2px");
   assert.equal(await ev('document.querySelector(".n57-journey-art").getAttribute("src")'),'/assets/v60/scene-eat.webp');
@@ -120,7 +120,7 @@ try{
     await until(()=>ev('document.querySelector(".n57-journey-art").getAttribute("src")==="/assets/v60/scene-'+id+'.webp"&&document.querySelector(".n57-journey-art").complete&&document.querySelector(".n57-journey-art").naturalWidth===450&&!!document.querySelector("#n16-venues .n16-venue-card")'));
     await ev('document.querySelector(".n29-discover").scrollIntoView({block:"start",behavior:"instant"})');
     assert.ok(await ev('document.documentElement.scrollWidth<=document.documentElement.clientWidth+2'),'category scene fits');
-    await ev('Promise.race([Promise.all([...document.querySelectorAll("#n16-venues img")].slice(0,2).map(i=>i.decode().catch(()=>{}))),new Promise(r=>setTimeout(r,3000))])');
+    await ev('Promise.race([Promise.all([...document.querySelectorAll("#n16-venues img")].slice(0,4).map(i=>i.decode().catch(()=>{}))),new Promise(r=>setTimeout(r,3000))])');
     activityLinks[id]=await ev('document.querySelector("#n16-venues .n16-venue-photo").getAttribute("href")');
     await shot('scene-'+id+'-'+suffix);
    }
@@ -198,6 +198,7 @@ try{
       const summary=await ev('document.querySelector("#n20-interest-summary").textContent');
       console.log('ACTIVITY CHECK',id,summary);
       assert.match(summary,{eat:/한 끼/,outing:/산책/,travel:/여행/,hike:/산행/}[id]);
+      assert.ok(await ev('!document.querySelector(".n20-submit-interest.unavailable")||getComputedStyle(document.querySelector(".n20-submit-interest")).backgroundColor==="rgb(89, 101, 116)"'),"offline status has neutral tone");
       if(id==='hike')await shot('trail-confirm-390');
       await ev('document.querySelector("dialog[open]").close()');
     }

@@ -33,9 +33,9 @@ body dialog.n20-interest-dialog{
  .n18-consent span,.n19-multi-field p{word-break:keep-all;line-height:1.5}
  .n20-core-reason{background:#f6f7f9!important}
  #n20-interest-summary{font-size:15px!important;color:#204c40!important}
- :is([data-n13-next],.n20-submit-interest):enabled{background:var(--n62-accent)!important}
+ .survey button.button.primary:is([data-n13-next],.n20-submit-interest):enabled{background:var(--n62-accent)!important}
 }
-body dialog.n20-interest-dialog .n20-submit-interest.unavailable:enabled{background:#596574!important}
+body dialog.n20-interest-dialog .survey .n20-action-dock button.button.primary.n20-submit-interest.unavailable:enabled{background:#596574!important}
 body dialog.n20-interest-dialog .n20-submit-interest.unavailable span{display:none}
 body dialog.n20-interest-dialog #n20-interest-people:empty{display:none!important}
 body dialog.n20-interest-dialog .n20-core-reason h3{word-break:keep-all}
