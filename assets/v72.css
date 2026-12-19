@@ -1,0 +1,35 @@
+/* Keep the copy on the open sky and the controls clear of the artwork. */
+body[data-page=home].n12-ready .n12-home{
+ .n51-hero[data-scene=travel] .day-cover .day-open b{
+  color:#fff!important;background:#132a41!important;border-radius:20px;padding:6px 12px!important;text-shadow:none
+ }
+ .n51-hero[data-scene=travel] .day-cover .day-open{gap:4px;padding-block:0!important;justify-content:center}
+ .n51-hero[data-scene=travel] .day-cover .day-open strong{font-size:clamp(19px,5.95vw,30px)}
+ .day-controls i.on{background:var(--n71-flare)}
+ #n22-public-course-list [data-course-key]{scroll-margin-top:72px}
+ #n22-public-meetups .n22-meetup-header{margin:10px 0 12px!important}
+ #n22-public-meetups .event-card{
+  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:8px;
+  align-content:start;padding:14px;overflow:hidden;border:1px solid #e6e8ec;border-radius:18px;
+  &>*{grid-column:1/-1}
+  .event-art{position:relative;isolation:isolate;margin:-14px -14px 13px;min-height:106px;display:flex;align-items:center;background:#eff6fa}
+  .event-art img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-1}
+  .event-art div{padding:14px 0 14px 16px;display:grid;gap:4px;font-size:15px;width:47%;color:#172632;word-break:keep-all}
+  .event-art strong{font-size:20px;line-height:1.3}
+  .n22-meetup-kicker{justify-self:start}
+  & h3{margin:7px 0 3px!important}
+  .n22-meetup-bottom{display:flex;align-items:flex-start;flex-direction:column;gap:0;margin:8px 0 10px}
+  .n22-meetup-bottom small{color:#202935!important}
+  .n22-meetup-bottom button{background:transparent!important;padding:0!important;border:0!important;color:#305c86!important;width:auto!important}
+  .n24-interest{margin:0;border:0;padding:0;min-width:0}
+  .n24-interest p:empty{display:none}
+  .n24-interest button{border-radius:12px!important;min-height:48px;padding:8px!important;word-break:keep-all}
+  [data-n24-interest][aria-pressed=false]:enabled,[data-n25-apply]{background:var(--n62-accent)!important;color:white!important;border:0!important}
+  [data-n45-subscribe]{background:#f2f4f7!important;color:#263345!important;border:none!important}
+  &:has([data-n25-apply]) [data-n24-interest][aria-pressed=false]:enabled{background:#fff1ec!important;color:#b12a19!important}
+  [data-n25-apply]{margin-top:8px}
+  &:has([data-n45-subscribe]):not(:has([data-n24-interest][hidden])) .n24-interest{grid-column:auto}
+  &:has([data-n24-interest][hidden]) .event-art{display:none}
+  [hidden]{display:none!important}
+ }
+}

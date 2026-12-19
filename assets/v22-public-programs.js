@@ -56,14 +56,20 @@ function ensureToken(){
  return writeLocal(interestKey,t)&&storedToken()===t?t:'';
 }
 const partyLabels={pending:'승인 대기',approved:'참가 승인',waitlisted:'대기자',cancelled:'운영자 취소'};
-function meetupCard(meetup){
- return '<article class="n22-meetup-preview">'+
+function meetupCard(meetup,course){
+ const art=activityToInvite[meetup.activity]||'outing';
+ const destination=course?'<button type="button" data-course-jump="'+Number(course.id)+'">코스와 장소 보기 ›</button>':
+   '<button type="button" data-n22-open-activity="'+art+'">같은 활동의 다른 장소 ›</button>';
+ const region=course?[course.region,course.duration].filter(Boolean).join(' · '):'';
+ const theme=escapeHtml(ADMIN_ACTIVITY_LABELS[meetup.activity]||'동행');
+ return '<article class="n22-meetup-preview event-card">'+
+   '<div class="event-art"><img loading="lazy" alt="" src="/assets/v67/'+art+'.webp"><div><strong>'+theme+'</strong>'+
+   (region?'<span>'+escapeHtml(region)+'</span>':'')+'</div></div>'+
    '<span class="n22-meetup-kicker" data-n50-state>일정 확인 중 · '+escapeHtml(ADMIN_ACTIVITY_LABELS[meetup.activity]||'동행')+'</span>'+
    '<h3>'+escapeHtml(meetup.title)+'</h3><p>'+escapeHtml(meetup.intro)+'</p>'+
    '<div class="n22-meetup-bottom"><small>'+escapeHtml(dateText(meetup.meet_at))+
     (meetup.meet_at?' (한국 시간)':'')+'</small>'+
-   '<button type="button" data-n22-open-activity="'+escapeHtml(activityToInvite[meetup.activity]||'outing')+
-   '">관련 장소 살펴보기 →</button></div>'+
+   destination+'</div>'+
    '<div class="n24-interest"><button type="button" data-n24-interest="'+Number(meetup.id)+'" aria-pressed="false" disabled>관심 확인 중</button>'+
    '<p role="status" data-n24-message></p></div><div class="n24-interest" data-n25-slot="'+Number(meetup.id)+'" hidden></div></article>';
 }
@@ -93,7 +99,7 @@ export function setupPublicPrograms({home,loadPlaces}){
    slot.hidden=false;
    const label=slot.closest('article')?.querySelector('[data-n50-state]');
    if(label){const isOpen=partyReady&&partyOpen.has(id)&&openIds.has(id);label.textContent=!partyReady?'모집 상태 확인 불가':isOpen?'참가 모집 중':openIds.has(id)?'모임 준비 중 · 모집 전':'관심 접수 종료';label.dataset.open=String(isOpen);}
-   slot.innerHTML=(openIds.has(id)||subscribed.has(id)?'<button type="button" data-n45-subscribe="'+id+'" '+(partyBusy||!subReady?'disabled':'')+'>'+(subscribed.has(id)?'모임 알림 해지':'이 모임 일정 알림 받기')+'</button> ':'')+(own?'<strong>'+escapeHtml(partyLabels[own.status])+'</strong>':partyReady&&partyOpen.has(id)&&openIds.has(id)?'<button type="button" data-n25-apply="'+id+'" '+(partyBusy?'disabled':'')+'>무료 동행 참가 신청</button>':'');
+   slot.innerHTML=(openIds.has(id)||subscribed.has(id)?'<button type="button" data-n45-subscribe="'+id+'" '+(partyBusy||!subReady?'disabled':'')+'>'+(subscribed.has(id)?'모임 알림 해지':'일정 알림 받기')+'</button> ':'')+(own?'<strong>'+escapeHtml(partyLabels[own.status])+'</strong>':partyReady&&partyOpen.has(id)&&openIds.has(id)?'<button type="button" data-n25-apply="'+id+'" '+(partyBusy?'disabled':'')+'>무료 동행 참가 신청</button>':'');
   }
   const panel=meetups.querySelector('[data-n25-own]');
   if(!panel)return;
@@ -108,9 +114,10 @@ export function setupPublicPrograms({home,loadPlaces}){
  function renderInterest(){
   for(const b of meetups.querySelectorAll('[data-n24-interest]')){
    const id=Number(b.dataset.n24Interest),active=mine.has(id),open=openIds.has(id);
+   b.hidden=ready&&!active&&!open;
    b.disabled=busy||!ready||(!active&&!open);
    b.setAttribute('aria-pressed',String(active));
-   b.textContent=!ready?'관심 확인 불가':active?'관심 등록됨 · 취소하기':!open?'관심 접수 종료':'이 모임 함께 가고 싶어요';
+   b.textContent=!ready?'관심 확인 불가':active?'관심 등록됨 · 취소하기':!open?'관심 접수 종료':'관심 남기기';
   }
   const clear=meetups.querySelector('[data-n24-clear]');if(clear)clear.disabled=busy;
  }
@@ -178,13 +185,17 @@ export function setupPublicPrograms({home,loadPlaces}){
   if(!listingsReady||(!shownEvents.length&&!shownCourses.length)){
    showNext(!listingsReady,!listingsReady?'모임 소식을 불러오지 못했어요':'아직 공개된 모임이 없어요');
   }
-  list.innerHTML=shownCourses.length?shownCourses.map(course=>courseCard(course,shownEvents.find(m=>Number(m.course_id)===Number(course.id)&&new Date(m.meet_at).getTime()>Date.now()))).join(''):'';
+  list.innerHTML=shownCourses.length?shownCourses.map(course=>courseCard(course,shownEvents.find(m=>Number(m.course_id)===Number(course.id)&&m.activity===course.activity&&new Date(m.meet_at).getTime()>Date.now()))).join(''):'';
+  list.querySelectorAll('.n22-public-card').forEach((card,i)=>{
+   card.dataset.courseKey=String(Number(shownCourses[i].id));
+   card.querySelector('h3').tabIndex=-1;
+  });
   const courseLabel=section.querySelector('[data-n50-course-label]');if(courseLabel)courseLabel.hidden=!shownCourses.length;
   section.querySelector('.n22-public-heading')?.after(meetups);
   meetups.innerHTML=shownEvents.length?
    '<div class="n22-meetup-header"><h3>나가치 모임 일정</h3>'+
    '<p>‘참가 모집 중’인 모임만 신청할 수 있어요.</p></div>'+
-   '<div class="n22-meetup-grid">'+shownEvents.slice(0,6).map(meetupCard).join('')+'</div>':'';
+   '<div class="n22-meetup-grid">'+shownEvents.slice(0,6).map(m=>meetupCard(m,shownCourses.find(c=>Number(c.id)>0&&Number(c.id)===Number(m.course_id)&&c.activity===m.activity))).join('')+'</div>':'';
   if(shownEvents.length||storedToken())meetups.insertAdjacentHTML('beforeend','<div class="n24-interest-privacy"><small>관심은 이 기기에 연결됩니다. 아직 실제 참가 예약은 아닙니다. <a href="/privacy.html">데이터 안내</a></small> <button type="button" data-n24-clear>이 기기의 모든 모임 관심 취소</button><p role="status" data-n24-clear-message></p></div>');
   meetups.insertAdjacentHTML('beforeend','<div class="n24-interest" data-n25-own hidden></div><p role="status" data-n25-message></p>');
   section.hidden=false;
@@ -232,6 +243,15 @@ export function setupPublicPrograms({home,loadPlaces}){
     if(clear)ready=true;
    }else{msg.textContent='저장 또는 취소 여부를 확인하지 못했습니다. 연결 상태를 확인하고 다시 시도해 주세요.';await loadMine();}
    busy=false;renderInterest();return;
+  }
+  const jump=e.target.closest('[data-course-jump]');
+  if(jump&&meetups.contains(jump)){
+   const card=[...list.querySelectorAll('[data-course-key]')].find(c=>c.dataset.courseKey===jump.dataset.courseJump);
+   if(card){
+    card.querySelector('h3').focus({preventScroll:true});
+    card.scrollIntoView({block:'start',behavior:'instant'});
+   }
+   return;
   }
   const button=e.target.closest('[data-n22-open-activity]');
   if(!button)return;
