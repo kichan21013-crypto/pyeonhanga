@@ -162,7 +162,7 @@ function companionDialog(p, trigger = null, program = null) {
   const safe=value=>escapeHtml(value);
   const artFor={food:'eat',outing:'outing',travel:'travel',hike:'hike'};
   const courseTitle=trigger?.closest?.('.n22-public-card')?.querySelector('h3')?.textContent;
-  const context=courseTitle?'<strong>'+safe(courseTitle)+'</strong><small>포함 장소 · '+safe(p.name)+'</small>':'<strong>'+safe(p.name)+'</strong>';
+  const context=courseTitle?'<strong>'+safe(courseTitle)+'</strong><small>관심을 남길 장소 · '+safe(p.name)+'</small>':'<strong>'+safe(p.name)+'</strong>';
   const activityCards=GROUP_ACTIVITIES.map((item,i)=>
     '<label class="n19-activity-choice" for="n19-activity-'+i+'">' +
     '<input type="checkbox" id="n19-activity-'+i+'" name="activity-interest" value="'+item.id+'" '+
@@ -368,7 +368,7 @@ function companionDialog(p, trigger = null, program = null) {
     dialog.querySelector('.dialog-content').innerHTML=
       '<div class="n18-done"><span aria-hidden="true" class="n18-done-icon">'+(success?'✓':'✦')+'</span>' +
       '<h2 id="survey-title">동행 관심을 남겼어요!</h2>' +
-      '<p class="receipt-place">'+safe(courseTitle||p.name)+'</p>'+
+      '<p class="receipt-place">'+safe(p.name)+' · '+safe(GROUP_ACTIVITIES.filter(x=>activities.includes(x.id)).map(x=>x.id==='travel'?'여행':x.label).join(' + '))+'</p>'+
       '<p>모임을 준비할 때 참고할게요. 아직 참가 신청은 아니에요.</p>' +
       (localSaved?'<p><a href="/account.html#n50-interests">이 기기의 관심 동행 보기</a></p>':'') +
       (subscriptionMessage?'<p>'+escapeHtml(subscriptionMessage)+'</p><a class="button primary full" href="/account.html">로그인하고 일정 소식 받기</a>':'') +

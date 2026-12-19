@@ -19,9 +19,11 @@ export function courseCard(course){
  const artwork=activityToInvite[course.activity]||'outing';
  const first=course.places[0];
  const title=escapeHtml(course.title);
+ const mealsOnly=course.activity==='hike'&&course.places.every(p=>p.category==='맛집');
+ const routeNote=mealsOnly?'<p class="route-note"><strong>산행지 미공개</strong> 식사 장소만 먼저 소개해요.</p>':'';
  const stopUrl=p=>placeUrl(p)+'?activity='+activityToInvite[course.activity];
  const stops=course.places.map((p,i)=>{
-  const index='<i>'+String(i+1).padStart(2,'0')+'</i>';
+  const index='<i>'+(mealsOnly?'식사':String(i+1).padStart(2,'0'))+'</i>';
   if(p.external)return '<span class="partner-stop">'+index+escapeHtml(p.name)+'</span>';
   const src=safeUrl(p.image);
   return '<a href="'+escapeHtml(stopUrl(p))+'">'+index+(src?'<img class="n22-public-photo" loading="lazy" src="'+escapeHtml(src)+'" alt="">':'')+escapeHtml(p.name)+'<b aria-hidden="true">›</b></a>';
@@ -33,9 +35,9 @@ export function courseCard(course){
   '<small>'+escapeHtml([course.region,course.duration].filter(Boolean).join(' · '))+'</small></div></div>')+
   '<div class="n22-public-card-copy">'+
   '<h3>'+title+'</h3><p class="n22-public-desc">'+escapeHtml(course.description)+'</p>'+
-  (stops?'<div role="group" class="n22-public-route" aria-label="코스에 포함된 장소">'+stops+'</div>':'')+links+(course.places.some(p=>p.source==='geoapify')?'<small class="n44-attribution">Powered by <a href="https://www.geoapify.com/" target="_blank" rel="noopener">Geoapify</a> · <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors</a></small>':'')+
+  routeNote+(stops?'<div role="group" class="n22-public-route" aria-label="코스에 포함된 장소">'+stops+'</div>':'')+links+(course.places.some(p=>p.source==='geoapify')?'<small class="n44-attribution">Powered by <a href="https://www.geoapify.com/" target="_blank" rel="noopener">Geoapify</a> · <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors</a></small>':'')+
   '<div class="n22-public-bottom">'+
-  (first.external?'<button type="button" data-n43-course-news="'+escapeHtml(course.activity)+'">이 활동 일정 소식 받기 →</button>':'<button type="button" data-companion-interest="'+escapeHtml(first.id)+'" data-companion-activity="'+escapeHtml(course.activity)+'">이 코스 함께 가고 싶어요 →</button>')+'</div></div></article>';
+  (first.external?'<button type="button" data-n43-course-news="'+escapeHtml(course.activity)+'">이 활동 일정 소식 받기 →</button>':'<button type="button" data-companion-interest="'+escapeHtml(first.id)+'" data-companion-activity="'+escapeHtml(course.activity)+'">이 코스에 관심 남기기 →</button>')+'</div></div></article>';
 }
 const interestKey='nagachi.meetup-interest-token';
 const validToken=t=>typeof t==='string'&&/^[0-9a-f]{64}$/.test(t);

@@ -113,6 +113,7 @@ try{
     await ev('document.querySelector(".n51-recommend").click();document.querySelector(".day-controls button").click();document.querySelector(".day-open").click()');
     await until(()=>ev('location.hash==="#n22-public-course-list"&&!!document.querySelector("#n22-public-course-list").offsetHeight'));
     assert.ok(await ev('document.querySelector(".n49-program-link").getAttribute("aria-current")==="true"'));
+    assert.ok(await ev('document.querySelector(".route-note")?.textContent.includes("산행지 미공개")'),'a restaurant alone does not identify a trail');
     await shot('hike-program-'+suffix);
     assert.ok(await ev('document.querySelector(".n52-shortcuts").getBoundingClientRect().top>=document.querySelector(".site-header").getBoundingClientRect().bottom-1'),'featured course keeps both tabs below header');
     await ev('document.querySelector(".n22-public-card [data-companion-interest]").click()');
@@ -284,6 +285,10 @@ try{
   window.requests=[];window.reads=0;
   window.fetch=async (url,opt)=>{
    if(!String(url).startsWith('https://mock-only.supabase.co/'))return original(url,opt);
+   if(location.search==='?qa=events'&&url.endsWith('/nagachi_public_meetups')){
+    return new Response(JSON.stringify([0,1].map(i=>({id:i+1,activity:'hike',title:i?'산행 일정 예시':'지난 일정 예시',intro:'검수 전용',stage:'announced',meet_at:new Date(Date.now()+(i?1:-1)*86400000).toISOString()}))));
+   }
+   if(location.search==='?qa=events')return new Response('[]');
    if(url.endsWith('/nagachi_public_courses')&&++window.reads===1)return new Response('{}',{status:503});
    if(!url.endsWith('/record_event'))return new Response('[]');
    window.requests.push(JSON.parse(opt.body).payload);
@@ -310,6 +315,12 @@ try{
  await until(()=>ev('!!document.querySelector("#survey-done")'));
  assert.ok(await ev('requests.length===4&&requests[0].details.response_id&&requests[0].details.response_id===requests[1].details.response_id&&requests[0].place_id===requests[1].place_id&&!!document.querySelector(".receipt-place").textContent'));
  await shot('receipt-390');
+ await go('/?qa=events','.n51-hero');
+ await until(()=>ev('document.querySelector(".day-open strong")?.textContent==="산행 일정 예시"'));
+ await ev('document.querySelector(".day-open").click()');
+ await until(()=>ev('!!document.querySelector(".n22-meetup-preview")?.offsetHeight'));
+ assert.ok(await ev('document.querySelector(".n22-meetup-preview h3").textContent==="산행 일정 예시"&&!document.querySelector("[data-n25-apply]")'));
+ await shot('scheduled-390');
  await call('Fetch.disable');ws.removeEventListener('message',intercept);
  assert.deepEqual(errors,[],'uncaught browser JS errors');
  console.log('v51 local browser layout checks passed. Production database requests blocked; mock-only retry and consent flow verified.');

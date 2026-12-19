@@ -21,3 +21,9 @@ body[data-page=home].n12-ready .n12-home {
 }
 .n20-interest-dialog .survey-status[data-state=error]:not(:empty){color:#982d13!important;word-break:keep-all;font-size:14px!important;line-height:1.4}
 .n20-interest-dialog .n18-done .receipt-place{color:#31463f;font-size:16px;overflow-wrap:anywhere;font-weight:700}
+
+body #n22-public-programs .route-note{
+ margin:6px 0 0;color:#53616b;font-size:14px;line-height:1.6;word-break:keep-all
+}
+body #n22-public-programs .route-note strong{color:#91431e;font-weight:700;margin-right:4px}
+body #n22-public-programs .n22-public-route i{white-space:nowrap}
