@@ -38,3 +38,14 @@ body dialog.n20-interest-dialog .activity-edit summary.n19-chosen-status{display
 .activity-edit fieldset p,.activity-edit fieldset [role=status]{font-size:14px;color:#586272;margin:4px 0}
 @media(min-width:540px){body[data-page=home].n12-ready .n12-home .n51-hero .day-cover .day-open{padding-top:18px}}
 body #n22-public-programs .n22-public-route img.n22-public-photo[hidden]{display:none!important}
+body[data-page=home].n12-ready .n12-home #n22-public-programs .walk-cover>div{
+ flex-direction:column;text-align:left;max-width:47%;padding:0 0 4% 5%;line-height:1.25;word-break:keep-all
+}
+body[data-page=home].n12-ready .n12-home #n22-public-programs .walk-cover small{background:#ffffffcd;border-radius:5px;padding:2px 4px;font-size:13px;color:#1b3536}
+body[data-page=home].n12-ready .n12-home .n51-hero .day-cover .day-open span{font-size:clamp(12px,3.2vw,15px)}
+body[data-page=home].n12-ready .n12-home .n51-hero .day-cover .day-open strong{line-height:1.23}
+body[data-page=home].n12-ready .n12-home .n51-hero .day-cover .day-controls:before{background:#162e33ad;inset:10px 7px}
+body dialog.n20-interest-dialog .activity-edit summary #chosen-label{font-weight:650}
+body dialog.n20-interest-dialog .activity-edit summary b{display:flex;align-items:center;min-height:44px;gap:6px}
+body dialog.n20-interest-dialog .activity-edit summary b:after{content:"";width:7px;height:7px;border-right:2px solid;border-bottom:2px solid;transform:rotate(45deg);margin:0 4px 4px 0}
+body dialog.n20-interest-dialog .activity-edit[open] summary b:after{transform:rotate(225deg);margin:4px 4px 0 0}

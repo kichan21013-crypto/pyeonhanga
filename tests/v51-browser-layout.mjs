@@ -96,6 +96,7 @@ try{
   assert.ok(fixture.width>=fixture.list-4&&fixture.button>=44,'single course fills the list and has a touch target');
   await ev('document.querySelector("#n22-public-programs").scrollIntoView({block:"start",behavior:"instant"})');
   await ev('Promise.race([document.querySelector("img.n22-public-photo").decode().catch(()=>{}),new Promise(r=>setTimeout(r,3000))])');
+  assert.ok(await ev('(()=>{const c=document.querySelector(".walk-cover"),a=c.querySelector("strong").getBoundingClientRect(),b=c.querySelector("small").getBoundingClientRect(),r=c.getBoundingClientRect();return a.bottom<=b.top&&b.bottom<=r.bottom&&a.right<=r.left+r.width*.49})()'),'course labels stay on the clear left side');
   await shot('program-fixture-'+suffix);
   if(width===390){
     await ev(`(async()=>{const {courseCard}=await import('/assets/v22-public-programs.js?v=20261207-v50&ui=v61');
@@ -105,6 +106,7 @@ try{
     assert.ok(await ev('document.querySelector(".walk-cover>img").width>document.querySelector("img.n22-public-photo").offsetWidth'));
     await ev('Promise.race([document.querySelector("img.n22-public-photo").decode().catch(()=>{}),new Promise(r=>setTimeout(r,3500))])');
     assert.equal(await ev('document.querySelector(".n22-public-route a").search'),'?activity=hike');
+    assert.ok(await ev('document.querySelector(".walk-cover>div strong").getBoundingClientRect().bottom<=document.querySelector(".walk-cover>div small").getBoundingClientRect().top'));
     await shot('hike-program-'+suffix);
     await ev('document.querySelector(".n22-public-card [data-companion-interest]").click()');
     await until(()=>ev('!!document.querySelector("dialog[open] .interest-context")'));
