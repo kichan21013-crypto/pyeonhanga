@@ -179,14 +179,14 @@ function companionDialog(p, trigger = null, program = null) {
       '<p class="n18-selected-place"><img class="n57-interest-art" src="/assets/v60/'+artFor[initialActivity]+'.webp" width="28" height="28" alt="">' +
         '<span class="interest-context">'+context+'</span></p>' +
       '<div class="n13-survey-progress" aria-label="2단계 중 1단계"><span class="is-active"></span><span></span></div>' +
-      '<p class="n13-survey-step-title">1 / 2 · 관심 있는 하루</p>' +
+      '<p class="n13-survey-step-title">1 / 2 · 연령대 선택</p>' +
       '<form class="survey n18-preference-form n19-preference-form" id="companion-survey" novalidate>' +
         '<div class="n13-survey-step" data-n13-step="1"><div class="n49-step-scroll">' +
           radio('age','어느 연령대이세요?','n18-age-grid') +
+          '<details class="activity-edit"><summary class="n19-chosen-status"><span id="chosen-label"></span><b>활동 변경</b></summary>'+
           '<fieldset class="n19-multi-field"><legend>함께하고 싶은 활동</legend>' +
-          '<p>선택한 활동을 바꾸거나 더 고를 수 있어요.</p>' +
-          '<div class="n19-activity-options">'+activityCards+'</div>' +
-          '<div class="n19-chosen-status" role="status">선택한 취향 <strong id="n19-choice-total">1개</strong></div></fieldset></div>' +
+          '<p>여러 개를 선택할 수 있어요.</p><div class="n19-activity-options">'+activityCards+'</div>' +
+          '<div role="status">선택한 취향 <strong id="n19-choice-total">1개</strong></div></fieldset></details></div>' +
           '<div class="n49-step-actions"><p class="n20-first-status" role="status" aria-live="polite"></p>' +
           '<button type="button" class="button primary full n18-next" data-n13-next>' +
             '다음 <span aria-hidden="true">→</span></button></div></div>' +
@@ -258,8 +258,10 @@ function companionDialog(p, trigger = null, program = null) {
     if(badge){badge.hidden=!selected;if(selected)badge.src='/assets/v60/'+artFor[choices[0]]+'.webp';}
     const count=dialog.querySelector('#n19-choice-total');
     if(count)count.textContent=selected+'개';
+    dialog.querySelector('#chosen-label').textContent=GROUP_ACTIVITIES.filter(x=>choices.includes(x.id)).map(x=>x.id==='travel'?'여행':x.label).join(' · ')||'활동을 골라주세요';
     syncInterestPeople();
   }
+  syncChoiceCount();
   form.addEventListener('change',event=>{
     if(event.target.matches('[name="activity-interest"]'))syncChoiceCount();
   });
@@ -268,7 +270,7 @@ function companionDialog(p, trigger = null, program = null) {
     progress.children[0].classList.add('is-active');
     progress.children[1].classList.toggle('is-active',number===2);
     progress.setAttribute('aria-label','2단계 중 '+number+'단계');
-    stepLabel.textContent=number===1?'1 / 2 · 관심 있는 하루':'2 / 2 · 동행 관심 남기기';
+    stepLabel.textContent=number===1?'1 / 2 · 연령대 선택':'2 / 2 · 등록 전 확인';
     status.textContent='';
     status.dataset.state='';
     firstStatus.textContent='';
@@ -284,7 +286,7 @@ function companionDialog(p, trigger = null, program = null) {
   dialog.querySelector('[data-n13-next]').onclick=()=>{
     const age=form.querySelector('[name="age"]:checked');
     if(!age){firstStatus.textContent='연령대를 선택해 주세요.';form.querySelector('[name="age"]')?.focus();return;}
-    if(!chosenActivities().length){firstStatus.textContent='같이 해보고 싶은 일을 하나 이상 골라주세요.';return;}
+    if(!chosenActivities().length){form.querySelector('.activity-edit').open=true;firstStatus.textContent='같이 해보고 싶은 일을 하나 이상 골라주세요.';return;}
     showStep(2);
   };
   dialog.querySelector('[data-n13-back]').onclick=()=>showStep(1);

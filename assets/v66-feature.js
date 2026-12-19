@@ -3,7 +3,7 @@ const ideas=[
  ['travel','바다 따라\n기차 여행','여행지 둘러보기'],
  ['outing','강변 산책과\n커피 한 잔','산책할 곳 찾기'],
  ['hike','나란히 걷는\n초록 산길','산행지 둘러보기'],
- ['eat','따뜻한 한 그릇\n함께해요','맛집 둘러보기'],
+ ['eat','따뜻한 한 끼\n함께해요','맛집 둘러보기'],
  ['brand','가고 싶은 곳,\n함께할 사람.','나가치 모임 보기']
 ];
 export function setupFeature(home){
@@ -19,7 +19,7 @@ export function setupFeature(home){
   const {id,title,action,label,target}=slides[index];
   hero.dataset.scene=id;
   image.hidden=id==='brand';
-  if(!image.hidden)image.src='/assets/v60/scene-'+id+'.webp';
+  if(!image.hidden)image.src='/assets/v67/'+id+'.webp';
   link.querySelector('span').textContent=label;
   link.querySelector('strong').textContent=title;
   link.querySelector('b').textContent=action+'  →';

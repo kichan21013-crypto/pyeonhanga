@@ -1,0 +1,39 @@
+/* The two walkers share the same arch as the original mark. */
+body .site-header .brand-mark{
+ background:#e95532!important;transform:rotate(-7deg)!important;border-radius:38%!important;
+ font-size:0!important;position:relative;overflow:hidden;box-shadow:none!important
+}
+body .site-header .brand-mark::before,body .site-header .brand-mark::after{
+ content:"";position:absolute;width:53%;height:45%;bottom:8%;border:3px solid white;border-bottom:0;border-radius:60% 60% 0 0;box-sizing:border-box;transform:rotate(0deg);left:7%;background:transparent
+}
+body .site-header .brand-mark::after{left:40%;height:38%}
+body .site-header .brand-mark{background:radial-gradient(circle at 32% 30%,white 10%,transparent 11%),radial-gradient(circle at 67% 37%,#ffe7ad 9%,transparent 10%),#df502e!important}
+body[data-page=home].n12-ready .n12-home{
+ .n51-hero .day-cover img.day-scene{width:100%!important;mask-image:none!important;object-fit:fill;filter:none!important}
+ .n51-hero .day-cover .day-open{justify-content:flex-start;padding-top:5%;gap:4px}
+ .n51-hero .day-cover .day-open strong{max-width:44%;font-size:clamp(18px,5.25vw,29px)}
+ .n51-hero .day-cover .day-open b{font-size:13px;padding:3px 7px;background:#ffffffdd;border-radius:7px;color:#143b36}
+ .n51-hero .day-cover .day-open span{color:#173e3c}
+ .n51-hero .day-controls{right:4px;bottom:0}
+ #n22-public-programs .walk-cover{position:relative;display:block;background:#f5f3e7;aspect-ratio:2.5}
+ #n22-public-programs .walk-cover>img{display:block;width:100%;height:100%;object-fit:cover}
+ #n22-public-programs .walk-cover>div{position:absolute;inset:0;display:flex;align-items:flex-start;justify-content:center;gap:5px;padding:0 0 3% 5%;color:#163a36}
+ #n22-public-programs .walk-cover .n22-public-tag{background:#ffffffdf!important;color:#17493f!important;border-radius:6px!important;font-size:12px!important;padding:3px 7px!important}
+ .walk-cover strong{font-size:clamp(18px,5vw,24px);letter-spacing:-.05em}
+ .walk-cover small{font-size:13px}
+ #n22-public-programs .n22-public-route img.n22-public-photo{width:54px!important;height:44px!important;flex:none;object-fit:cover;border-radius:8px!important;margin:7px 2px}
+ #n22-public-programs .n22-public-route a{font-size:15px}
+ .partner-stop{display:flex;align-items:center;min-height:44px;gap:10px}
+ #n22-public-programs .n22-public-card-copy{gap:9px!important}
+ #n22-public-programs .n22-public-desc{display:block;line-height:1.5!important;font-size:14px!important;overflow-wrap:anywhere}
+ #n22-public-programs .n22-public-bottom button{min-height:48px!important;font-size:16px!important}
+}
+body dialog.n20-interest-dialog .activity-edit{margin:12px 0 0;border-block:1px solid #e7ebed}
+body dialog.n20-interest-dialog .activity-edit summary.n19-chosen-status{display:flex!important;align-items:center;justify-content:space-between;gap:10px;cursor:pointer;min-height:50px;padding:6px 0!important;margin:0!important;color:#273442!important;font-size:15px!important}
+.activity-edit summary::-webkit-details-marker{display:none}
+.activity-edit summary b{font-size:14px;color:#246651;flex:none}
+.activity-edit summary b:after{content:' ⌄'}
+.activity-edit[open] summary b:after{content:' ⌃'}
+.activity-edit[open] .n19-multi-field{padding-bottom:10px!important}
+.activity-edit fieldset p,.activity-edit fieldset [role=status]{font-size:14px;color:#586272;margin:4px 0}
+@media(min-width:540px){body[data-page=home].n12-ready .n12-home .n51-hero .day-cover .day-open{padding-top:18px}}

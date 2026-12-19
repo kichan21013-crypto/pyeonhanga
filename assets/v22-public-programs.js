@@ -16,21 +16,25 @@ function dateText(value){
    new Intl.DateTimeFormat('ko-KR',{dateStyle:'medium',timeStyle:'short'}).format(d);
 }
 export function courseCard(course){
- const photo=safeUrl(course.places[0]?.image)||'/assets/garden.svg';
+ const artwork=activityToInvite[course.activity]||'outing';
  const first=course.places[0];
  const title=escapeHtml(course.title);
  const stopUrl=p=>placeUrl(p)+'?activity='+activityToInvite[course.activity];
- const stops=course.places.map((p,i)=>p.external?'':'<a href="'+escapeHtml(stopUrl(p))+'"><i>'+String(i+1).padStart(2,'0')+'</i>'+escapeHtml(p.name)+'<b aria-hidden="true">›</b></a>').join('');
- const photoMarkup=first.external?'<div class="n43-map-cover"><span aria-hidden="true">⌖</span><strong>'+escapeHtml(first.name)+'</strong><small>운영자 등록 · 지도에서 장소 확인</small></div>':'<a href="'+escapeHtml(stopUrl(first))+'" class="n22-public-photo" aria-label="'+escapeHtml(first.name)+' 장소 정보"><img src="'+photo+'" alt="'+escapeHtml(first.name)+' 장소 사진" loading="lazy"></a>';
+ const stops=course.places.map((p,i)=>{
+  const index='<i>'+String(i+1).padStart(2,'0')+'</i>';
+  if(p.external)return '<span class="partner-stop">'+index+escapeHtml(p.name)+'</span>';
+  const src=safeUrl(p.image);
+  return '<a href="'+escapeHtml(stopUrl(p))+'">'+index+(src?'<img class="n22-public-photo" loading="lazy" src="'+escapeHtml(src)+'" alt="">':'')+escapeHtml(p.name)+'<b aria-hidden="true">›</b></a>';
+ }).join('');
  const links=course.places.filter(p=>p.external).map(p=>'<a class="n43-map-link" href="'+safeUrl(p.map_url)+'" target="_blank" rel="noopener noreferrer"><strong>'+escapeHtml(p.name)+'</strong><small>'+escapeHtml(p.address)+'</small><span>'+escapeHtml(p.provider)+'에서 확인 ↗</span></a>').join('');
  return '<article class="n22-public-card">'+
-  (course.activity==='hike'?'<div class="walk-cover"><img src="/assets/v60/scene-hike.webp" alt="산행 모임 일러스트"><div>포함 장소'+photoMarkup+'</div></div>':photoMarkup)+
-  '<div class="n22-public-card-copy"><span class="n22-public-tag">기획 후보 · '+
-    escapeHtml(ADMIN_ACTIVITY_LABELS[course.activity]||'동행')+'</span>'+
+  '<div class="walk-cover" data-kind="'+artwork+'"><img src="/assets/v67/'+artwork+'.webp" alt="모임 주제 일러스트">'+
+  '<div><span class="n22-public-tag">일정 미정</span><strong>'+escapeHtml(ADMIN_ACTIVITY_LABELS[course.activity]||'동행')+'</strong>'+
+  '<small>'+escapeHtml([course.region,course.duration].filter(Boolean).join(' · '))+'</small></div></div>'+
+  '<div class="n22-public-card-copy">'+
   '<h3>'+title+'</h3><p class="n22-public-desc">'+escapeHtml(course.description)+'</p>'+
   (stops?'<div role="group" class="n22-public-route" aria-label="코스에 포함된 장소">'+stops+'</div>':'')+links+(course.places.some(p=>p.source==='geoapify')?'<small class="n44-attribution">Powered by <a href="https://www.geoapify.com/" target="_blank" rel="noopener">Geoapify</a> · <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors</a></small>':'')+
-  '<div class="n22-public-bottom"><span>'+escapeHtml(course.region||'')+' · '+
-    escapeHtml(course.duration||'하루')+'</span>'+
+  '<div class="n22-public-bottom">'+
   (first.external?'<button type="button" data-n43-course-news="'+escapeHtml(course.activity)+'">이 활동 일정 소식 받기 →</button>':'<button type="button" data-companion-interest="'+escapeHtml(first.id)+'" data-companion-activity="'+escapeHtml(course.activity)+'">이 코스 함께 가고 싶어요 →</button>')+'</div></div></article>';
 }
 const interestKey='nagachi.meetup-interest-token';

@@ -53,7 +53,7 @@ try{
   console.log('CARD',width,JSON.stringify(cards));assert.ok(cards.bottom<=20&&cards.bottom>=0,'compact card footer');assert.ok(cards.save>=44&&cards.program,'save target and programme entry visible');
   assert.deepEqual(cards.nav,['홈','장소 찾기','이용 안내','게시판','저장']);
   const v55=await ev(`(()=>{const q=s=>document.querySelector(s),r=s=>q(s).getBoundingClientRect(),c=s=>getComputedStyle(q(s));return {version:q('.n34-version').textContent,columns:c('#n16-invites').gridTemplateColumns.split(' ').length,tileDirection:c('#n16-invites button').flexDirection,primary:c('.n51-recommend').backgroundColor,secondary:c('.n49-program-link').backgroundColor,primaryHeight:r('.n51-recommend').height,programHeight:r('.n49-program-link').height,icons:q('.n12-nav').querySelectorAll('.n55-icon').length,primaryIcon:q('.n51-recommend').querySelectorAll('.n55-icon').length,navSingleLine:[...q('.n12-nav').querySelectorAll('span')].every(l=>l.getBoundingClientRect().height<=parseFloat(getComputedStyle(l).lineHeight)+2),majorLabelOnOneLine:!q('.n29-section-head h2').getBoundingClientRect().height||q('.n29-section-head h2').getBoundingClientRect().height<=parseFloat(c('.n29-section-head h2').lineHeight)+2,categoryHeadingSameRow:Math.abs(r('.n29-section-head h2').top-r('#n29-region').top)<24}})()`);
-  console.log('V55 PRODUCT',suffix,JSON.stringify(v55));assert.equal(v55.version,'v66');assert.equal(v55.columns,4);assert.equal(v55.tileDirection,'column');assert.equal(v55.primary,'rgba(0, 0, 0, 0)');assert.equal(v55.secondary,v55.primary);assert.ok(v55.primaryHeight>=48&&v55.programHeight>=48);assert.equal(v55.icons,5);assert.equal(v55.primaryIcon,1);assert.ok(v55.navSingleLine,'bottom menu text fits one line');assert.ok(v55.majorLabelOnOneLine&&v55.categoryHeadingSameRow,'category heading and region fit one row');
+  console.log('V55 PRODUCT',suffix,JSON.stringify(v55));assert.equal(v55.version,'v67');assert.equal(v55.columns,4);assert.equal(v55.tileDirection,'column');assert.equal(v55.primary,'rgba(0, 0, 0, 0)');assert.equal(v55.secondary,v55.primary);assert.ok(v55.primaryHeight>=48&&v55.programHeight>=48);assert.equal(v55.icons,5);assert.equal(v55.primaryIcon,1);assert.ok(v55.navSingleLine,'bottom menu text fits one line');assert.ok(v55.majorLabelOnOneLine&&v55.categoryHeadingSameRow,'category heading and region fit one row');
   await until(()=>ev('Array.from(document.querySelectorAll(".n56-feature-art")).every(i=>i.complete&&i.naturalWidth>0)'));
   // Remote tourist photos are not guaranteed by CI; give the existing real photos time to decode.
   await ev('Promise.race([Promise.all([...document.querySelectorAll(".n21-popular-photo img")].slice(0,2).map(i=>i.decode().catch(()=>{}))),new Promise(r=>setTimeout(r,3500))])');
@@ -61,6 +61,15 @@ try{
   if(width===390&&height===844)assert.ok(await ev('document.querySelector(".n21-popular-action").getBoundingClientRect().bottom<=document.querySelector(".n12-nav").getBoundingClientRect().top+1'),'first recommendation CTA fully visible at standard phone height');
   await ev('document.querySelector(".day-scene").decode()');
   await shot('home-'+suffix);
+  if(width===390){
+   for(const id of ['outing','hike','eat','brand','travel']){
+    await ev('document.querySelector(".day-controls button:last-child").click()');
+    if(id!=='brand')await ev('document.querySelector(".day-scene").decode()');
+    await shot('cover-'+id);
+   }
+   await go('/','.n51-hero');
+   await until(()=>ev('!!document.querySelector(".n21-place-card")'));
+  }
   if(width===390){
     await ev('document.querySelector(".n12-home").dispatchEvent(new CustomEvent("public-feature",{detail:{scheduled:false,item:{title:"산행과 식사 · 검수 예시",activity:"hike"}}}))');
     assert.equal(await ev('document.querySelector(".day-open").hash'),'#n22-public-course-list');
@@ -86,15 +95,15 @@ try{
   const fixture=await ev(`(async()=>{const {courseCard}=await import('/assets/v22-public-programs.js?v=20261207-v50&ui=v54');const list=document.querySelector('#n22-public-course-list'),catalog=await (await fetch('/data/places.json')).json();const p=catalog.find(x=>x.name==='서대문독립공원')||catalog.find(x=>x.image);list.innerHTML=courseCard({title:'검수용 코스 · 화면 예시',description:'실제 모집 정보가 아닌 카드 디자인 검수용 예시입니다.',activity:'outing',region:p.region,duration:'반나절',places:[p]});document.querySelector('[data-n50-course-label]').hidden=false;document.querySelector('[data-n54-program-status]').hidden=true;const c=list.firstElementChild;return {width:c.getBoundingClientRect().width,list:list.clientWidth,button:c.querySelector('button').getBoundingClientRect().height}})()`);
   assert.ok(fixture.width>=fixture.list-4&&fixture.button>=44,'single course fills the list and has a touch target');
   await ev('document.querySelector("#n22-public-programs").scrollIntoView({block:"start",behavior:"instant"})');
-  await ev('Promise.race([document.querySelector(".n22-public-photo img").decode().catch(()=>{}),new Promise(r=>setTimeout(r,3000))])');
+  await ev('Promise.race([document.querySelector("img.n22-public-photo").decode().catch(()=>{}),new Promise(r=>setTimeout(r,3000))])');
   await shot('program-fixture-'+suffix);
   if(width===390){
     await ev(`(async()=>{const {courseCard}=await import('/assets/v22-public-programs.js?v=20261207-v50&ui=v61');
       const catalog=await (await fetch('/data/places.json')).json(),p=catalog.find(x=>x.name==='성수노루')||catalog.find(x=>x.image);
       document.querySelector('#n22-public-course-list').innerHTML=courseCard({title:'산행과 식사 · 검수 예시',activity:'hike',description:'화면 검수용 예시입니다.',region:p.region,duration:'반나절',places:[p]});
       await document.querySelector('.walk-cover>img').decode()})()`);
-    assert.ok(await ev('document.querySelector(".walk-cover>img").width>document.querySelector(".walk-cover a").offsetWidth'));
-    await ev('Promise.race([document.querySelector(".walk-cover a img").decode().catch(()=>{}),new Promise(r=>setTimeout(r,3500))])');
+    assert.ok(await ev('document.querySelector(".walk-cover>img").width>document.querySelector("img.n22-public-photo").offsetWidth'));
+    await ev('Promise.race([document.querySelector("img.n22-public-photo").decode().catch(()=>{}),new Promise(r=>setTimeout(r,3500))])');
     assert.equal(await ev('document.querySelector(".n22-public-route a").search'),'?activity=hike');
     await shot('hike-program-'+suffix);
     await ev('document.querySelector(".n22-public-card [data-companion-interest]").click()');
@@ -144,7 +153,12 @@ try{
   const dock=await ev(`(()=>{const d=document.querySelector("dialog[open]"),b=d.querySelector("[data-n13-next]"),a=d.getBoundingClientRect(),r=b.getBoundingClientRect();const scroll=d.querySelector('[data-n13-step="1"] .n49-step-scroll'),end=d.querySelector('.n19-chosen-status').getBoundingClientRect();return {button:r.height,inside:r.bottom<=a.bottom+1&&r.top>=a.top,viewport:r.bottom<=innerHeight+1,gap:scroll.getBoundingClientRect().bottom-end.bottom,outerGap:a.bottom-r.bottom}})()`);
   console.log('DIALOG',width,JSON.stringify(dock));assert.ok(dock.button>=44&&dock.inside&&dock.viewport,'interest action reachable');assert.ok(dock.gap<=45&&dock.outerGap<=36,'no unused space after last activity choice or action dock');
   assert.ok(await ev('Math.abs(document.querySelector("dialog[open]").getBoundingClientRect().bottom-innerHeight)<=2'),'mobile interest bottom sheet');
+  assert.ok(await ev('!document.querySelector(".activity-edit").open&&!!document.querySelector("#chosen-label").textContent'));
   await shot('interest-'+suffix);
+  await ev('document.querySelector(".activity-edit summary").click()');
+  await ev('document.querySelector("[name=activity-interest]:not(:checked)").click()');
+  assert.equal(await ev('document.querySelector("#n19-choice-total").textContent'),'2개');
+  await ev('document.querySelector("[name=activity-interest]:checked:not([value=food])").click();document.querySelector(".activity-edit summary").click()');
   await until(()=>ev('Array.from(document.querySelectorAll("dialog[open] .n54-choice-art")).every(i=>i.complete&&i.naturalWidth>0)'));
   await ev('document.querySelector("dialog[open] [name=age]").click();document.querySelector("dialog[open] [data-n13-next]").click()');
   await until(()=>ev('!document.querySelector("dialog[open] .n20-last-step").hidden'));
