@@ -12,6 +12,7 @@ export function setupFeature(home){
  box.className='day-cover';
  box.innerHTML='<img class="day-scene" alt=""><a class="day-open"><span></span><strong></strong><b></b></a><div class="day-controls"><button type="button" aria-label="이전 제안">‹</button><output aria-live="polite"></output><button type="button" aria-label="다음 제안">›</button></div>';
  hero.append(box);
+ hero.after(box.querySelector('.day-controls'));
  const image=box.querySelector('img'),link=box.querySelector('a');
  const slides=ideas.map(([id,title,action])=>({id,title,action,label:id==='brand'?'나가치가 준비하는 소모임':'나가치의 하루 제안'}));
  let index=0,interacted=false,start;
@@ -25,10 +26,12 @@ export function setupFeature(home){
   link.querySelector('b').textContent=action+'  →';
   link.setAttribute('aria-label',label+' '+title+' '+action);
   link.href=target||(id==='brand'?'#n22-public-programs':'/?together='+id);
-  box.querySelector('output').textContent=(index+1)+' / '+slides.length;
+  const out=home.querySelector('.day-controls output');
+  out.setAttribute('aria-label',(index+1)+' / '+slides.length);
+  out.replaceChildren(...slides.map((s,i)=>{const dot=document.createElement('i');dot.classList.toggle('on',i===index);return dot;}));
  }
  function move(by){interacted=true;index=(index+by+slides.length)%slides.length;paint();}
- const [back,next]=box.querySelectorAll('button');
+ const [back,next]=home.querySelectorAll('.day-controls button');
  back.onclick=()=>move(-1);next.onclick=()=>move(1);
  link.addEventListener('touchstart',e=>{start=e.touches.length===1?e.touches[0]:null},{passive:true});
  link.addEventListener('touchend',e=>{
@@ -40,7 +43,7 @@ export function setupFeature(home){
  link.onclick=e=>{
   if(e.ctrlKey||e.metaKey||e.shiftKey||e.altKey)return;
   const {id,target}=slides[index];
-  if(target||id==='brand')return;
+  if(target||id==='brand'){home.dispatchEvent(new Event('show-programs'));return;}
   e.preventDefault();home.querySelector('[data-v16-invite="'+id+'"]').click();
   home.querySelector('[data-v16-invite="'+id+'"]').focus({preventScroll:true});
  };

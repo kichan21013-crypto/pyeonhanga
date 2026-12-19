@@ -9,7 +9,7 @@ const $=(s,root=document)=>root.querySelector(s);
 const labelFor=id=>POPULAR_ACTIVITIES.find(a=>a.id===id);
 const bottomLine='<p class="n21-real-note">최근 90일 동의·저장된 관심 기준 · 실제 참가 인원 아님</p>';
 const categoryLabel={food:'맛집',outing:'나들이',travel:'여행',hike:'산행'};
-const headlineSuffix={food:' 함께 가요',outing:' 산책 동행',travel:' 나들이 동행',hike:' 산행 동행'};
+
 function placeCard(entry,index=0){
  const p=entry.place,ranked=Number.isSafeInteger(entry.interestedCount)&&entry.interestedCount>=5;
  const image=safeUrl(p.image)||'/assets/garden.svg',title=escapeHtml(p.name);
@@ -19,7 +19,7 @@ function placeCard(entry,index=0){
   '<img src="'+image+'" alt="'+title+' 장소 사진" loading="lazy" width="480" height="340"></a>'+
   '<span class="n30-rank '+(ranked?'is-ranked':'')+'">'+(ranked?'인기 '+(index+1)+'위':'동행 추천')+'</span>'+
   '<button type="button" class="save-icon n12-save n30-save '+(saved?'is-saved':'')+'" data-save="'+escapeHtml(p.id)+'" aria-label="'+title+' 저장하기" aria-pressed="'+saved+'">'+icon('heart')+'</button></div>'+
-  '<div class="n21-popular-content"><h3>'+title+escapeHtml(headlineSuffix[entry.activity.id]||' 함께 가요')+'</h3>'+
+  '<div class="n21-popular-content"><h3>'+title+'</h3>'+
   '<div class="n30-meta"><span class="n21-popular-type">'+icon('pin')+escapeHtml(p.region||'')+' · '+escapeHtml(categoryLabel[entry.activity.id]||p.category)+'</span>'+
   (ranked?'<span class="n30-count">'+icon('people')+entry.interestedCount+'건 관심</span>':'')+'</div>'+
   '<button type="button" data-companion-interest="'+escapeHtml(p.id)+'" data-companion-activity="'+entry.activity.id+'" class="n21-popular-action">관심 남기기 <span aria-hidden="true">→</span></button></div></article>';
@@ -71,7 +71,7 @@ export function setupPopularFirst({home,loadPlaces,scrollToInvites}){
   const view=choosePopularView({places,activities});
   target.dataset.view=view;
   setExpanded(false);
-  if(heroLabel)heroLabel.textContent=view==='discovery'?'추천 동행 보기':'인기 동행 보기';
+  if(heroLabel){heroLabel.title=view==='discovery'?'추천 동행 보기':'인기 동행 보기';heroLabel.textContent=view==='discovery'?'추천 장소':view==='places'?'인기 장소':'인기 활동';}
   if(view==='places'){
     heading.textContent=(region?region+' · ':'')+'지금 인기 있는 동행';
     sub.textContent='지금 가장 많은 관심을 받고 있는 동행을 만나보세요.';

@@ -138,7 +138,7 @@ export function setupPublicPrograms({home,loadPlaces}){
      !listingsReady?'소식 확인하기':shownEvents.length?'지난 모임 보기':'다음 모임 준비 중';
   }
   setStatus(!listingsReady?'모임 소식을 불러오지 못했어요. 잠시 후 다시 확인해 주세요.':!shownCourses.length&&!shownEvents.length?'아직 공개된 모임이 없어요. 가고 싶은 곳에 관심을 남겨주세요.':'');
-  const popular=$('#n21-popular',home);if(popular&&shownEvents.length)popular.before(section);
+
   if(!shownCourses.length&&!shownEvents.length&&!storedToken()&&!accountToken()){
    section.hidden=false;return;
   }

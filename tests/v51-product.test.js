@@ -5,7 +5,7 @@ test('v51 compact brand introduction, direct search and real programme ordering'
  assert.match(home,/class="n51-hero"/);assert.match(home,/src="\/assets\/v60\/hero.webp"/);
  assert.match(home,/class="n51-search-label"/);assert.match(home,/home\.querySelector\('\.n51-hero'\)\.before\(home\.querySelector\('#n14-place-browse'\)\)/);
  assert.match(home,/querySelector\('\.n29-discover'\)\.after\(home\.querySelector\('#n21-popular'\)\)/);
- assert.match(home,/class="n34-version">v67/);
+ assert.match(home,/class="n34-version">v68/);
 });
 test('v51 product layer loads once after v50 across customer pages and preserves pilot noindex',async()=>{
  const place=(await readdir(new URL('../dist/places/',import.meta.url)))[0];
