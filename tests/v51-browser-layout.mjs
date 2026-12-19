@@ -118,7 +118,7 @@ try{
     assert.ok(await ev('document.querySelector(".n52-shortcuts").getBoundingClientRect().top>=document.querySelector(".site-header").getBoundingClientRect().bottom-1'),'featured course keeps both tabs below header');
     await shot('hike-program-'+suffix);
     await ev('document.querySelector(".course-info summary").click();document.querySelector(".course-info").scrollIntoView({block:"center",behavior:"instant"})');
-    assert.ok(await ev('document.querySelector(".course-info").open&&document.querySelector(".course-info dd").offsetHeight&&document.querySelector(".course-info").textContent.includes("모임 비용은 미정")'));
+    assert.ok(await ev('document.querySelector(".course-info").open&&document.querySelector(".course-info dd").offsetHeight&&document.querySelector(".course-info").textContent.includes("관심 등록은 무료")'));
     await shot('course-info-390');
     await ev('document.querySelector(".course-info summary").click()');
     await ev('document.querySelector(".n22-public-card [data-companion-interest]").click()');
@@ -294,8 +294,12 @@ try{
     await new Promise(resolve=>window.finishCounts=resolve);
     return new Response('[]');
    }
+   if(location.search==='?qa=events'&&url.endsWith('/nagachi_public_courses')){
+    const p=(await (await original('/data/places.json')).json()).find(p=>p.name==='성수노루');
+    return new Response(JSON.stringify([{id:77,title:'코스 일정 검수',activity:'hike',description:'검수 전용',region:'서울',duration:'반나절',place_ids:[p.id]}]));
+   }
    if(location.search==='?qa=events'&&url.endsWith('/nagachi_public_meetups')){
-    return new Response(JSON.stringify([0,1].map(i=>({id:i+1,activity:'hike',title:i?'산행 일정 예시':'지난 일정 예시',intro:'검수 전용',stage:'announced',meet_at:new Date(Date.now()+(i?1:-1)*86400000).toISOString()}))));
+    return new Response(JSON.stringify([0,1].map(i=>({id:i+1,course_id:77,activity:'hike',title:i?'산행 일정 예시':'지난 일정 예시',intro:'검수 전용',stage:'announced',meet_at:new Date(Date.now()+(i?1:-1)*86400000).toISOString()}))));
    }
    if(location.search==='?qa=events')return new Response('[]');
    if(url.endsWith('/nagachi_public_courses')&&++window.reads===1)return new Response('{}',{status:503});
@@ -333,6 +337,7 @@ try{
  await until(()=>ev('document.querySelector("[data-n50-state]")?.textContent.includes("모집 전")'));
  assert.ok(await ev('document.querySelector(".n22-meetup-bottom small").textContent.includes("한국 시간")&&parseFloat(getComputedStyle(document.querySelector(".n22-meetup-bottom small")).fontSize)>=15'));
  await ev('document.querySelector("#n22-public-meetups").scrollIntoView({behavior:"instant",block:"start"})');
+ assert.ok(await ev('document.querySelector(".n22-public-tag").textContent==="일정 공개"&&document.querySelector(".course-info dd").textContent===document.querySelector(".n22-meetup-bottom small").textContent'));
  await shot('scheduled-390');
  await go('/?qa=slow','.n51-hero');
  await until(()=>ev('!!window.finishCounts&&!!document.querySelector(".n21-place-card")'));

@@ -15,17 +15,19 @@ function dateText(value){
  return Number.isNaN(d.getTime())?'일정 조율 중':
    new Intl.DateTimeFormat('ko-KR',{timeZone:'Asia/Seoul',month:'long',day:'numeric',year:'numeric',weekday:'short',hour:'numeric',minute:'2-digit'}).format(d);
 }
-export function courseCard(course){
+export function courseCard(course,meeting=null){
+ const dated=meeting?.meet_at&&new Date(meeting.meet_at).getTime()>Date.now();
+ const when=dated?escapeHtml(dateText(meeting.meet_at))+' (한국 시간)':'공개된 날짜가 없어요.';
  const artwork=activityToInvite[course.activity]||'outing';
  const first=course.places[0];
  const title=escapeHtml(course.title);
  const mealsOnly=course.activity==='hike'&&course.places.every(p=>p.category==='맛집');
  const routeNote=mealsOnly?'<p class="route-note"><strong>산행지 미공개</strong> 식사 장소만 먼저 소개해요.</p>':'';
  const info='<details class="course-info"><summary>일정과 비용 안내</summary><dl>'+
-  '<dt>일정</dt><dd>아직 정해지지 않았어요.</dd>'+
-  (course.activity==='hike'?'<dt>산행</dt><dd>거리와 난이도는 공개 전이에요.</dd>':'')+
-  '<dt>비용</dt><dd>관심 등록은 무료예요. 모임 비용은 미정이에요.</dd>'+
-  '<dt>참여 방법</dt><dd>모집이 시작되면 나가치 모임에서 따로 신청해 주세요.</dd></dl></details>';
+  '<dt>일정</dt><dd>'+when+'</dd>'+
+  (course.activity==='hike'?'<dt>산행</dt><dd>거리와 난이도는 모임 안내에서 확인해 주세요.</dd>':'')+
+  '<dt>비용</dt><dd>관심 등록은 무료예요. 식비와 교통비는 별도로 확인해 주세요.</dd>'+
+  '<dt>참여 방법</dt><dd>‘참가 모집 중’ 표시가 있는 모임에서 따로 신청해 주세요.</dd></dl></details>';
  const stopUrl=p=>placeUrl(p)+'?activity='+activityToInvite[course.activity];
  const stops=course.places.map((p,i)=>{
   const index='<i>'+(mealsOnly?'식사':String(i+1).padStart(2,'0'))+'</i>';
@@ -36,7 +38,7 @@ export function courseCard(course){
  const links=course.places.filter(p=>p.external).map(p=>'<a class="n43-map-link" href="'+safeUrl(p.map_url)+'" target="_blank" rel="noopener noreferrer"><strong>'+escapeHtml(p.name)+'</strong><small>'+escapeHtml(p.address)+'</small><span>'+escapeHtml(p.provider)+'에서 확인 ↗</span></a>').join('');
  return '<article class="n22-public-card">'+
   (first.external?'<div class="n43-map-cover"><span aria-hidden="true">⌖</span><strong>'+escapeHtml(first.name)+'</strong><small>운영자 등록 · 지도에서 장소 확인</small></div>':'<div class="walk-cover" data-kind="'+artwork+'"><img src="/assets/v67/'+artwork+'.webp" alt="모임 주제 일러스트">'+
-  '<div><span class="n22-public-tag">일정 미정</span><strong>'+escapeHtml(ADMIN_ACTIVITY_LABELS[course.activity]||'동행')+'</strong>'+
+  '<div><span class="n22-public-tag">'+(dated?'일정 공개':'일정 미정')+'</span><strong>'+escapeHtml(ADMIN_ACTIVITY_LABELS[course.activity]||'동행')+'</strong>'+
   '<small>'+escapeHtml([course.region,course.duration].filter(Boolean).join(' · '))+'</small></div></div>')+
   '<div class="n22-public-card-copy">'+
   '<h3>'+title+'</h3><p class="n22-public-desc">'+escapeHtml(course.description)+'</p>'+
@@ -159,8 +161,9 @@ export function setupPublicPrograms({home,loadPlaces}){
      ['food','hike','outing','travel'].includes(m.activity)&&
      m.stage==='announced'&&typeof m.title==='string'&&typeof m.intro==='string');
   openIds=new Set(shownEvents.filter(m=>!m.meet_at||new Date(m.meet_at).getTime()>Date.now()).map(m=>Number(m.id)));
-  // Preserve the server ordering within upcoming and past groups.
-  shownEvents.sort((a,b)=>Number(openIds.has(Number(b.id)))-Number(openIds.has(Number(a.id))));
+  // The next dated meeting precedes undated proposals and past events.
+  const group=m=>!openIds.has(Number(m.id))?2:m.meet_at?0:1;
+  shownEvents.sort((a,b)=>group(a)-group(b)||(group(a)===0?Date.parse(a.meet_at)-Date.parse(b.meet_at):0));
   if(programLink)programLink.hidden=false;
   const listingsReady=courseRes.ok&&Array.isArray(courseRes.data)&&meetRes.ok&&Array.isArray(meetRes.data);
   const preview=programLink?.querySelector('[data-program-preview]');
@@ -175,7 +178,7 @@ export function setupPublicPrograms({home,loadPlaces}){
   if(!listingsReady||(!shownEvents.length&&!shownCourses.length)){
    showNext(!listingsReady,!listingsReady?'모임 소식을 불러오지 못했어요':'아직 공개된 모임이 없어요');
   }
-  list.innerHTML=shownCourses.length?shownCourses.map(courseCard).join(''):'';
+  list.innerHTML=shownCourses.length?shownCourses.map(course=>courseCard(course,shownEvents.find(m=>Number(m.course_id)===Number(course.id)&&new Date(m.meet_at).getTime()>Date.now()))).join(''):'';
   const courseLabel=section.querySelector('[data-n50-course-label]');if(courseLabel)courseLabel.hidden=!shownCourses.length;
   section.querySelector('.n22-public-heading')?.after(meetups);
   meetups.innerHTML=shownEvents.length?

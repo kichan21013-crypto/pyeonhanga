@@ -19,7 +19,7 @@ test('v55 layer ships after v54 with cache versioning; preserves noindex and all
  const home=await read('assets/v12-direct-home.js'),css=await read('assets/v55-product.css');
  assert.match(home,/data-v16-invite/);assert.match(home,/setupTogetherJourney\(\{home,loadPlaces:loadCatalog\}\)/);
  assert.match(home,/setupPublicPrograms\(\{home,loadPlaces:loadCatalog\}\)/);
- assert.match(home,/v60\/'/);assert.match(home,/v60\/hero\.webp/);
+ assert.match(home,/v70\/'/);assert.match(home,/v60\/hero\.webp/);
  assert.doesNotMatch(css,/@import|https?:\/\//);
  assert.match(css,/min-height:58px/);assert.match(css,/grid-template-columns:repeat\(2,minmax\(0,1fr\)\)/);
  assert.match(css,/focus-visible/);assert.match(css,/prefers-reduced-motion/);
