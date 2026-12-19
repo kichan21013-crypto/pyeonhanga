@@ -5,7 +5,7 @@ body[data-page=home].n12-ready .n12-home {
   padding:5px!important;mix-blend-mode:multiply;filter:saturate(.88);border:none!important
  }
  #n16-invites button.n28-quick-category:not([aria-pressed=true]){isolation:isolate}
- #n16-invites button.n28-quick-category:not([aria-pressed=true]) img{background:transparent!important}
+ #n16-invites button.n28-quick-category:not([aria-pressed=true]) img{background:color-mix(in srgb,var(--tile-bg) 60%,white)!important}
  #n16-invites button.n28-quick-category[aria-pressed=true] img{padding:4px!important}
  #n22-public-programs .n54-program-status:has(button){
    display:grid;justify-items:start;gap:8px;padding:20px!important;color:#495562;font-weight:500;
