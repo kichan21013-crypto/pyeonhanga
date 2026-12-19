@@ -144,8 +144,8 @@ function showCopyFallback(url, p) {
 const choices = SURVEY_CHOICES;
 function companionDialog(p, trigger = null, program = null) {
   if(document.querySelector('dialog.n13-survey-dialog'))return;
-  const interestMap={walk:'outing',eat:'food',hike:'hike',outing:'outing',travel:'travel'};
-  const initialActivity=interestMap[trigger?.dataset?.companionActivity==='food'?'eat':trigger?.dataset?.companionActivity] ||
+  const interestMap={food:'food',walk:'outing',eat:'food',hike:'hike',outing:'outing',travel:'travel'};
+  const initialActivity=interestMap[trigger?.dataset?.companionActivity] ||
     interestMap[program?.interest] || (p.category==='맛집'?'food':p.category==='여행'?'travel':'outing');
   const dialog=document.createElement('dialog');
   dialog.className='n13-survey-dialog n18-preference-dialog n19-preference-dialog n20-interest-dialog';
@@ -189,8 +189,8 @@ function companionDialog(p, trigger = null, program = null) {
             '다음 <span aria-hidden="true">→</span></button></div></div>' +
         '<div class="n13-survey-step n20-last-step" data-n13-step="2" hidden><div class="n49-step-scroll">' +
           '<div class="n20-core-reason"><span class="n20-core-eyebrow">✦ 선택한 동행</span>' +
-          '<h3>선택한 내용을 확인해 주세요</h3>' +
-          '<p>나가치가 모임을 기획할 때 참고해요.</p>' +
+          '<h3>이 동행에 <em>관심 있어요!</em></h3>' +
+          '<p>선택한 내용을 확인해 주세요.</p>' +
           '<span id="n20-interest-summary" class="n20-interest-summary"></span>' +
           '<p id="n20-interest-people" class="n20-interest-people" role="status">관심 인원을 확인하고 있어요.</p></div>' +
           '<details class="n54-extra"><summary>추가로 알려주기 (선택)</summary><details class="n50-optional"><summary>희망 모임 구성 (선택)</summary><p>기본값은 성별·인원 상관없음입니다. 원하면 변경해 주세요.</p>'+radio('preference','어떤 분들이 편하세요?','n18-pref-grid') +
@@ -271,7 +271,7 @@ function companionDialog(p, trigger = null, program = null) {
     if(number===2){
       const interests=chosenActivities();
       const summary=dialog.querySelector('#n20-interest-summary');
-      if(summary)summary.textContent='내가 고른 활동 · '+GROUP_ACTIVITIES.filter(x=>interests.includes(x.id)).map(x=>x.id==='travel'?'여행':x.label).join(' + ');
+      if(summary)summary.textContent=form.elements.age.value+' · '+GROUP_ACTIVITIES.filter(x=>interests.includes(x.id)).map(x=>x.id==='travel'?'여행':x.label).join(' + ');
       syncInterestPeople();
     }
     dialog.scrollTop=0;
