@@ -53,7 +53,7 @@ try{
   console.log('CARD',width,JSON.stringify(cards));assert.ok(cards.bottom<=20&&cards.bottom>=0,'compact card footer');assert.ok(cards.save>=44&&cards.program,'save target and programme entry visible');
   assert.deepEqual(cards.nav,['홈','장소 찾기','이용 안내','게시판','저장']);
   const v55=await ev(`(()=>{const q=s=>document.querySelector(s),r=s=>q(s).getBoundingClientRect(),c=s=>getComputedStyle(q(s));return {version:q('.n34-version').textContent,columns:c('#n16-invites').gridTemplateColumns.split(' ').length,tileDirection:c('#n16-invites button').flexDirection,primary:c('.n51-recommend').backgroundColor,secondary:c('.n49-program-link').backgroundColor,primaryHeight:r('.n51-recommend').height,programHeight:r('.n49-program-link').height,icons:q('.n12-nav').querySelectorAll('.n55-icon').length,primaryIcon:q('.n51-recommend').querySelectorAll('.n55-icon').length,navSingleLine:[...q('.n12-nav').querySelectorAll('span')].every(l=>l.getBoundingClientRect().height<=parseFloat(getComputedStyle(l).lineHeight)+2),majorLabelOnOneLine:!q('.n29-section-head h2').getBoundingClientRect().height||q('.n29-section-head h2').getBoundingClientRect().height<=parseFloat(c('.n29-section-head h2').lineHeight)+2,categoryHeadingSameRow:Math.abs(r('.n29-section-head h2').top-r('#n29-region').top)<24}})()`);
-  console.log('V55 PRODUCT',suffix,JSON.stringify(v55));assert.equal(v55.version,'v68');assert.equal(v55.columns,4);assert.equal(v55.tileDirection,'column');assert.equal(v55.primary,'rgba(0, 0, 0, 0)');assert.equal(v55.secondary,v55.primary);assert.ok(v55.primaryHeight>=48&&v55.programHeight>=48);assert.equal(v55.icons,5);assert.equal(v55.primaryIcon,1);assert.ok(v55.navSingleLine,'bottom menu text fits one line');assert.ok(v55.majorLabelOnOneLine&&v55.categoryHeadingSameRow,'category heading and region fit one row');
+  console.log('V55 PRODUCT',suffix,JSON.stringify(v55));assert.equal(v55.version,'v69');assert.equal(v55.columns,4);assert.equal(v55.tileDirection,'column');assert.equal(v55.primary,'rgba(0, 0, 0, 0)');assert.equal(v55.secondary,v55.primary);assert.ok(v55.primaryHeight>=48&&v55.programHeight>=48);assert.equal(v55.icons,5);assert.equal(v55.primaryIcon,1);assert.ok(v55.navSingleLine,'bottom menu text fits one line');assert.ok(v55.majorLabelOnOneLine&&v55.categoryHeadingSameRow,'category heading and region fit one row');
   await until(()=>ev('Array.from(document.querySelectorAll(".n56-feature-art")).every(i=>i.complete&&i.naturalWidth>0)'));
   // Remote tourist photos are not guaranteed by CI; give the existing real photos time to decode.
   await ev('Promise.race([Promise.all([...document.querySelectorAll(".n21-popular-photo img")].slice(0,2).map(i=>i.decode().catch(()=>{}))),new Promise(r=>setTimeout(r,3500))])');
@@ -268,6 +268,49 @@ try{
   assert.equal(await ev('document.querySelector("#n58-saved-count").textContent'),'0');
 
  }
+ // Separate browser-only mock. All Supabase requests remain blocked at network level.
+ await call('Emulation.setDeviceMetricsOverride',{width:390,height:844,deviceScaleFactor:1,mobile:true});
+ const intercept=event=>{
+  const msg=JSON.parse(event.data);
+  if(msg.method!=='Fetch.requestPaused')return;
+  const body=Buffer.from('export default {supabaseUrl:"https://mock-only.supabase.co",supabaseAnonKey:"sb_publishable_fixture"}').toString('base64');
+  call('Fetch.fulfillRequest',{requestId:msg.params.requestId,responseCode:200,responseHeaders:[{name:'Content-Type',value:'text/javascript'}],body});
+ };
+ ws.addEventListener('message',intercept);
+ await call('Network.setCacheDisabled',{cacheDisabled:true});
+ await call('Fetch.enable',{patterns:[{urlPattern:'http://127.0.0.1:4173/config.js*'}]});
+ await call('Page.addScriptToEvaluateOnNewDocument',{source:`{
+  const original=window.fetch;
+  window.requests=[];window.reads=0;
+  window.fetch=async (url,opt)=>{
+   if(!String(url).startsWith('https://mock-only.supabase.co/'))return original(url,opt);
+   if(url.endsWith('/nagachi_public_courses')&&++window.reads===1)return new Response('{}',{status:503});
+   if(!url.endsWith('/record_event'))return new Response('[]');
+   window.requests.push(JSON.parse(opt.body).payload);
+   await new Promise(resolve=>setTimeout(resolve,100));
+   return new Response('{}',{status:window.requests.length===1?503:200});
+  };
+ }`});
+ await go('/?qa=69','.n51-hero');
+ await until(()=>ev('window.reads===1&&!!document.querySelector(".program-actions button")'));
+ await ev('document.querySelector(".n49-program-link").click();document.querySelector(".program-actions button").click()');
+ await until(()=>ev('window.reads===2&&document.querySelector(".n54-program-status").textContent.includes("아직 공개된")'));
+ await shot('empty-meetups-390');
+ await ev('document.querySelector(".program-actions button").click()');
+ await until(()=>ev('!!document.querySelector(".n21-popular-action")?.offsetHeight'));
+ await ev('document.querySelector(".n21-popular-action").click()');
+ await until(()=>ev('!!document.querySelector("dialog[open] [name=age]")'));
+ await ev('document.querySelector("dialog[open] [name=age]").click();document.querySelector("[data-n13-next]").click();document.querySelector(".n20-submit-interest").click()');
+ assert.equal(await ev('requests.length'),0);
+ await ev('document.querySelector("dialog[open] [name=consent]").click();document.querySelector(".n20-submit-interest").click();document.querySelector(".n20-submit-interest").click()');
+ await until(()=>ev('requests.length===1&&document.querySelector(".survey-status").dataset.state==="error"'));
+ assert.ok(await ev('!document.querySelector(".n18-done")&&document.querySelector("[name=consent]").checked&&!document.querySelector(".n20-submit-interest").disabled'));
+ await shot('retry-390');
+ await ev('document.querySelector(".n20-submit-interest").click()');
+ await until(()=>ev('!!document.querySelector("#survey-done")'));
+ assert.ok(await ev('requests.length===4&&requests[0].details.response_id&&requests[0].details.response_id===requests[1].details.response_id&&requests[0].place_id===requests[1].place_id&&!!document.querySelector(".receipt-place").textContent'));
+ await shot('receipt-390');
+ await call('Fetch.disable');ws.removeEventListener('message',intercept);
  assert.deepEqual(errors,[],'uncaught browser JS errors');
- console.log('v51 local browser layout checks passed. Production database requests blocked; no signup or interest submissions.');
+ console.log('v51 local browser layout checks passed. Production database requests blocked; mock-only retry and consent flow verified.');
 }finally{ws?.close();chrome.kill();await delay(350);await rm(dir,{recursive:true,force:true,maxRetries:3}).catch(()=>{})}

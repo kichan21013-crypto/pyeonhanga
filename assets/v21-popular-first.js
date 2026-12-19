@@ -82,7 +82,7 @@ export function setupPopularFirst({home,loadPlaces,scrollToInvites}){
     content.innerHTML='<div class="n21-popular-rail">'+activities.map(activityCard).join('')+'</div>'+bottomLine;
   }else{
     heading.textContent=(region?region+' · ':'')+'나가치 추천 동행';
-    sub.textContent='함께 가고 싶은 곳을 골라보세요.';
+    sub.textContent='관심을 남기면 모임 기획에 반영해요.';
     content.innerHTML=discovery(regionalCatalog)+'<p class="n21-real-note">추천 장소이며 아직 모집 중인 모임은 아니에요.</p>';
   }
   if(all)all.hidden=content.querySelectorAll('.n21-popular-card').length<3;

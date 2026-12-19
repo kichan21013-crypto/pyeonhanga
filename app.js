@@ -198,7 +198,8 @@ function companionDialog(p, trigger = null, program = null) {
         '<div class="n13-survey-step n20-last-step" data-n13-step="2" hidden><div class="n49-step-scroll">' +
           '<div class="n20-core-reason"><span class="n20-core-eyebrow">✦ 선택한 동행</span>' +
           '<h3>연령대와 활동을 확인해 주세요</h3>' +
-          '<p>모임을 준비할 때 참고할게요.</p>' +
+          '<p class="receipt-place">'+safe(courseTitle||p.name)+'</p>'+
+      '<p>모임을 준비할 때 참고할게요.</p>' +
           '<span id="n20-interest-summary" class="n20-interest-summary"></span>' +
           '<p id="n20-interest-people" class="n20-interest-people" role="status">관심 인원을 확인하고 있어요.</p></div>' +
           '<details class="n54-extra"><summary>추가로 알려주기 (선택)</summary><details class="n50-optional"><summary>희망 모임 구성 (선택)</summary><p>기본값은 성별·인원 상관없음입니다. 원하면 변경해 주세요.</p>'+radio('preference','어떤 분들이 편하세요?','n18-pref-grid') +
@@ -322,6 +323,8 @@ function companionDialog(p, trigger = null, program = null) {
     if(button.disabled)return;
     button.disabled=true;
     const values=Object.fromEntries(new FormData(form));
+    const locked=[...form.querySelectorAll('input:enabled,[data-n13-back]')];
+    locked.forEach(el=>el.disabled=true);
     const subscribe=values.updates==='yes';
     delete values.consent;delete values.updates;delete values['activity-interest'];
     const mainPurpose={food:'식사동행',hike:'취미친구',outing:'나들이동행',travel:'여행동행'};
@@ -337,6 +340,7 @@ function companionDialog(p, trigger = null, program = null) {
     const success=analyticsEnabled&&form.elements.consent.checked&&
       await recordConsentedSurvey({...metadata(p),...rhythmContext(p),...values,response_id:responseId});
     if(!success){
+      locked.forEach(el=>el.disabled=false);
       const reasons={
         'not-configured':'지금은 관심 등록을 이용할 수 없어요.',
         'rpc-not-installed':'지금은 관심 등록을 이용할 수 없어요.',
@@ -347,6 +351,7 @@ function companionDialog(p, trigger = null, program = null) {
       };
       button.disabled=false;
       button.innerHTML=submitLabel;
+      if(['server','network'].includes(consentSaveFailure()))button.textContent='다시 등록하기';
       button.removeAttribute('aria-busy');
       status.dataset.state='error';
       const reason=consentSaveFailure();
@@ -364,6 +369,7 @@ function companionDialog(p, trigger = null, program = null) {
     dialog.querySelector('.dialog-content').innerHTML=
       '<div class="n18-done"><span aria-hidden="true" class="n18-done-icon">'+(success?'✓':'✦')+'</span>' +
       '<h2 id="survey-title">동행 관심을 남겼어요!</h2>' +
+      '<p class="receipt-place">'+safe(courseTitle||p.name)+'</p>'+
       '<p>모임을 준비할 때 참고할게요. 아직 참가 신청은 아니에요.</p>' +
       (localSaved?'<p><a href="/account.html#n50-interests">이 기기의 관심 동행 보기</a></p>':'') +
       (subscriptionMessage?'<p>'+escapeHtml(subscriptionMessage)+'</p><a class="button primary full" href="/account.html">로그인하고 일정 소식 받기</a>':'') +

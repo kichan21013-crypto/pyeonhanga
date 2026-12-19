@@ -112,6 +112,30 @@ export function setupPublicPrograms({home,loadPlaces}){
   ready=r.ok&&Array.isArray(r.data);
   if(ready)mine=new Set(r.data.map(x=>Number(x.meetup_id)).filter(x=>Number.isSafeInteger(x)&&x>0));
  }
+ let loading=false;
+ function showNext(failed,title){
+  if(!programStatus)return;
+  programStatus.hidden=false;
+  programStatus.innerHTML=failed
+   ? '<strong>'+title+'</strong><span>다시 시도하거나 추천 장소를 먼저 둘러보세요.</span>'
+   : '<strong>'+title+'</strong><span>함께 가고 싶은 곳에 관심을 남겨주세요. 나가치가 코스를 짤 때 참고할게요.</span>';
+  const actions=document.createElement('span');
+  actions.className='program-actions';
+  const action=(text,fn)=>{
+   const b=document.createElement('button');b.type='button';b.textContent=text;b.onclick=fn;actions.append(b);
+  };
+  if(failed)action('다시 시도',refresh);
+  action('추천 장소 보기',()=>{const tab=home.querySelector('.n51-recommend');tab.click();tab.focus({preventScroll:true});});
+  programStatus.append(actions);
+ }
+ async function refresh(){
+  if(loading)return;
+  loading=true;
+  setStatus('모임 일정을 확인하고 있어요.');
+  try{await load();}
+  catch{section.hidden=false;showNext(true,'모임 소식을 불러오지 못했어요');}
+  finally{loading=false;}
+ }
  async function load(){
   const [courseRes,meetRes,externalRes]=await Promise.all([
    companionRpc('nagachi_public_courses'),companionRpc('nagachi_public_meetups'),companionRpc('nagachi_public_external_places_v44')
@@ -133,16 +157,16 @@ export function setupPublicPrograms({home,loadPlaces}){
   if(programLink)programLink.hidden=false;
   const listingsReady=courseRes.ok&&Array.isArray(courseRes.data)&&meetRes.ok&&Array.isArray(meetRes.data);
   const preview=programLink?.querySelector('[data-program-preview]');
+  programLink?.classList.toggle('has-news',!!(openIds.size||shownCourses.length));
   if(preview){
    const event=shownEvents.find(m=>openIds.has(Number(m.id)));
    if(event||shownCourses.length)home.dispatchEvent(new CustomEvent('public-feature',{detail:{item:event||shownCourses[0],scheduled:!!event}}));
    preview.textContent=event?'일정 · '+event.title:shownCourses.length?'기획 중 · '+shownCourses[0].title:
      !listingsReady?'소식 확인하기':shownEvents.length?'지난 모임 보기':'다음 모임 준비 중';
   }
-  setStatus(!listingsReady?'모임 소식을 불러오지 못했어요. 잠시 후 다시 확인해 주세요.':!shownCourses.length&&!shownEvents.length?'아직 공개된 모임이 없어요. 가고 싶은 곳에 관심을 남겨주세요.':'');
-
-  if(!shownCourses.length&&!shownEvents.length&&!storedToken()&&!accountToken()){
-   section.hidden=false;return;
+  setStatus('');
+  if(!listingsReady||(!shownEvents.length&&!shownCourses.length)){
+   showNext(!listingsReady,!listingsReady?'모임 소식을 불러오지 못했어요':'아직 공개된 모임이 없어요');
   }
   list.innerHTML=shownCourses.length?shownCourses.map(courseCard).join(''):'';
   const courseLabel=section.querySelector('[data-n50-course-label]');if(courseLabel)courseLabel.hidden=!shownCourses.length;
@@ -156,6 +180,7 @@ export function setupPublicPrograms({home,loadPlaces}){
   section.hidden=false;
   const anchor=document.getElementById(location.hash.slice(1));
   if(anchor && section.contains(anchor) && anchor.offsetHeight)anchor.scrollIntoView({block:'start',behavior:'instant'});
+  if(!shownEvents.length&&!storedToken()&&!accountToken())return;
   await Promise.all([loadMine(),refreshParty()]);renderInterest();
  }
  home.addEventListener('click',async e=>{
@@ -203,5 +228,5 @@ export function setupPublicPrograms({home,loadPlaces}){
   home.querySelector('[data-v16-invite="'+button.dataset.n22OpenActivity+'"]')?.click();
  });
  document.addEventListener('nagachi:interest-saved',()=>{ /* public listing does not expose individual responses */ });
- load().catch(()=>{section.hidden=false;if(programLink)programLink.hidden=false;setStatus('모임 소식을 불러오지 못했어요. 잠시 후 다시 확인해 주세요.');});
+ refresh();
 }

@@ -1,6 +1,6 @@
 // Public programme data is already filtered in setupPublicPrograms. Suggestions never imply bookings.
 const ideas=[
- ['travel','바다 따라\n기차 여행','여행지 둘러보기'],
+ ['travel','바다로 가는\n기차 나들이','여행지 둘러보기'],
  ['outing','강변 산책과\n커피 한 잔','산책할 곳 찾기'],
  ['hike','나란히 걷는\n초록 산길','산행지 둘러보기'],
  ['eat','따뜻한 한 끼\n함께해요','맛집 둘러보기'],
@@ -14,7 +14,7 @@ export function setupFeature(home){
  hero.append(box);
  hero.after(box.querySelector('.day-controls'));
  const image=box.querySelector('img'),link=box.querySelector('a');
- const slides=ideas.map(([id,title,action])=>({id,title,action,label:id==='brand'?'나가치가 준비하는 소모임':'나가치의 하루 제안'}));
+ const slides=ideas.map(([id,title,action])=>({id,title,action,label:id==='brand'?'나가치가 준비하는 소모임':'나가치 소모임 제안'}));
  let index=0,interacted=false,start;
  function paint(){
   const {id,title,action,label,target}=slides[index];
@@ -53,9 +53,11 @@ export function setupFeature(home){
   const id={food:'eat',outing:'outing',travel:'travel',hike:'hike'}[item.activity];
   if(!id||!item.title?.trim())return;
   const entry={id,title:item.title,label:scheduled?'나가치 모임 · 일정 안내':'나가치 기획 코스 · 일정 미정',action:scheduled?'모임 소식 보기':'코스 살펴보기',target:scheduled?'#n22-public-meetups':'#n22-public-course-list'};
-  if(interacted||hero.contains(document.activeElement))slides.push(entry);
+  const prior=slides.findIndex(s=>s.target);
+  if(prior>=0)slides[prior]=entry;
+  else if(interacted||hero.contains(document.activeElement))slides.push(entry);
   else slides.unshift(entry);
   paint();
- },{once:true});
+ });
  paint();
 }
