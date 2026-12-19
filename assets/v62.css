@@ -8,7 +8,7 @@ body[data-page=home].n12-ready .n12-home{
   box-shadow:none!important;border-radius:14px!important;color:#293445!important;
   & img{
    box-sizing:border-box;width:52px!important;height:52px!important;border-radius:16px!important;
-   border:1px solid var(--n62-line)!important;padding:5px!important;background:#fafbfc!important;filter:saturate(.76);
+   border:1px solid var(--n62-line)!important;padding:5px!important;background:color-mix(in srgb,var(--tile-bg) 46%,white)!important;filter:saturate(.76);
   }
   &[aria-pressed=true]{
    box-shadow:none!important;color:#ad3617!important;
