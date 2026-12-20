@@ -114,14 +114,24 @@ export function setupPopularFirst({home,loadPlaces,scrollToInvites}){
     content.innerHTML='<div class="n21-popular-rail">'+activities.map(activityCard).join('')+'</div>'+bottomLine;
   }else{
     heading.textContent=(region?region+' · ':'')+'나가치 추천 동행';
-    sub.textContent='함께 가기 좋은 곳';
-    content.innerHTML=discovery(regionalCatalog)+'<p class="n21-real-note">관심을 남기면 모임 기획에 반영해요.<br>추천 장소이며 아직 모집 중인 모임은 아니에요.</p>';
+    sub.textContent=region?region+' 추천 장소':'함께 가기 좋은 곳';
+    content.innerHTML=discovery(regionalCatalog)+'<div class="host-guide"><p>추천 장소이며 아직 모집 중인 모임은 아니에요. 관심을 남기면 모임 기획에 반영해요.</p><a href="#n22-public-programs" data-host-list>나가치 주최 모임 보기 <span aria-hidden="true">›</span></a></div>';
   }
   if(all)all.hidden=content.querySelectorAll('.n21-popular-card').length<3;
   find.textContent='다른 장소 더 찾아보기 →';
   }
  }
  target.addEventListener('click',event=>{
+  if(event.target.closest('[data-host-list]')&&!event.ctrlKey&&!event.metaKey&&!event.shiftKey&&!event.altKey){
+    const tab=home.querySelector('.n52-shortcuts .n49-program-link');
+    if(tab){
+      event.preventDefault();
+      tab.click();
+      tab.focus({preventScroll:true});
+      tab.parentElement.scrollIntoView({block:'start',behavior:'instant'});
+    }
+    return;
+  }
   if(event.target.closest('[data-reload-places]')){refresh();return;}
   const activity=event.target.closest('[data-n21-activity]');
   if(activity){
