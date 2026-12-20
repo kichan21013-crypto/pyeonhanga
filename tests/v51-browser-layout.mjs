@@ -72,6 +72,19 @@ try{
   await ev('document.querySelector(".day-scene").decode()');
   await shot('home-'+suffix);
   if(width===390){
+   const preview=await ev(`[...document.querySelectorAll('.n21-place-card')].slice(0,2).map(card=>{
+    const rect=s=>card.querySelector(s).getBoundingClientRect();
+    return {photo:rect('.n21-popular-photo').height,interest:rect('.n21-popular-action').bottom,nav:document.querySelector('.n12-nav').getBoundingClientRect().top};
+   })`);
+   console.log('PREVIEW',JSON.stringify(preview));
+   assert.ok(preview.length===2&&preview.every(x=>x.photo>=124&&x.interest<=x.nav));
+   await ev('document.querySelector("[data-n30-all]").click()');
+   assert.ok(await ev('document.querySelector("#n21-popular").classList.contains("n30-expanded")'));
+   await ev('document.querySelector("#n21-popular").scrollIntoView({block:"center",behavior:"instant"})');
+   await delay(400);
+   await shot('recommendations-390');
+   await ev('document.querySelector("[data-n30-all]").click();window.scrollTo({top:0,behavior:"instant"})');
+   await delay(200);
    await until(()=>ev('document.querySelector(".day-film.ready")?.currentTime>0'));
    assert.ok(await ev('document.querySelector(".day-film").muted&&document.querySelector(".day-film").playsInline'));
    await ev('document.querySelector(".day-motion").click()');
