@@ -14,6 +14,50 @@ export function setupFeature(home){
  hero.append(box);
  hero.after(box.querySelector('.day-controls'));
  const image=box.querySelector('img'),link=box.querySelector('a');
+ const motion=matchMedia('(prefers-reduced-motion: reduce)');
+ const net=navigator.connection;
+ const toggle=document.createElement('button');
+ toggle.type='button';toggle.className='day-motion';toggle.hidden=true;
+ box.append(toggle);
+ let current='',clip,visible=false,stopped=false;
+ const labelMotion=playing=>{
+  toggle.setAttribute('aria-label',playing?'배경 영상 일시정지':'배경 영상 재생');
+  toggle.dataset.playing=String(playing);
+ };
+ function discard(){
+  if(clip){
+   const old=clip;clip=null;
+   old.pause();old.removeAttribute('src');old.load();old.remove();
+  }
+  toggle.hidden=true;
+ }
+ function sync(){
+  if(!current||motion.matches||net?.saveData){discard();return;}
+  if(!visible||document.hidden||stopped){clip?.pause();return;}
+  if(!clip){
+   const v=document.createElement('video');clip=v;
+   v.className='day-film';v.setAttribute('aria-hidden','true');
+   v.muted=true;v.defaultMuted=true;v.loop=true;v.playsInline=true;v.disablePictureInPicture=true;
+   v.onplaying=()=>{if(v===clip){v.classList.add('ready');labelMotion(true);toggle.hidden=false;}};
+   v.onpause=()=>{if(v===clip)labelMotion(false);};
+   v.onerror=()=>{if(v===clip)discard();};
+   v.src='/assets/v73/'+current+'.mp4';
+   box.insertBefore(v,link);
+  }
+  const video=clip;
+  video.play().catch(err=>{
+   if(video!==clip||err.name==='AbortError')return;
+   if(err.name==='NotAllowedError'){stopped=true;toggle.hidden=false;labelMotion(false);}
+   else discard();
+  });
+ }
+ toggle.onclick=()=>{stopped=!!clip&&!clip.paused;if(stopped){clip.pause();labelMotion(false);}else sync();};
+ motion.addEventListener?.('change',sync);
+ net?.addEventListener?.('change',sync);
+ document.addEventListener('visibilitychange',sync);
+ if('IntersectionObserver' in window)new IntersectionObserver(entries=>{
+  visible=entries.at(-1).intersectionRatio>=0.25;sync();
+ },{threshold:[0,.25]}).observe(hero);
  const slides=ideas.map(([id,title,action])=>({id,title,action,label:id==='brand'?'나가치가 준비하는 소모임':'나가치 소모임 제안'}));
  image.addEventListener('error',()=>{
   if(image.getAttribute('src')==='/assets/v72/coast.webp')image.src='/assets/v67/travel.webp';
@@ -23,6 +67,7 @@ export function setupFeature(home){
  function paint(){
   const {id,title,action,label,target}=slides[index];
   hero.dataset.scene=id;
+  if(current!==id){discard();current=id;if(stopped&&!motion.matches&&!net?.saveData){labelMotion(false);toggle.hidden=false;}sync();}
   hero.dataset.featured=String(!!target);
   image.hidden=id==='brand';
   if(!image.hidden)image.src=id==='travel'?'/assets/v72/coast.webp':id==='hike'?'/assets/v70/ridge.webp':'/assets/v67/'+id+'.webp';
