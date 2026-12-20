@@ -48,12 +48,18 @@ body[data-page=home] .n51-hero[data-scene=hike] .day-film{object-fit:cover;objec
 /* Animation is framed at 5:2. Text and controls always live outside the moving layer. */
 body[data-page=home] .n51-hero[data-scene] .day-cover{
  .day-film{object-fit:fill;transition:opacity .25s ease-out}
- .day-film.ready+.day-open{background:linear-gradient(90deg,var(--wash) 0%,transparent 55%)}
- .day-film.ready+.day-open b{padding:5px 11px!important;border-radius:24px;color:#fff!important;background:#162b40!important;text-shadow:none}
+ .day-film.ready+.day-open b{padding:5px 11px!important;border-radius:24px;color:#fff!important;background:#0c1725!important;text-shadow:none}
  .day-film.ready+.day-open span{color:#152b3c}
 }
-.n51-hero[data-scene=brand]{--wash:#fff2caca}
-.n51-hero[data-scene=travel]{--wash:#c4efffbe}
-.n51-hero[data-scene=outing]{--wash:#d9fff1da}
-.n51-hero[data-scene=hike]{--wash:#fff0d5dc}
-.n51-hero[data-scene=eat]{--wash:#ffe2bdc7}
+/* V75. Preserve the sky and use solid ink for the foreground. */
+body[data-page=home].n12-ready .n12-home{
+ --n71-ink:#101622;--n71-flare:#ff4021;--n62-accent:#cd300d;
+ .n51-hero[data-scene] .day-cover .day-film.ready+.day-open{
+  background:transparent!important;
+  & :is(strong,span){color:#091622!important;text-shadow:none!important}
+  & strong{font-weight:850;letter-spacing:-.045em}
+ }
+ #n21-popular .n21-place-card .n21-popular-action:not([aria-pressed=true]),#n16-venues .n16-venue-together:not([aria-pressed=true]){
+  background:#ffe9e1!important;color:#be2809!important
+ }
+}
