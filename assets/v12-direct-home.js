@@ -10,10 +10,10 @@ import { analyticsEnabled } from '../analytics.js';
 import { productIcon } from './v55-icons.js?v=20261216-v55';
 import { BROWSE_CATEGORIES, toggleBrowseCategory, createBrowseFilters, browseHeading } from './v12-browse-state.js';
 import { TOGETHER_REGIONS, MEAL_TAGS } from './v16-together-model.js';
-import { setupTogetherJourney } from './v16-together.js?v=20261127-v49&ui=v77';
-import { setupGroupExperience } from './v19-group-ui.js?v=20261125-v44&ui=v77';
-import { setupPopularFirst } from './v21-popular-first.js?v=20261126-v48&ui=v77';
-import { setupPublicPrograms } from './v22-public-programs.js?v=20261207-v50&ui=v77';
+import { setupTogetherJourney } from './v16-together.js?v=20261127-v49&ui=v78';
+import { setupGroupExperience } from './v19-group-ui.js?v=20261125-v44&ui=v78';
+import { setupPopularFirst } from './v21-popular-first.js?v=20261126-v48&ui=v78';
+import { setupPublicPrograms } from './v22-public-programs.js?v=20261207-v50&ui=v78';
 
 // Ordinary home entry starts at the top; preserve explicit detail/companion deep links.
 const deepLink=()=>location.hash.startsWith('#n22-')||new URLSearchParams(location.search).has('together')||['#n16-invites-title','#n16-invites','#n21-popular','#n12-results','#rhythm-results','#n14-place-browse'].includes(location.hash);
@@ -208,8 +208,8 @@ function setupHome() {
     '<a class="n16-hero-cta n35-recommend-link n51-recommend" href="#n21-popular"><img class="n56-feature-art" src="/assets/v59/together.webp" width="48" height="48" alt=""><b data-n30-hero-label>추천 동행 보기</b>' + productIcon('people') + '</a>' +
     '<a class="n49-program-link" href="#n22-public-programs"><img class="n56-feature-art" src="/assets/v59/calendar.webp" width="48" height="48" alt=""><span class="program-copy"><strong>나가치 모임</strong><small data-program-preview>주최 모임 보기</small></span>'+productIcon('calendar')+'</a>' +
     '<section class="n16-invites-section n29-discover" aria-labelledby="n16-invites-title">'+
-    '<div class="n29-section-head"><h2 id="n16-invites-title">오늘은 어디로 갈까요?</h2><label class="n29-region"><select id="n29-region" aria-label="희망 지역"><option value="">전체 지역</option>'+TOGETHER_REGIONS.map(region=>'<option value="'+region+'">'+region+'</option>').join('')+'</select></label></div>'+
-    '<div class="n28-quick-categories" id="n16-invites" role="group" aria-label="원하는 동행 찾기">'+quickCategories+'</div></section>'+
+    '<div class="activity-panel"><div class="n29-section-head"><h2 id="n16-invites-title">오늘은 어디로 갈까요?</h2><label class="n29-region"><select id="n29-region" aria-label="희망 지역"><option value="">전체 지역</option>'+TOGETHER_REGIONS.map(region=>'<option value="'+region+'">'+region+'</option>').join('')+'</select></label></div>'+
+    '<div class="n28-quick-categories" id="n16-invites" role="group" aria-label="원하는 동행 찾기">'+quickCategories+'</div></div></section>'+
     '<section class="n21-popular" id="n21-popular" aria-labelledby="n21-popular-heading">' +
     '<div class="n21-popular-top"><div>' +
     '<h2 id="n21-popular-heading">지금 인기 있는 동행</h2>' +
@@ -244,7 +244,7 @@ function setupHome() {
     '<p>향후 수익모델은 <strong>코스 제안과 동행 구성·일정 조율 서비스비</strong>입니다. ' +
     '식비·교통비·입장료 등은 각자 현장에서 직접 결제하는 방향을 검토하고 있어요. ' +
     '현재는 무료 수요 검증을 진행하며 유료 모집·차량 연결은 제공하지 않습니다.</p></details>' +
-    '<section class="n45-community-entry"><a href="/community.html"><img class="n56-community-art" src="/assets/v59/community.webp" width="56" height="56" alt=""><div><strong>나가치 이야기 · 자유게시판</strong><span>일상 자랑, 나들이, 맛집 후기를 나눠요.</span></div><span class="n46-entry-arrow" aria-hidden="true">›</span></a></section><div class="n33-utility-links"><a href="/companion.html">동행 이용 방법</a><a href="/privacy.html">개인정보 안내</a><a href="/safety.html">안전수칙</a><a href="/account.html#n50-interests">내 관심 동행</a><span class="n34-version">v77</span></div>' +
+    '<section class="n45-community-entry"><a href="/community.html"><img class="n56-community-art" src="/assets/v59/community.webp" width="56" height="56" alt=""><div><strong>나가치 이야기 · 자유게시판</strong><span>일상 자랑, 나들이, 맛집 후기를 나눠요.</span></div><span class="n46-entry-arrow" aria-hidden="true">›</span></a></section><div class="n33-utility-links"><a href="/companion.html">동행 이용 방법</a><a href="/privacy.html">개인정보 안내</a><a href="/safety.html">안전수칙</a><a href="/account.html#n50-interests">내 관심 동행</a><span class="n34-version">v78</span></div>' +
     '<details class="n15-place-drawer" id="n14-place-browse"><summary>'+productIcon('search')+'<span class="n51-search-label">가고 싶은 곳 검색</span><span class="n51-search-hint">장소명·활동</span></summary>' +
     '<div class="n15-place-content"><form id="n12-search" role="search" class="n12-search">' + svg('search') +
     '<label for="n12-query" class="sr-only">장소 이름이나 원하는 활동 검색</label>' +

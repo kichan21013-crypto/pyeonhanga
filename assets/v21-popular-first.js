@@ -16,13 +16,15 @@ function placeCard(entry,index=0){
  const district=String(p.address||'').split(/\s+/).slice(1,3).find(x=>/^[가-힣]{1,6}[구군시]$/.test(x));
  const location=[p.region,district].filter(Boolean).join(' ');
  const saved=savedIds().includes(p.id);
+ const idea=entry.idea?escapeHtml(entry.idea):'';
+ const meta=idea?title+' · '+escapeHtml(location):escapeHtml(location)+' · '+escapeHtml(categoryLabel[entry.activity.id]||p.category);
  return '<article class="n21-popular-card n21-place-card">'+
   '<div class="n30-card-media"><a class="n21-popular-photo" href="'+placeUrl(p)+'?activity='+encodeURIComponent(entry.activity.invite)+'" aria-label="'+title+' 장소 자세히 보기">'+
   '<img src="'+image+'" alt="'+title+' 장소 사진" loading="lazy" width="480" height="340"></a>'+
   '<span class="n30-rank '+(ranked?'is-ranked':'')+'">'+(ranked?'인기 '+(index+1)+'위':'동행 추천')+'</span>'+
   '<button type="button" class="save-icon n12-save n30-save '+(saved?'is-saved':'')+'" data-save="'+escapeHtml(p.id)+'" aria-label="'+title+' 저장하기" aria-pressed="'+saved+'">'+icon('heart')+'</button></div>'+
-  '<div class="n21-popular-content"><h3><a href="'+placeUrl(p)+'?activity='+encodeURIComponent(entry.activity.invite)+'">'+title+'</a></h3>'+
-  '<div class="n30-meta"><span class="n21-popular-type">'+icon('pin')+escapeHtml(location)+' · '+escapeHtml(categoryLabel[entry.activity.id]||p.category)+'</span>'+
+  '<div class="n21-popular-content"><h3><a href="'+placeUrl(p)+'?activity='+encodeURIComponent(entry.activity.invite)+'">'+(idea||title)+'</a></h3>'+
+  '<div class="n30-meta"><span class="n21-popular-type">'+icon('pin')+meta+'</span>'+
   (ranked?'<span class="n30-count">'+icon('people')+entry.interestedCount+'건 관심</span>':'')+'</div>'+
   '<button type="button" aria-label="'+title+' 관심 남기기" data-companion-interest="'+escapeHtml(p.id)+'" data-companion-activity="'+entry.activity.id+'" class="n21-popular-action">관심 남기기</button></div></article>';
 }
@@ -34,12 +36,21 @@ function activityCard(item){
     '<button type="button" data-n21-activity="'+item.id+'" class="n21-popular-action">'+
     '함께 갈 곳 보기 <span aria-hidden="true">→</span></button></div></article>';
 }
+// Reviewed suggestions apply only to unranked cards from the filtered catalogue.
+const featuredIdeas={
+ food:['tour-2895179','성수 라멘 한 그릇'],
+ outing:['tour-749216','나무 그늘 따라 산책'],
+ travel:['tour-2723542','애월 바닷길 걷기'],
+ hike:['tour-126482','불암산 함께 오르기']
+};
 function discovery(catalog){
  const candidates=[];
  for(const activity of ['food','outing','travel','hike']){
    const item=labelFor(activity);
-   const place=orderCandidates(catalog,item.invite).find(p=>p&&!p.isDemo&&p.id&&p.name&&safeUrl(p.image)&&!candidates.some(x=>x.place.id===p.id||x.place.image===p.image)&&togetherPlaceMatches(p,{interest:item.invite}));
-   if(place)candidates.push({place,activity:item});
+   const [preferred,idea]=featuredIdeas[activity];
+   const ordered=orderCandidates(catalog,item.invite);
+   const place=ordered.sort((a,b)=>Number(b.id===preferred)-Number(a.id===preferred)).find(p=>p&&!p.isDemo&&p.id&&p.name&&safeUrl(p.image)&&!candidates.some(x=>x.place.id===p.id||x.place.image===p.image)&&togetherPlaceMatches(p,{interest:item.invite}));
+   if(place)candidates.push({place,activity:item,idea:place.id===preferred?idea:''});
  }
  return candidates.length?'<div class="n21-popular-rail n29-candidate-rail">'+candidates.map(placeCard).join('')+'</div>':'<p class="n29-empty-note">해당 지역의 동행 후보를 찾지 못했어요. 다른 지역을 선택해 주세요.</p>';
 }
@@ -103,7 +114,7 @@ export function setupPopularFirst({home,loadPlaces,scrollToInvites}){
     content.innerHTML='<div class="n21-popular-rail">'+activities.map(activityCard).join('')+'</div>'+bottomLine;
   }else{
     heading.textContent=(region?region+' · ':'')+'나가치 추천 동행';
-    sub.textContent='함께 가고 싶은 곳은?';
+    sub.textContent='함께 가기 좋은 곳';
     content.innerHTML=discovery(regionalCatalog)+'<p class="n21-real-note">관심을 남기면 모임 기획에 반영해요.<br>추천 장소이며 아직 모집 중인 모임은 아니에요.</p>';
   }
   if(all)all.hidden=content.querySelectorAll('.n21-popular-card').length<3;
