@@ -63,3 +63,8 @@ body[data-page=home].n12-ready .n12-home{
   background:#ffe9e1!important;color:#be2809!important
  }
 }
+/* Keep the second line above the train roof and the riverbank even at 320px. */
+body[data-page=home].n12-ready .n12-home .n51-hero:is([data-scene=travel],[data-scene=outing]) .day-cover .day-film.ready+.day-open{
+ & :is(strong,span){position:relative;bottom:clamp(7px,2.1vw,9px)}
+ & strong{line-height:1.1!important}
+}
