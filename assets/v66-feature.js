@@ -41,7 +41,7 @@ export function setupFeature(home){
    v.onplaying=()=>{if(v===clip){v.classList.add('ready');labelMotion(true);toggle.hidden=false;}};
    v.onpause=()=>{if(v===clip)labelMotion(false);};
    v.onerror=()=>{if(v===clip)discard();};
-   v.src='/assets/v73/'+current+'.mp4';
+   v.src='/assets/v74/'+current+'.mp4';
    box.insertBefore(v,link);
   }
   const video=clip;
