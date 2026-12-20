@@ -24,7 +24,7 @@ function placeCard(entry,index=0){
   '<div class="n21-popular-content"><h3><a href="'+placeUrl(p)+'?activity='+encodeURIComponent(entry.activity.invite)+'">'+title+'</a></h3>'+
   '<div class="n30-meta"><span class="n21-popular-type">'+icon('pin')+escapeHtml(location)+' · '+escapeHtml(categoryLabel[entry.activity.id]||p.category)+'</span>'+
   (ranked?'<span class="n30-count">'+icon('people')+entry.interestedCount+'건 관심</span>':'')+'</div>'+
-  '<button type="button" data-companion-interest="'+escapeHtml(p.id)+'" data-companion-activity="'+entry.activity.id+'" class="n21-popular-action">관심 남기기 <span aria-hidden="true">→</span></button></div></article>';
+  '<button type="button" aria-label="'+title+' 관심 남기기" data-companion-interest="'+escapeHtml(p.id)+'" data-companion-activity="'+entry.activity.id+'" class="n21-popular-action">관심 남기기</button></div></article>';
 }
 function activityCard(item){
  return '<article class="n21-popular-card n21-activity-card">'+
@@ -53,7 +53,7 @@ export function setupPopularFirst({home,loadPlaces,scrollToInvites}){
  const find=$('[data-n21-find]',target);
  const regionSelect=$('#n29-region',home);
  const all=$('[data-n30-all]',target),heroLabel=$('[data-n30-hero-label]',home);
- function setExpanded(value){target.classList.toggle('n30-expanded',value);if(!all)return;all.setAttribute('aria-expanded',String(value));all.textContent=value?'접기 ↑':'전체보기 →';}
+ function setExpanded(value){target.classList.toggle('n30-expanded',value);if(!all)return;all.setAttribute('aria-expanded',String(value));all.textContent=value?'접기':'전체보기';}
  all?.addEventListener('click',()=>setExpanded(all.getAttribute('aria-expanded')!=='true'));
  let serial=0;
  async function refresh(){
@@ -103,8 +103,8 @@ export function setupPopularFirst({home,loadPlaces,scrollToInvites}){
     content.innerHTML='<div class="n21-popular-rail">'+activities.map(activityCard).join('')+'</div>'+bottomLine;
   }else{
     heading.textContent=(region?region+' · ':'')+'나가치 추천 동행';
-    sub.textContent='관심을 남기면 모임 기획에 반영해요.';
-    content.innerHTML=discovery(regionalCatalog)+'<p class="n21-real-note">추천 장소이며 아직 모집 중인 모임은 아니에요.</p>';
+    sub.textContent='함께 가고 싶은 곳은?';
+    content.innerHTML=discovery(regionalCatalog)+'<p class="n21-real-note">관심을 남기면 모임 기획에 반영해요. 추천 장소이며 아직 모집 중인 모임은 아니에요.</p>';
   }
   if(all)all.hidden=content.querySelectorAll('.n21-popular-card').length<3;
   find.textContent='다른 장소 더 찾아보기 →';
