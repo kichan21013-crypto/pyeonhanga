@@ -1,8 +1,8 @@
 // Public programme data is already filtered in setupPublicPrograms. Suggestions never imply bookings.
 const ideas=[
- ['travel','바다로 가는\n기차 나들이','여행지 둘러보기'],
+ ['travel','함께 떠나는\n바다 여행','여행지 둘러보기'],
  ['outing','강변 산책과\n커피 한 잔','산책할 곳 찾기'],
- ['hike','나란히 걷는\n초록 산길','산행지 둘러보기'],
+ ['hike','나란히 걷는\n숲속 산길','산행지 둘러보기'],
  ['eat','따뜻한 한 끼\n함께해요','맛집 둘러보기'],
  ['brand','가고 싶은 곳,\n함께할 사람.','나가치 모임 보기']
 ];
@@ -41,7 +41,7 @@ export function setupFeature(home){
    v.onplaying=()=>{if(v===clip){v.classList.add('ready');labelMotion(true);toggle.hidden=false;}};
    v.onpause=()=>{if(v===clip)labelMotion(false);};
    v.onerror=()=>{if(v===clip)discard();};
-   v.src='/assets/v75/'+current+'.mp4';
+   v.src='/assets/v76/'+current+'.mp4';
    box.insertBefore(v,link);
   }
   const video=clip;
@@ -59,18 +59,13 @@ export function setupFeature(home){
   visible=entries.at(-1).intersectionRatio>=0.25;sync();
  },{threshold:[0,.25]}).observe(hero);
  const slides=ideas.map(([id,title,action])=>({id,title,action,label:id==='brand'?'나가치가 준비하는 소모임':'나가치 소모임 제안'}));
- image.addEventListener('error',()=>{
-  if(image.getAttribute('src')==='/assets/v72/coast.webp')image.src='/assets/v67/travel.webp';
-  if(image.getAttribute('src')==='/assets/v70/ridge.webp')image.src='/assets/v67/hike.webp';
- });
  let index=0,interacted=false,start;
  function paint(){
   const {id,title,action,label,target}=slides[index];
   hero.dataset.scene=id;
   if(current!==id){discard();current=id;if(stopped&&!motion.matches&&!net?.saveData){labelMotion(false);toggle.hidden=false;}sync();}
   hero.dataset.featured=String(!!target);
-  image.hidden=id==='brand';
-  if(!image.hidden)image.src=id==='travel'?'/assets/v72/coast.webp':id==='hike'?'/assets/v70/ridge.webp':'/assets/v67/'+id+'.webp';
+  image.src="/assets/v76/"+id+".webp";
   link.querySelector('span').textContent=label;
   link.querySelector('strong').textContent=title;
   link.querySelector('b').textContent=action+'  →';
