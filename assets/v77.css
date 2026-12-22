@@ -140,3 +140,16 @@ body[data-page=home].n12-ready .n12-home #n16-journey .n16-journey-top:is([data-
  & .journey-motion:not([hidden]){position:absolute;z-index:2;right:8px;bottom:8px;width:44px;height:44px;border:0;border-radius:50%;background:#142337d9;color:white;font-size:19px;display:grid;place-items:center}
 }
 @media(prefers-reduced-motion:reduce){.journey-film,.journey-motion{display:none!important}}
+
+/* V82 hosted course films: illustrative theme, not actual route footage. */
+body[data-page=home].n12-ready .n12-home #n22-public-programs :is(.walk-cover[data-kind],.event-art[data-kind]){
+ position:relative!important;isolation:isolate;overflow:hidden;min-height:clamp(150px,42vw,240px)!important;background:#173344!important;
+ & >img,& >video{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;object-fit:cover!important;mask-image:none!important;z-index:-2!important}
+ & >video{opacity:0;z-index:-1!important;pointer-events:none}
+ & >video.ready{opacity:1}
+ &::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#071827d9,#07182744 70%,transparent);z-index:0;pointer-events:none}
+ & >div{position:relative;z-index:1;color:white!important}
+ & >div strong{color:white!important;text-shadow:0 1px 3px #0008}
+ & .program-motion:not([hidden]){position:absolute;right:8px;bottom:8px;z-index:3;width:44px;height:44px;border:0;border-radius:50%;background:#142337d9;color:white;font-size:19px}
+}
+@media(prefers-reduced-motion:reduce){.program-film,.program-motion{display:none!important}}
