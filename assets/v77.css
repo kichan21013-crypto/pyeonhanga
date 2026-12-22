@@ -170,3 +170,16 @@ body[data-page=home] :is(.n22-public-card,.n22-meetup-preview) :is(.walk-cover[d
 body[data-page=home] :is(.n22-public-card,.n22-meetup-preview) :is(.walk-cover[data-kind],.event-art[data-kind]) > div strong{color:white!important;font-size:clamp(21px,5vw,28px)!important;text-shadow:0 1px 3px #0008}
 body[data-page=home] :is(.n22-public-card,.n22-meetup-preview) .program-motion:not([hidden]){position:absolute!important;right:10px!important;bottom:10px!important;left:auto!important;top:auto!important;z-index:4!important;width:44px!important;height:44px!important;min-height:44px!important;padding:0!important;margin:0!important;border:0!important;border-radius:50%!important;background:#142337d9!important;color:white!important;display:grid!important;place-items:center!important}
 @media(prefers-reduced-motion:reduce){body[data-page=home] .program-film,body[data-page=home] .program-motion{display:none!important}}
+
+/* V84: compact hosted-program media, independent of main hero. */
+body[data-page=home] .n22-public-card > .walk-cover[data-kind],
+body[data-page=home] .n22-meetup-preview > .event-art[data-kind]{
+ aspect-ratio: 2.5 / 1!important;height:auto!important;min-height:0!important;max-height:180px!important;
+}
+body[data-page=home] :is(.n22-public-card,.n22-meetup-preview) :is(.walk-cover[data-kind],.event-art[data-kind]) > div{
+ top:50%!important;bottom:auto!important;left:16px!important;transform:translateY(-50%)!important;
+ display:flex!important;flex-direction:column!important;align-items:flex-start!important;justify-content:center!important;gap:4px!important;height:auto!important;min-height:0!important;margin:0!important;
+}
+body[data-page=home] :is(.n22-public-card,.n22-meetup-preview) :is(.walk-cover[data-kind],.event-art[data-kind]) > div strong{
+ font-size:clamp(18px,5vw,24px)!important;line-height:1.2!important;margin:0!important;
+}
