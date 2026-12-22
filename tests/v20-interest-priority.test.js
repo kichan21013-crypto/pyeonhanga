@@ -14,7 +14,7 @@ test('v20은 실제 HTML/JS에 설문보다 중요한 동행 관심 등록 UI를
  ]);
  assert.match(app,/class="n20-core-reason"/);
  assert.match(app,/선택한 동행/);
- assert.match(app,/이 동행에 <em>관심 있어요!/);
+ assert.match(app,/연령대와 활동을 확인해 주세요/);
  assert.match(app,/n20-interest-summary/);
  assert.match(app,/n20-interest-people/);
  assert.match(app,/fetchPublicInterestCounts\(\)/);

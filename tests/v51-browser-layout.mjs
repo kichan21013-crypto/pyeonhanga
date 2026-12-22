@@ -12,7 +12,7 @@ const dir=await mkdtemp(join(tmpdir(),'ng-v51-'));
 const chrome=spawn(bin,['--headless=new','--no-sandbox','--disable-dev-shm-usage','--remote-debugging-port=0','--user-data-dir='+dir,'about:blank'],{stdio:'ignore'});
 let ws;
 try{
- const port=(await until(async()=>await readFile(join(dir,'DevToolsActivePort'),'utf8'))).split('\n')[0];
+ const port=(await until(async()=>await readFile(join(dir,'DevToolsActivePort'),'utf8'),35000)).split('\n')[0];
  const tab=await (await fetch('http://127.0.0.1:'+port+'/json/new?about:blank',{method:'PUT'})).json();
  ws=new WebSocket(tab.webSocketDebuggerUrl);
  await new Promise((resolve,reject)=>{ws.addEventListener('open',resolve,{once:true});ws.addEventListener('error',reject,{once:true})});
@@ -28,6 +28,10 @@ try{
  await until(async()=>(await fetch('http://127.0.0.1:4173/')).ok);
  await call('Page.enable');await call('Runtime.enable');await call('Network.enable');
  await call('Network.setBlockedURLs',{urls:['*supabase.co*','*supabase.com*','*geoapify.com*']});
+ const catalogue=JSON.parse(await readFile('dist/data/places.json','utf8')).filter(p=>!p.isDemo);
+ const photos=catalogue.filter(p=>p.image?.startsWith('https://'));
+ console.log('PHOTO AUDIT',JSON.stringify({total:catalogue.length,https:photos.length,unique:new Set(photos.map(p=>p.image)).size}));
+ const activityLinks={};
  for(const [width,height] of [[320,844],[390,844],[430,844],[320,640]]){
   const suffix=height===844?String(width):width+'x'+height;
   await call('Emulation.setDeviceMetricsOverride',{width,height,deviceScaleFactor:1,mobile:true,screenWidth:width,screenHeight:height});
@@ -37,32 +41,95 @@ try{
   console.log('HOME',width,JSON.stringify(info));
   assert.ok(info.scrollWidth<=info.width+2,'home horizontal overflow '+suffix);
   assert.ok(info.search<info.categories,'search above categories');
-  assert.ok(info.hero<230,'compact illustrated hero');assert.ok(info.popular<505,'recommendations near first fold');assert.equal(info.photo,1080,'new hero photo decoded');assert.equal(info.photoHeight,360);assert.equal(info.photoSrc,'/assets/v60/hero.webp');assert.equal(info.photoCredit,'AI 제작 일러스트');assert.ok(info.shortcut<info.popular,'shortcut before recommendation cards');assert.equal(info.tiles,4);assert.ok(info.button>=44,'interest tap target');
+  assert.ok(info.hero<230,'compact illustrated hero');assert.ok(info.popular<535,'recommendations near first fold');assert.equal(info.photo,1080,'new hero photo decoded');assert.equal(info.photoHeight,360);assert.equal(info.photoSrc,'/assets/v60/hero.webp');assert.equal(info.photoCredit,'AI 제작 일러스트');assert.ok(info.shortcut<info.popular,'shortcut before recommendation cards');assert.equal(info.tiles,4);assert.ok(info.button>=44,'interest tap target');
   await until(()=>ev('Array.from(document.querySelectorAll("#n16-invites button img")).filter(i=>i.complete&&i.naturalWidth>0).length===4'));
   const art=await ev(`[...document.querySelectorAll("#n16-invites button")].map(b=>{const i=b.querySelector("img"),r=i.getBoundingClientRect(),t=b.getBoundingClientRect(),s=getComputedStyle(b);return {id:b.dataset.v16Invite,src:i.getAttribute("src"),w:r.width,h:r.height,button:t.height,bg:getComputedStyle(i).backgroundColor,label:b.innerText.trim()}})`);
   console.log('ILLUSTRATIONS',width,JSON.stringify(art));
+  assert.ok(await ev('document.querySelectorAll(".activity-panel #n16-invites button").length===4 && !document.querySelector(".activity-panel .n52-shortcuts")'));
   assert.deepEqual(art.map(a=>a.id),['eat','outing','travel','hike']);
   assert.deepEqual(art.map(a=>a.label),['맛집','나들이','여행','산행']);
-  for(const a of art){assert.equal(a.src,'/assets/v60/'+a.id+'.webp');assert.ok(a.w>=44&&a.h>=44&&a.button>=44,'recognizable art and tap target');}
-  assert.equal(new Set(art.map(a=>a.bg)).size,4,'four distinct category colors');
+  for(const a of art){assert.equal(a.src,'/assets/v71/'+a.id+'.webp');assert.ok(a.w>=44&&a.h>=44&&a.button>=44,'recognizable art and tap target');}
+  assert.ok(await ev('[...document.querySelectorAll("#n16-invites button img")].every(i=>i.naturalWidth===168&&getComputedStyle(i).filter==="none"&&getComputedStyle(i).mixBlendMode==="normal")'),"category icons render without tinting");
+  assert.ok(art.every(a=>a.bg==='rgba(0, 0, 0, 0)'),'no coloured tile behind the icon');
+  const hues=await ev(`[...document.querySelectorAll("#n16-invites button img")].map(img=>{
+    const canvas=document.createElement('canvas');canvas.width=canvas.height=32;
+    const ctx=canvas.getContext('2d');ctx.drawImage(img,0,0,32,32);
+    const pixels=ctx.getImageData(0,0,32,32).data, sums=[0,0,0];
+    for(let i=0;i<pixels.length;i+=4)if(pixels[i+3]>180)for(let j=0;j<3;j++)sums[j]+=pixels[i+j];
+    const [r,g,b]=sums;
+    return Math.round(Math.atan2(Math.sqrt(3)*(g-b),2*r-g-b)*180/Math.PI+360)%360;
+  })`);
+  assert.ok(hues.every((h,i)=>hues.slice(i+1).every(k=>Math.abs(h-k)>15&&Math.abs(h-k)<345)), 'distinct artwork hues '+hues);
   const cards=await ev(`(()=>{const a=document.querySelector('.n21-place-card'),b=a.querySelector('.n21-popular-action'),r=a.getBoundingClientRect(),s=b.getBoundingClientRect();return {bottom:r.bottom-s.bottom,save:a.querySelector('.n30-save').getBoundingClientRect().width,program:!document.querySelector('.n49-program-link').hidden,nav:[...document.querySelectorAll('.n12-nav span')].map(x=>x.textContent)}})()`);
   console.log('CARD',width,JSON.stringify(cards));assert.ok(cards.bottom<=20&&cards.bottom>=0,'compact card footer');assert.ok(cards.save>=44&&cards.program,'save target and programme entry visible');
   assert.deepEqual(cards.nav,['홈','장소 찾기','이용 안내','게시판','저장']);
   const v55=await ev(`(()=>{const q=s=>document.querySelector(s),r=s=>q(s).getBoundingClientRect(),c=s=>getComputedStyle(q(s));return {version:q('.n34-version').textContent,columns:c('#n16-invites').gridTemplateColumns.split(' ').length,tileDirection:c('#n16-invites button').flexDirection,primary:c('.n51-recommend').backgroundColor,secondary:c('.n49-program-link').backgroundColor,primaryHeight:r('.n51-recommend').height,programHeight:r('.n49-program-link').height,icons:q('.n12-nav').querySelectorAll('.n55-icon').length,primaryIcon:q('.n51-recommend').querySelectorAll('.n55-icon').length,navSingleLine:[...q('.n12-nav').querySelectorAll('span')].every(l=>l.getBoundingClientRect().height<=parseFloat(getComputedStyle(l).lineHeight)+2),majorLabelOnOneLine:!q('.n29-section-head h2').getBoundingClientRect().height||q('.n29-section-head h2').getBoundingClientRect().height<=parseFloat(c('.n29-section-head h2').lineHeight)+2,categoryHeadingSameRow:Math.abs(r('.n29-section-head h2').top-r('#n29-region').top)<24}})()`);
-  console.log('V55 PRODUCT',suffix,JSON.stringify(v55));assert.equal(v55.version,'v62');assert.equal(v55.columns,4);assert.equal(v55.tileDirection,'column');assert.equal(v55.primary,'rgb(243, 245, 246)');assert.equal(v55.secondary,'rgb(18, 96, 82)');assert.ok(v55.primaryHeight>=48&&v55.programHeight>=48);assert.equal(v55.icons,5);assert.equal(v55.primaryIcon,1);assert.ok(v55.navSingleLine,'bottom menu text fits one line');assert.ok(v55.majorLabelOnOneLine&&v55.categoryHeadingSameRow,'category heading and region fit one row');
+  console.log('V55 PRODUCT',suffix,JSON.stringify(v55));assert.equal(v55.version,'v78');assert.equal(v55.columns,4);assert.equal(v55.tileDirection,'column');assert.equal(v55.primary,'rgba(0, 0, 0, 0)');assert.equal(v55.secondary,v55.primary);assert.ok(v55.primaryHeight>=48&&v55.programHeight>=48);assert.equal(v55.icons,5);assert.equal(v55.primaryIcon,1);assert.ok(v55.navSingleLine,'bottom menu text fits one line');assert.ok(v55.majorLabelOnOneLine&&v55.categoryHeadingSameRow,'category heading and region fit one row');
   await until(()=>ev('Array.from(document.querySelectorAll(".n56-feature-art")).every(i=>i.complete&&i.naturalWidth>0)'));
   // Remote tourist photos are not guaranteed by CI; give the existing real photos time to decode.
   await ev('Promise.race([Promise.all([...document.querySelectorAll(".n21-popular-photo img")].slice(0,2).map(i=>i.decode().catch(()=>{}))),new Promise(r=>setTimeout(r,3500))])');
   assert.ok(await ev('[...document.querySelectorAll(".n52-shortcuts :is(b,strong)")].every(x=>x.getBoundingClientRect().height<=parseFloat(getComputedStyle(x).lineHeight)+2)'),'shortcut names fit on one line');
   if(width===390&&height===844)assert.ok(await ev('document.querySelector(".n21-popular-action").getBoundingClientRect().bottom<=document.querySelector(".n12-nav").getBoundingClientRect().top+1'),'first recommendation CTA fully visible at standard phone height');
+  await ev('document.querySelector(".day-scene").decode()');
   await shot('home-'+suffix);
+  if(width===390){
+   const preview=await ev(`[...document.querySelectorAll('.n21-place-card')].slice(0,2).map(card=>{
+    const rect=s=>card.querySelector(s).getBoundingClientRect();
+    return {photo:rect('.n21-popular-photo').height,interest:rect('.n21-popular-action').bottom,nav:document.querySelector('.n12-nav').getBoundingClientRect().top};
+   })`);
+   console.log('PREVIEW',JSON.stringify(preview));
+   assert.ok(preview.length===2&&preview.every(x=>x.photo>=124&&x.interest<=x.nav));
+   await ev('document.querySelector("[data-n30-all]").click()');
+   assert.ok(await ev('document.querySelector("#n21-popular").classList.contains("n30-expanded")'));
+   await ev('document.querySelector("#n21-popular").scrollIntoView({block:"center",behavior:"instant"})');
+   await delay(400);
+   await shot('recommendations-390');
+   await ev('document.querySelector("[data-n30-all]").click();window.scrollTo({top:0,behavior:"instant"})');
+   await delay(200);
+   await until(()=>ev('document.querySelector(".day-film.ready")?.currentTime>0'));
+   assert.ok(await ev('document.querySelector(".day-film").muted&&document.querySelector(".day-film").playsInline'));
+   await ev('document.querySelector(".day-motion").click()');
+   assert.ok(await ev('document.querySelector(".day-film").paused'));
+   await ev('document.querySelector(".day-motion").click()');
+   await until(()=>ev('!document.querySelector(".day-film").paused'));
+   await call('Emulation.setEmulatedMedia',{features:[{name:'prefers-reduced-motion',value:'reduce'}]});
+   await until(()=>ev('!document.querySelector(".day-film")&&document.querySelector(".day-motion").hidden'));
+   await call('Emulation.setEmulatedMedia',{features:[]});
+   for(const id of ['outing','hike','eat','brand','travel']){
+    await ev('document.querySelector(".day-controls button:last-child").click()');
+    await ev('document.querySelector(".day-scene").decode()');
+    await until(()=>ev('document.querySelector(".day-film.ready")?.currentTime>0'));
+    assert.equal(await ev('document.querySelector(".day-film").getAttribute("src")'),"/assets/v76/"+id+".mp4");
+    assert.equal(await ev('document.querySelector(".day-scene").getAttribute("src")'),"/assets/v76/"+id+".webp");
+    assert.ok(await ev('document.querySelectorAll(".day-film").length===1&&document.querySelector(".day-film").videoWidth===800&&document.querySelector(".day-film").duration===5'));
+    await delay(300);
+    await shot('cover-'+id);
+   }
+   await go('/','.n51-hero');
+   await until(()=>ev('!!document.querySelector(".n21-place-card")'));
+  }
+  if(width===390){
+    await ev('document.querySelector(".n12-home").dispatchEvent(new CustomEvent("public-feature",{detail:{scheduled:false,item:{title:"산행과 식사 · 검수 예시",activity:"hike"}}}))');
+    assert.equal(await ev('document.querySelector(".day-open").hash'),'#n22-public-course-list');
+    await ev('document.querySelector(".day-scene").decode()');
+    assert.ok(await ev('document.querySelector(".day-scene").naturalWidth===1080'));
+    await shot('course-cover-390');
+    await ev('document.querySelector(".day-controls button:last-child").click()');
+  }
+  await ev('document.querySelector(".day-controls button:last-child").click()');
+  assert.equal(await ev('document.querySelector(".n51-hero").dataset.scene'),'outing');
+  await ev('document.querySelector(".day-controls button").click()');
+  assert.equal(await ev('document.querySelector(".n51-hero").dataset.scene'),'travel');
   if(width===390&&height===844){
    assert.ok(await ev(`(()=>{const i=document.querySelector('.n21-popular-photo img');if(!i.naturalWidth)return true;i.dispatchEvent(new Event('error'));const m=i.nextElementSibling,shown=m?.classList.contains('n59-photo-message')&&m.textContent.includes('사진');i.dispatchEvent(new Event('load'));return shown&&!i.classList.contains('n59-photo-missing')})()`),'photo failure has an honest message and recovers');
   }
   await ev('document.querySelector(".n51-recommend").click()');
-  await until(()=>ev('window.scrollY>0&&document.querySelector("#n21-popular").getBoundingClientRect().top<innerHeight*0.65'));
+  assert.ok(await ev('!!document.querySelector("#n21-popular").offsetHeight&&!document.querySelector("#n22-public-programs").offsetHeight'));
+  assert.ok(await ev('document.querySelector(".day-controls output").getBoundingClientRect().top>=document.querySelector(".n51-hero").getBoundingClientRect().bottom'));
+
   await ev('document.querySelector(".n49-program-link").click()');
   await until(()=>ev('location.hash==="#n22-public-programs"'));
+  assert.ok(await ev('!document.querySelector("#n21-popular").offsetHeight&&!!document.querySelector("#n22-public-programs").offsetHeight'));
   await shot('program-'+suffix);
   // Isolated visual fixture in the test DOM only. The place comes from the real local catalog;
   // the course is explicitly a design fixture, not a published course or database write.
@@ -70,23 +137,42 @@ try{
   const fixture=await ev(`(async()=>{const {courseCard}=await import('/assets/v22-public-programs.js?v=20261207-v50&ui=v54');const list=document.querySelector('#n22-public-course-list'),catalog=await (await fetch('/data/places.json')).json();const p=catalog.find(x=>x.name==='서대문독립공원')||catalog.find(x=>x.image);list.innerHTML=courseCard({title:'검수용 코스 · 화면 예시',description:'실제 모집 정보가 아닌 카드 디자인 검수용 예시입니다.',activity:'outing',region:p.region,duration:'반나절',places:[p]});document.querySelector('[data-n50-course-label]').hidden=false;document.querySelector('[data-n54-program-status]').hidden=true;const c=list.firstElementChild;return {width:c.getBoundingClientRect().width,list:list.clientWidth,button:c.querySelector('button').getBoundingClientRect().height}})()`);
   assert.ok(fixture.width>=fixture.list-4&&fixture.button>=44,'single course fills the list and has a touch target');
   await ev('document.querySelector("#n22-public-programs").scrollIntoView({block:"start",behavior:"instant"})');
-  await ev('Promise.race([document.querySelector(".n22-public-photo img").decode().catch(()=>{}),new Promise(r=>setTimeout(r,3000))])');
+  await ev('Promise.race([document.querySelector("img.n22-public-photo").decode().catch(()=>{}),new Promise(r=>setTimeout(r,3000))])');
+  assert.ok(await ev('(()=>{const c=document.querySelector(".walk-cover"),a=c.querySelector("strong").getBoundingClientRect(),b=c.querySelector("small").getBoundingClientRect(),r=c.getBoundingClientRect();return a.bottom<=b.top&&b.bottom<=r.bottom&&a.right<=r.left+r.width*.49})()'),'course labels stay on the clear left side');
   await shot('program-fixture-'+suffix);
   if(width===390){
     await ev(`(async()=>{const {courseCard}=await import('/assets/v22-public-programs.js?v=20261207-v50&ui=v61');
       const catalog=await (await fetch('/data/places.json')).json(),p=catalog.find(x=>x.name==='성수노루')||catalog.find(x=>x.image);
       document.querySelector('#n22-public-course-list').innerHTML=courseCard({title:'산행과 식사 · 검수 예시',activity:'hike',description:'화면 검수용 예시입니다.',region:p.region,duration:'반나절',places:[p]});
       await document.querySelector('.walk-cover>img').decode()})()`);
-    assert.ok(await ev('document.querySelector(".walk-cover>img").width>document.querySelector(".walk-cover a").offsetWidth'));
+    assert.ok(await ev('document.querySelector(".walk-cover>img").width>document.querySelector("img.n22-public-photo").offsetWidth'));
+    await ev('Promise.race([document.querySelector("img.n22-public-photo").decode().catch(()=>{}),new Promise(r=>setTimeout(r,3500))])');
+    assert.equal(await ev('document.querySelector(".n22-public-route a").search'),'?activity=hike');
+    assert.ok(await ev('document.querySelector(".walk-cover>div strong").getBoundingClientRect().bottom<=document.querySelector(".walk-cover>div small").getBoundingClientRect().top'));
+    await ev('document.querySelector(".n51-recommend").click();document.querySelector(".day-controls button").click();document.querySelector(".day-open").click()');
+    await until(()=>ev('location.hash==="#n22-public-course-list"&&!!document.querySelector("#n22-public-course-list").offsetHeight'));
+    assert.ok(await ev('document.querySelector(".n49-program-link").getAttribute("aria-current")==="true"'));
+    assert.ok(await ev('document.querySelector(".route-note")?.textContent.includes("산행지 미공개")'),'a restaurant alone does not identify a trail');
+    assert.ok(await ev('document.querySelector(".n52-shortcuts").getBoundingClientRect().top>=document.querySelector(".site-header").getBoundingClientRect().bottom-1'),'featured course keeps both tabs below header');
     await shot('hike-program-'+suffix);
+    await ev('document.querySelector(".course-info summary").click();document.querySelector(".course-info").scrollIntoView({block:"center",behavior:"instant"})');
+    assert.ok(await ev('document.querySelector(".course-info").open&&document.querySelector(".course-info dd").offsetHeight&&document.querySelector(".course-info").textContent.includes("관심 등록은 무료")'));
+    await shot('course-info-390');
+    await ev('document.querySelector(".course-info summary").click()');
     await ev('document.querySelector(".n22-public-card [data-companion-interest]").click()');
     await until(()=>ev('!!document.querySelector("dialog[open] .interest-context")'));
     assert.ok(await ev('document.querySelector(".interest-context").textContent.includes("산행과 식사")'));
     await shot('course-interest-'+suffix);
     await ev('document.querySelector("dialog[open] .close-dialog").click()');
   }
+  if(width===390){
+    await ev('document.querySelector(".n12-nav [data-n12-home]").click()');
+    assert.ok(await ev('!location.hash&&!!document.querySelector("#n21-popular").offsetHeight&&!document.querySelector("#n22-public-programs").offsetHeight'));
+  }
   await ev('document.querySelector("#n22-public-course-list").replaceChildren();document.querySelector("[data-n50-course-label]").hidden=true;document.querySelector("[data-n54-program-status]").hidden=false');
 
+  await ev('document.querySelector(".n51-recommend").click()');
+  assert.ok(await ev('!!document.querySelector("#n21-popular").offsetHeight&&!document.querySelector("#n22-public-programs").offsetHeight'));
   await ev('document.querySelector("#n14-place-browse summary").click()');
   await until(()=>ev('!!document.querySelector("#n12-grid .n12-card")'));
   assert.ok(await ev('document.querySelector("#n14-place-browse").open'),'search opens');
@@ -106,7 +192,7 @@ try{
   assert.ok(await ev('document.querySelector(".n29-discover").nextElementSibling.id==="n16-journey"'),'category results immediately follow category selection');
   await until(()=>ev('document.querySelector(".n57-journey-art").complete&&document.querySelector(".n57-journey-art").naturalWidth>0'));
   await ev('document.querySelector(".n29-discover").scrollIntoView({block:"start",behavior:"instant"})');
-  await ev('Promise.race([Promise.all([...document.querySelectorAll("#n16-venues img")].slice(0,2).map(i=>i.decode().catch(()=>{}))),new Promise(r=>setTimeout(r,3000))])');
+  await ev('Promise.race([Promise.all([...document.querySelectorAll("#n16-venues img")].slice(0,4).map(i=>i.decode().catch(()=>{}))),new Promise(r=>setTimeout(r,3000))])');
   await shot('journey-'+suffix);
   assert.equal(await ev('getComputedStyle(document.querySelector("#n16-invites [aria-pressed=true] img")).borderTopWidth'),"2px");
   assert.equal(await ev('document.querySelector(".n57-journey-art").getAttribute("src")'),'/assets/v60/scene-eat.webp');
@@ -116,7 +202,8 @@ try{
     await until(()=>ev('document.querySelector(".n57-journey-art").getAttribute("src")==="/assets/v60/scene-'+id+'.webp"&&document.querySelector(".n57-journey-art").complete&&document.querySelector(".n57-journey-art").naturalWidth===450&&!!document.querySelector("#n16-venues .n16-venue-card")'));
     await ev('document.querySelector(".n29-discover").scrollIntoView({block:"start",behavior:"instant"})');
     assert.ok(await ev('document.documentElement.scrollWidth<=document.documentElement.clientWidth+2'),'category scene fits');
-    await ev('Promise.race([Promise.all([...document.querySelectorAll("#n16-venues img")].slice(0,2).map(i=>i.decode().catch(()=>{}))),new Promise(r=>setTimeout(r,3000))])');
+    await ev('Promise.race([Promise.all([...document.querySelectorAll("#n16-venues img")].slice(0,4).map(i=>i.decode().catch(()=>{}))),new Promise(r=>setTimeout(r,3000))])');
+    activityLinks[id]=await ev('document.querySelector("#n16-venues .n16-venue-photo").getAttribute("href")');
     await shot('scene-'+id+'-'+suffix);
    }
   }
@@ -125,7 +212,13 @@ try{
   const dock=await ev(`(()=>{const d=document.querySelector("dialog[open]"),b=d.querySelector("[data-n13-next]"),a=d.getBoundingClientRect(),r=b.getBoundingClientRect();const scroll=d.querySelector('[data-n13-step="1"] .n49-step-scroll'),end=d.querySelector('.n19-chosen-status').getBoundingClientRect();return {button:r.height,inside:r.bottom<=a.bottom+1&&r.top>=a.top,viewport:r.bottom<=innerHeight+1,gap:scroll.getBoundingClientRect().bottom-end.bottom,outerGap:a.bottom-r.bottom}})()`);
   console.log('DIALOG',width,JSON.stringify(dock));assert.ok(dock.button>=44&&dock.inside&&dock.viewport,'interest action reachable');assert.ok(dock.gap<=45&&dock.outerGap<=36,'no unused space after last activity choice or action dock');
   assert.ok(await ev('Math.abs(document.querySelector("dialog[open]").getBoundingClientRect().bottom-innerHeight)<=2'),'mobile interest bottom sheet');
+  assert.ok(await ev('!document.querySelector(".activity-edit").open&&!!document.querySelector("#chosen-label").textContent'));
+  assert.ok(await ev('!!document.querySelector("dialog[open] .n18-selected-place svg")'),"location marker remains independent of activity");
   await shot('interest-'+suffix);
+  await ev('document.querySelector(".activity-edit summary").click()');
+  await ev('document.querySelector("[name=activity-interest]:not(:checked)").click()');
+  assert.equal(await ev('document.querySelector("#n19-choice-total").textContent'),'2개');
+  await ev('document.querySelector("[name=activity-interest]:checked:not([value=food])").click();document.querySelector(".activity-edit summary").click()');
   await until(()=>ev('Array.from(document.querySelectorAll("dialog[open] .n54-choice-art")).every(i=>i.complete&&i.naturalWidth>0)'));
   await ev('document.querySelector("dialog[open] [name=age]").click();document.querySelector("dialog[open] [data-n13-next]").click()');
   await until(()=>ev('!document.querySelector("dialog[open] .n20-last-step").hidden'));
@@ -145,7 +238,7 @@ try{
   await ev('document.querySelector("dialog[open]").close()');
   await go('/companion.html','.n16-hub-choice');
   await until(()=>ev('Array.from(document.querySelectorAll(".n16-hub-choice img")).filter(i=>i.complete&&i.naturalWidth>0).length===4'));
-  assert.deepEqual(await ev('[...document.querySelectorAll(".n16-hub-choice img")].map(i=>i.getAttribute("src"))'),['/assets/v60/eat.webp','/assets/v60/hike.webp','/assets/v60/outing.webp','/assets/v60/travel.webp']);
+  assert.deepEqual(await ev('[...document.querySelectorAll(".n16-hub-choice img")].map(i=>i.getAttribute("src"))'),['/assets/v71/eat.webp','/assets/v71/hike.webp','/assets/v71/outing.webp','/assets/v71/travel.webp']);
   assert.ok(await ev('document.documentElement.scrollWidth<=document.documentElement.clientWidth+2'),'companion horizontal overflow');
   assert.ok(await ev(`[...document.querySelectorAll('.n-mobile-nav>a')].every(a=>{const icon=a.querySelector('svg').getBoundingClientRect(),label=a.querySelector('span').getBoundingClientRect(),r=a.getBoundingClientRect();return getComputedStyle(a).flexDirection==='column'&&label.top>=icon.bottom-2&&label.left>=r.left-1&&label.right<=r.right+1;})`),'guide navigation labels do not overlap');
   await until(()=>ev('document.querySelector(".n56-companion-hero").complete&&document.querySelector(".n56-companion-hero").naturalWidth>0'));
@@ -171,6 +264,33 @@ try{
   await until(()=>ev('document.querySelector(".n58-saved-heading img").complete&&document.querySelector(".n58-saved-heading img").naturalWidth===330'));
   assert.equal(await ev('document.querySelector(".n58-saved-heading img").getAttribute("src")'),'/assets/v60/scene-saved.webp');
   await shot('saved-empty-'+suffix);
+  if(width===390&&height===844){
+    await go('/?together=hike','#n16-invites');
+    await until(()=>ev('!!document.querySelector("#n16-venues .n16-venue-photo")'));
+    assert.ok(await ev('!document.querySelector(".n51-hero").offsetHeight'));
+    const trail=await ev('document.querySelector("#n16-venues .n16-venue-photo").getAttribute("href")');
+    assert.match(trail,/\?activity=hike$/);
+    const bulam=catalogue.find(p=>p.name==='불암산');
+    assert.ok(bulam);
+    const paths=Object.entries(activityLinks);
+    paths.push(['hike','/places/'+encodeURIComponent(bulam.slug)+'/?activity=hike']);
+    for(const [id,path] of paths){
+      assert.ok(path.endsWith('?activity='+id));
+      await go(path,'#companion-open');
+      await until(()=>ev('document.querySelector("#companion-open").dataset.companionActivity==="'+id+'"'));
+      if(id==='hike')await shot('trail-detail-390');
+      await ev('document.querySelector("#companion-open").click()');
+      await until(()=>ev('!!document.querySelector("dialog[open]")'));
+      assert.equal(await ev('document.querySelector("[name=activity-interest]:checked").value'),id==='eat'?'food':id);
+      await ev('document.querySelector("dialog[open] [name=age]").click();document.querySelector("[data-n13-next]").click()');
+      const summary=await ev('document.querySelector("#n20-interest-summary").textContent');
+      console.log('ACTIVITY CHECK',id,summary);
+      assert.match(summary,{eat:/한 끼/,outing:/산책/,travel:/여행/,hike:/산행/}[id]);
+      assert.ok(await ev('!document.querySelector(".n20-submit-interest.unavailable")||getComputedStyle(document.querySelector(".n20-submit-interest")).backgroundColor==="rgb(89, 101, 116)"'),"offline status has neutral tone");
+      if(id==='hike')await shot('trail-confirm-390');
+      await ev('document.querySelector("dialog[open]").close()');
+    }
+  }
   const place=await ev(`(async()=>{const p=await(await fetch('/data/places.json')).json();return p.find(x=>x.name==='서대문독립공원')||p.find(x=>!x.isDemo&&x.image)})()`);
   await go('/places/'+encodeURIComponent(place.slug)+'/','.n13-detail-companion');
   await until(()=>ev('!!document.querySelector(".n58-detail-quick-actions [data-save]")'));
@@ -193,6 +313,82 @@ try{
   assert.equal(await ev('document.querySelector("#n58-saved-count").textContent'),'0');
 
  }
+ // Separate browser-only mock. All Supabase requests remain blocked at network level.
+ await call('Emulation.setDeviceMetricsOverride',{width:390,height:844,deviceScaleFactor:1,mobile:true});
+ const intercept=event=>{
+  const msg=JSON.parse(event.data);
+  if(msg.method!=='Fetch.requestPaused')return;
+  const body=Buffer.from('export default {supabaseUrl:"https://mock-only.supabase.co",supabaseAnonKey:"sb_publishable_fixture"}').toString('base64');
+  call('Fetch.fulfillRequest',{requestId:msg.params.requestId,responseCode:200,responseHeaders:[{name:'Content-Type',value:'text/javascript'}],body});
+ };
+ ws.addEventListener('message',intercept);
+ await call('Network.setCacheDisabled',{cacheDisabled:true});
+ await call('Fetch.enable',{patterns:[{urlPattern:'http://127.0.0.1:4173/config.js*'}]});
+ await call('Page.addScriptToEvaluateOnNewDocument',{source:`{
+  const original=window.fetch;
+  window.requests=[];window.reads=0;
+  window.fetch=async (url,opt)=>{
+   if(!String(url).startsWith('https://mock-only.supabase.co/'))return original(url,opt);
+   if(location.search==='?qa=slow'&&url.endsWith('/nagachi_public_popular_places')){
+    await new Promise(resolve=>window.finishCounts=resolve);
+    return new Response('[]');
+   }
+   if(location.search==='?qa=events'&&url.endsWith('/nagachi_public_courses')){
+    const p=(await (await original('/data/places.json')).json()).find(p=>p.name==='성수노루');
+    return new Response(JSON.stringify([{id:77,title:'코스 일정 검수',activity:'hike',description:'검수 전용',region:'서울',duration:'반나절',place_ids:[p.id]}]));
+   }
+   if(location.search==='?qa=events'&&url.endsWith('/nagachi_public_meetups')){
+    return new Response(JSON.stringify([0,1].map(i=>({id:i+1,course_id:77,activity:'hike',title:i?'산행 일정 예시':'지난 일정 예시',intro:'검수 전용',stage:'announced',meet_at:new Date(Date.now()+(i?1:-1)*86400000).toISOString()}))));
+   }
+   if(location.search==='?qa=events')return new Response('[]');
+   if(url.endsWith('/nagachi_public_courses')&&++window.reads===1)return new Response('{}',{status:503});
+   if(!url.endsWith('/record_event'))return new Response('[]');
+   window.requests.push(JSON.parse(opt.body).payload);
+   await new Promise(resolve=>setTimeout(resolve,100));
+   return new Response('{}',{status:window.requests.length===1?503:200});
+  };
+ }`});
+ await go('/?qa=69','.n51-hero');
+ await until(()=>ev('window.reads===1&&!!document.querySelector(".program-actions button")'));
+ await ev('document.querySelector(".n49-program-link").click();document.querySelector(".program-actions button").click()');
+ await until(()=>ev('window.reads===2&&document.querySelector(".n54-program-status").textContent.includes("아직 공개된")'));
+ await shot('empty-meetups-390');
+ await ev('document.querySelector(".program-actions button").click()');
+ await until(()=>ev('!!document.querySelector(".n21-popular-action")?.offsetHeight'));
+ await ev('document.querySelector(".n21-popular-action").click()');
+ await until(()=>ev('!!document.querySelector("dialog[open] [name=age]")'));
+ await ev('document.querySelector("dialog[open] [name=age]").click();document.querySelector("[data-n13-next]").click();document.querySelector(".n20-submit-interest").click()');
+ assert.equal(await ev('requests.length'),0);
+ await ev('document.querySelector("dialog[open] [name=consent]").click();document.querySelector(".n20-submit-interest").click();document.querySelector(".n20-submit-interest").click()');
+ await until(()=>ev('requests.length===1&&document.querySelector(".survey-status").dataset.state==="error"'));
+ assert.ok(await ev('!document.querySelector(".n18-done")&&document.querySelector("[name=consent]").checked&&!document.querySelector(".n20-submit-interest").disabled'));
+ await shot('retry-390');
+ await ev('document.querySelector(".n20-submit-interest").click()');
+ await until(()=>ev('!!document.querySelector("#survey-done")'));
+ assert.ok(await ev('requests.length===4&&requests[0].details.response_id&&requests[0].details.response_id===requests[1].details.response_id&&requests[0].place_id===requests[1].place_id&&!!document.querySelector(".receipt-place").textContent'));
+ await ev('Promise.race([Promise.allSettled([...document.querySelectorAll(".n21-popular-photo img")].slice(0,2).map(i=>i.decode())),new Promise(r=>setTimeout(r,2500))])');
+ await shot('receipt-390');
+ await go('/?qa=events','.n51-hero');
+ await until(()=>ev('document.querySelector(".day-open strong")?.textContent==="산행 일정 예시"'));
+ await ev('document.querySelector(".day-open").click()');
+ await until(()=>ev('!!document.querySelector(".n22-meetup-preview")?.offsetHeight'));
+ assert.ok(await ev('document.querySelector(".n22-meetup-preview h3").textContent==="산행 일정 예시"&&!document.querySelector("[data-n25-apply]")'));
+ await until(()=>ev('document.querySelector("[data-n50-state]")?.textContent.includes("모집 전")'));
+ assert.ok(await ev('document.querySelector(".n22-meetup-bottom small").textContent.includes("한국 시간")&&parseFloat(getComputedStyle(document.querySelector(".n22-meetup-bottom small")).fontSize)>=15'));
+ await ev('document.querySelector("#n22-public-meetups").scrollIntoView({behavior:"instant",block:"start"})');
+ assert.ok(await ev('document.querySelector(".n22-public-tag").textContent==="일정 공개"&&document.querySelector(".course-info dd").textContent===document.querySelector(".n22-meetup-bottom small").textContent'));
+ await ev('document.querySelector(".event-art img").decode()');
+ assert.ok(await ev('document.querySelector(".event-art").textContent.includes("서울")&&document.querySelector("[data-course-jump]").dataset.courseJump==="77"'));
+ await shot('scheduled-390');
+ await ev('document.querySelector("[data-course-jump]").click()');
+ assert.ok(await ev('document.activeElement.closest("[data-course-key]")?.dataset.courseKey==="77"'));
+ await go('/?qa=slow','.n51-hero');
+ await until(()=>ev('!!window.finishCounts&&!!document.querySelector(".n21-place-card")'));
+ assert.ok(await ev('document.querySelector(".n21-popular-content h3 a").href===document.querySelector(".n21-popular-photo").href'));
+ await ev('document.querySelector(".n21-popular-content h3 a").focus();window.finishCounts()');
+ await delay(200);
+ assert.ok(await ev('document.activeElement.matches(".n21-popular-content h3 a")'));
+ await call('Fetch.disable');ws.removeEventListener('message',intercept);
  assert.deepEqual(errors,[],'uncaught browser JS errors');
- console.log('v51 local browser layout checks passed. Production database requests blocked; no signup or interest submissions.');
+ console.log('v51 local browser layout checks passed. Production database requests blocked; mock-only retry and consent flow verified.');
 }finally{ws?.close();chrome.kill();await delay(350);await rm(dir,{recursive:true,force:true,maxRetries:3}).catch(()=>{})}

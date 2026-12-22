@@ -35,3 +35,27 @@ export function togetherPlaceMatches(place,{interest='',region='',mealTag=''}={}
   }
   return false;
 }
+
+// Editorial ordering only for unranked suggestions. Never change measured demand.
+export function orderCandidates(places,interest){
+ const score=p=>{
+  const tags=p?.intentTags||[],name=p?.name||'';
+  if(!p?.image||p.isDemo)return -100;
+  const mountain=tags.includes('hike')||tags.includes('trail');
+  if(interest==='hike')return p.category==='맛집'?-4:tags.includes('hike')?4:1;
+  if(interest==='outing')return mountain?-3:tags.includes('walk')||tags.includes('cafe')?3:1;
+  if(interest==='travel')return /해변|해수욕장|폭포|해안|등대|한옥마을|주상절리/.test(name)?6:
+   p.category==='여행'||tags.includes('travel')?4:mountain?-2:0;
+  // Photographs reviewed on mobile. Prefer the plated dish over a storefront.
+  if(interest==='eat')return name==='으뜸횟집'?4:name==='골드피쉬 딤섬퀴진'?3:
+   ['도일처','성수노루','청와옥 본점','포항물회'].includes(name)?-1:0;
+  return 0;
+ };
+ const sorted=[...places].sort((a,b)=>score(b)-score(a));
+ const unique=[],rest=[],seen=new Set();
+ for(const p of sorted){
+  (seen.has(p?.image)?rest:unique).push(p);
+  seen.add(p?.image);
+ }
+ return unique.concat(rest);
+}

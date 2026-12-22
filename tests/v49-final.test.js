@@ -20,7 +20,7 @@ test('v49 actual public programmes first, reachable programme section distinguis
  assert.match(home,/class="n49-program-link" href="#n22-public-programs">/);
  assert.match(home,/querySelector\('#n16-journey'\)\.after\(home\.querySelector\('#n22-public-programs'\)\)/);
  assert.match(pub,/programLink\.hidden=false/);
- assert.match(pub,/load\(\)\.catch\(\(\)=>\{section\.hidden=false;if\(programLink\)programLink\.hidden=false;setStatus/);
+ assert.ok(pub.includes("catch{section.hidden=false;if(programLink)programLink.hidden=false;showNext(true,") && pub.includes("action('다시 시도',refresh)"));
 });
 test('v49 consistent customer navigation and fresh assets for all customer pages',async()=>{
  const detail=(await readdir(new URL('../dist/places/',import.meta.url)))[0];

@@ -1,0 +1,61 @@
+/* Keep both figures clear of the edge of the mark. */
+body:is([data-page].n12-ready,[data-page]) .site-header .brand-mark{
+ transform:none!important;border-radius:32%!important;
+ background:radial-gradient(circle at 36% 32%,#fff 10%,transparent 11%),radial-gradient(circle at 66% 35%,#ffe7ad 9%,transparent 10%),#e65431!important
+}
+body:is([data-page].n12-ready,[data-page]) .site-header .brand-mark::before,
+body:is([data-page].n12-ready,[data-page]) .site-header .brand-mark::after{
+ width:42%;height:33%;left:14%;bottom:18%;border-width:2.5px
+}
+body:is([data-page].n12-ready,[data-page]) .site-header .brand-mark::after{left:44%;height:30%}
+body[data-page=home].n12-ready .n12-home{
+ .n51-hero[data-scene]{height:clamp(128px,36.5vw,200px)!important;margin:0!important;border-radius:16px!important}
+ .n51-hero .day-cover .day-open{padding-top:4%!important;gap:3px}
+ .n51-hero .day-cover .day-open b{background:transparent;padding:1px 0;text-shadow:0 0 3px #ffffffbd}
+ .n51-hero .day-cover .day-open strong{letter-spacing:-.045em;font-size:clamp(19px,5.7vw,30px)}
+ .n51-hero .day-cover .day-open span{color:#355449}
+ .day-controls{position:relative;inset:auto;width:max-content;height:26px;margin:0 auto;display:flex;align-items:center;color:#516073}
+ .day-controls:before{display:none}
+ .day-controls button{color:#526070;font-size:20px;z-index:1}
+ .day-controls output{display:flex;gap:5px;align-items:center}
+ .day-controls i{display:block;width:6px;height:6px;border-radius:10px;background:#d6dbdf}
+ .day-controls i.on{width:16px;background:#d44723}
+ &.activity-open .day-controls{display:none}
+ .n51-search-hint{display:none!important}
+ .n15-place-drawer>summary .n51-search-label{font-size:16px!important;color:#515c6a!important;font-weight:550!important}
+ #n16-invites button.n28-quick-category:not([aria-pressed=true]) img{border-color:transparent!important;border-radius:16px!important;box-shadow:none!important;filter:saturate(.86);background:color-mix(in srgb,var(--tile-bg) 70%,white)!important}
+ .n29-discover .n52-shortcuts{scroll-margin-top:66px;background:white;border-bottom:1px solid #e8ebed;border-radius:0!important;margin-top:4px!important}
+ .n52-shortcuts:before{display:none}
+ .n29-discover .n52-shortcuts a:is(.n35-recommend-link.n51-recommend,.n49-program-link){color:#606a77!important;border-radius:0!important;position:relative}
+ .n29-discover .n52-shortcuts a:is(.n35-recommend-link.n51-recommend,.n49-program-link)[aria-current=true]{color:#b33a1c!important;box-shadow:inset 0 -3px #d34925!important}
+ .n29-discover .n52-shortcuts a :is(b,strong){font-size:16px!important;color:inherit!important}
+ #n21-popular.list-inactive,#n22-public-programs.list-inactive{display:none!important}
+ #n21-popular{margin:12px 0 20px!important}
+ #n21-popular .n21-popular-top{min-height:0!important;margin:0 0 8px!important}
+ #n21-popular[data-view=discovery] .n21-popular-top h2{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+ #n21-popular[data-view=discovery] .n21-popular-top #n21-popular-sub{position:static;clip-path:none;width:auto;height:auto;font-size:14px!important;color:#546170!important}
+ #n21-popular .n21-place-card .n21-popular-content h3{font-size:16px!important;line-height:1.35!important;word-break:keep-all;overflow-wrap:anywhere}
+ #n22-public-programs{margin:12px 0!important;padding:0!important;border:none!important}
+ #n22-public-programs .n50-section-label,#n22-public-programs .n22-public-heading h2{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+ #n22-public-programs .n22-public-heading p{font-size:14px!important}
+}
+@media(max-width:360px){
+ body[data-page=home].n12-ready .n12-home .n51-hero .day-cover .day-open b{font-size:12px}
+}
+
+body[data-page=home].n12-ready .n12-home.activity-open .n29-discover{scroll-margin-top:150px!important}
+/* Leave the list switcher above the first featured item, below the pinned header. */
+body[data-page=home].n12-ready .n12-home {
+ #n22-public-programs{scroll-margin-top:124px!important}
+ #n22-public-meetups,#n22-public-programs:not(:has(.n22-meetup-preview)) #n22-public-course-list{scroll-margin-top:176px!important}
+}
+body[data-page=home] .n45-community-entry a>div {
+ word-break:keep-all;
+ overflow-wrap:anywhere;
+ text-wrap:balance;
+}
+@media(max-width:360px){
+ body[data-page=home] .n45-community-entry a{padding-inline:10px!important;gap:6px!important}
+ body[data-page=home] .n45-community-entry a img.n56-community-art{width:36px!important;height:36px!important}
+ body[data-page=home] .n45-community-entry a strong{font-size:16px!important}
+}
