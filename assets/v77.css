@@ -124,3 +124,19 @@ body dialog.n20-interest-dialog {
   & .survey-status{line-height:1.5!important}
   & button:focus-visible,& a:focus-visible,& input:focus-visible{outline:3px solid #a63b20;outline-offset:3px}
 }
+
+/* V81: full-width cinematic activity banners, with real still fallback. */
+body[data-page=home].n12-ready .n12-home #n16-journey .n16-journey-top:is([data-scene=eat],[data-scene=outing],[data-scene=travel],[data-scene=hike]){
+ position:relative!important;isolation:isolate;overflow:hidden!important;
+ min-height:clamp(154px,43vw,240px)!important;padding:20px 30% 20px 18px!important;
+ background:#173344!important;border-radius:18px!important;
+ & .n57-journey-art,& .journey-film{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;object-fit:cover!important;object-position:center!important;mask-image:none!important;-webkit-mask-image:none!important;z-index:-2!important}
+ & .journey-film{opacity:0;pointer-events:none;z-index:-1!important}
+ & .journey-film.ready{opacity:1}
+ &::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#081522d9,#08152288 50%,#08152218);z-index:0;pointer-events:none}
+ & :is(h2,p,span){position:relative;z-index:1;color:white!important;text-shadow:0 1px 3px #0007}
+ & #n16-journey-heading{font-size:clamp(21px,5.8vw,30px)!important}
+ & #n16-journey-subtitle{font-size:15px!important;line-height:1.5!important}
+ & .journey-motion:not([hidden]){position:absolute;z-index:2;right:8px;bottom:8px;width:44px;height:44px;border:0;border-radius:50%;background:#142337d9;color:white;font-size:19px;display:grid;place-items:center}
+}
+@media(prefers-reduced-motion:reduce){.journey-film,.journey-motion{display:none!important}}
