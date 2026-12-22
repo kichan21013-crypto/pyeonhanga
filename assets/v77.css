@@ -153,3 +153,20 @@ body[data-page=home].n12-ready .n12-home #n22-public-programs :is(.walk-cover[da
  & .program-motion:not([hidden]){position:absolute;right:8px;bottom:8px;z-index:3;width:44px;height:44px;border:0;border-radius:50%;background:#142337d9;color:white;font-size:19px}
 }
 @media(prefers-reduced-motion:reduce){.program-film,.program-motion{display:none!important}}
+
+/* V83: program cards can be moved outside #n22-public-programs by home tabs. */
+body[data-page=home] .n22-public-card > .walk-cover[data-kind],
+body[data-page=home] .n22-meetup-preview > .event-art[data-kind]{
+ position:relative!important;display:block!important;isolation:isolate!important;overflow:hidden!important;
+ width:100%!important;aspect-ratio:16/9!important;height:auto!important;min-height:0!important;max-height:260px!important;padding:0!important;background:#173344!important;
+}
+body[data-page=home] :is(.n22-public-card,.n22-meetup-preview) :is(.walk-cover[data-kind],.event-art[data-kind]) > :is(img,video){
+ position:absolute!important;inset:0!important;width:100%!important;height:100%!important;max-height:none!important;object-fit:cover!important;object-position:center!important;margin:0!important;mask-image:none!important;z-index:0!important;
+}
+body[data-page=home] :is(.n22-public-card,.n22-meetup-preview) .program-film{opacity:0;pointer-events:none}
+body[data-page=home] :is(.n22-public-card,.n22-meetup-preview) .program-film.ready{opacity:1;z-index:1!important}
+body[data-page=home] :is(.n22-public-card,.n22-meetup-preview) :is(.walk-cover[data-kind],.event-art[data-kind])::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#071827d9,#07182755 65%,transparent);z-index:2!important;pointer-events:none}
+body[data-page=home] :is(.n22-public-card,.n22-meetup-preview) :is(.walk-cover[data-kind],.event-art[data-kind]) > div{position:absolute!important;left:16px!important;top:50%!important;bottom:auto!important;right:60px!important;transform:translateY(-50%)!important;z-index:3!important;color:white!important;background:none!important;padding:0!important}
+body[data-page=home] :is(.n22-public-card,.n22-meetup-preview) :is(.walk-cover[data-kind],.event-art[data-kind]) > div strong{color:white!important;font-size:clamp(21px,5vw,28px)!important;text-shadow:0 1px 3px #0008}
+body[data-page=home] :is(.n22-public-card,.n22-meetup-preview) .program-motion:not([hidden]){position:absolute!important;right:10px!important;bottom:10px!important;left:auto!important;top:auto!important;z-index:4!important;width:44px!important;height:44px!important;min-height:44px!important;padding:0!important;margin:0!important;border:0!important;border-radius:50%!important;background:#142337d9!important;color:white!important;display:grid!important;place-items:center!important}
+@media(prefers-reduced-motion:reduce){body[data-page=home] .program-film,body[data-page=home] .program-motion{display:none!important}}
