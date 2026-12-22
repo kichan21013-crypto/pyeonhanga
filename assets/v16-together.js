@@ -39,6 +39,48 @@ export function setupTogetherJourney({home,loadPlaces}){
   const subtitle=$('#n16-journey-subtitle',section);
   const art=$('.n57-journey-art',section);
   const status=$('#n16-journey-status',section);
+
+  // Reuse the existing licensed v76 theme clips; only play the visible category.
+  const banner=art?.parentElement;
+  let film=null,scene='',visible=false,paused=false;
+  const motion=matchMedia('(prefers-reduced-motion: reduce)');
+  const net=navigator.connection;
+  const control=document.createElement('button');
+  control.type='button';control.className='journey-motion';control.hidden=true;
+  banner?.append(control);
+  function label(playing){
+    control.textContent=playing?'Ⅱ':'▶';
+    control.setAttribute('aria-label',playing?'테마 영상 일시정지':'테마 영상 재생');
+  }
+  function clearFilm(){
+    if(film){const old=film;film=null;old.pause();old.removeAttribute('src');old.load();old.remove();}
+    control.hidden=true;
+  }
+  function syncFilm(){
+    if(!scene||motion.matches||net?.saveData||section.hidden){clearFilm();return;}
+    if(!visible||document.hidden||paused){film?.pause();return;}
+    if(!film){
+      const v=document.createElement('video');film=v;
+      v.className='journey-film';v.muted=true;v.defaultMuted=true;v.loop=true;v.playsInline=true;
+      v.setAttribute('aria-hidden','true');v.preload='none';
+      v.onplaying=()=>{if(film===v){v.classList.add('ready');control.hidden=false;label(true);}};
+      v.onpause=()=>{if(film===v)label(false);};
+      v.onerror=()=>{if(film===v)clearFilm();};
+      v.src='/assets/v76/'+scene+'.mp4';banner.prepend(v);
+    }
+    const v=film;
+    v.play().catch(e=>{if(film!==v||e.name==='AbortError')return;if(e.name==='NotAllowedError'){paused=true;control.hidden=false;label(false);}else clearFilm();});
+  }
+  control.onclick=()=>{paused=!!film&&!film.paused;if(paused){film.pause();label(false);}else syncFilm();};
+  if(banner&&'IntersectionObserver' in window)new IntersectionObserver(entries=>{visible=entries.at(-1).intersectionRatio>=.25;syncFilm();},{threshold:[0,.25]}).observe(banner);
+  motion.addEventListener?.('change',syncFilm);net?.addEventListener?.('change',syncFilm);
+  document.addEventListener('visibilitychange',syncFilm);
+  home.addEventListener('reset-journey',()=>{scene='';clearFilm();});
+  function themeFilm(id){
+    if(scene!==id){clearFilm();scene=id;paused=false;}
+    syncFilm();
+  }
+
   const state={interest:null,region:'',mealTag:'',visible:6,requestId:0};
   const sync=()=>{
     $$('[data-v16-invite]',invites).forEach(button=>
@@ -58,7 +100,8 @@ export function setupTogetherJourney({home,loadPlaces}){
     heading.textContent=theme?.[0]||'어디로 함께 갈까요?';
     if(art){
       const scene=item?.id||'guide';
-      art.src=(item?'/assets/v60/':'/assets/v59/')+'scene-'+scene+'.webp';
+      art.src=item?'/assets/v76/'+scene+'.webp':'/assets/v59/scene-guide.webp';
+      themeFilm(item?.id||'');
       art.parentElement.dataset.scene=scene;
     }
     subtitle.textContent=theme?.[1]||'';
