@@ -37,7 +37,7 @@ export function courseCard(course,meeting=null){
  }).join('');
  const links=course.places.filter(p=>p.external).map(p=>'<a class="n43-map-link" href="'+safeUrl(p.map_url)+'" target="_blank" rel="noopener noreferrer"><strong>'+escapeHtml(p.name)+'</strong><small>'+escapeHtml(p.address)+'</small><span>'+escapeHtml(p.provider)+'에서 확인 ↗</span></a>').join('');
  return '<article class="n22-public-card">'+
-  (first.external?'<div class="n43-map-cover"><span aria-hidden="true">⌖</span><strong>'+escapeHtml(first.name)+'</strong><small>운영자 등록 · 지도에서 장소 확인</small></div>':'<div class="walk-cover" data-kind="'+artwork+'"><img src="/assets/v67/'+artwork+'.webp" alt="모임 주제 일러스트">'+
+  (first.external?'<div class="n43-map-cover"><span aria-hidden="true">⌖</span><strong>'+escapeHtml(first.name)+'</strong><small>운영자 등록 · 지도에서 장소 확인</small></div>':'<div class="walk-cover" data-kind="'+artwork+'"><img src="/assets/v76/'+artwork+'.webp" alt="모임 테마 이미지">'+
   '<div><span class="n22-public-tag">'+(dated?'일정 공개':'일정 미정')+'</span><strong>'+escapeHtml(ADMIN_ACTIVITY_LABELS[course.activity]||'동행')+'</strong>'+
   '<small>'+escapeHtml([course.region,course.duration].filter(Boolean).join(' · '))+'</small></div></div>')+
   '<div class="n22-public-card-copy">'+
@@ -63,7 +63,7 @@ function meetupCard(meetup,course){
  const region=course?[course.region,course.duration].filter(Boolean).join(' · '):'';
  const theme=escapeHtml(ADMIN_ACTIVITY_LABELS[meetup.activity]||'동행');
  return '<article class="n22-meetup-preview event-card">'+
-   '<div class="event-art"><img loading="lazy" alt="" src="/assets/v67/'+art+'.webp"><div><strong>'+theme+'</strong>'+
+   '<div class="event-art" data-kind="'+art+'"><img loading="lazy" alt="" src="/assets/v76/'+art+'.webp"><div><strong>'+theme+'</strong>'+
    (region?'<span>'+escapeHtml(region)+'</span>':'')+'</div></div>'+
    '<span class="n22-meetup-kicker" data-n50-state>일정 확인 중 · '+escapeHtml(ADMIN_ACTIVITY_LABELS[meetup.activity]||'동행')+'</span>'+
    '<h3>'+escapeHtml(meetup.title)+'</h3><p>'+escapeHtml(meetup.intro)+'</p>'+
@@ -73,6 +73,26 @@ function meetupCard(meetup,course){
    '<div class="n24-interest"><button type="button" data-n24-interest="'+Number(meetup.id)+'" aria-pressed="false" disabled>관심 확인 중</button>'+
    '<p role="status" data-n24-message></p></div><div class="n24-interest" data-n25-slot="'+Number(meetup.id)+'" hidden></div></article>';
 }
+
+function mountProgramFilms(section){
+ const motion=matchMedia('(prefers-reduced-motion: reduce)');
+ const net=navigator.connection;
+ for(const box of section.querySelectorAll('.walk-cover[data-kind],.event-art[data-kind]')){
+  if(box.querySelector('.program-film'))continue;
+  const id=box.dataset.kind;if(!['eat','outing','travel','hike'].includes(id))continue;
+  const v=document.createElement('video');v.className='program-film';v.muted=true;v.defaultMuted=true;v.loop=true;v.playsInline=true;v.preload='none';v.setAttribute('aria-hidden','true');
+  const button=document.createElement('button');button.type='button';button.className='program-motion';button.hidden=true;
+  let visible=false,paused=false;
+  function label(){button.textContent=v.paused?'▶':'Ⅱ';button.setAttribute('aria-label',v.paused?'테마 영상 재생':'테마 영상 일시정지');}
+  function sync(){if(!box.isConnected||!visible||document.hidden||motion.matches||net?.saveData||paused){v.pause();return;}if(!v.getAttribute('src'))v.src='/assets/v76/'+id+'.mp4';v.play().catch(()=>{button.hidden=false;label();});}
+  v.onplaying=()=>{v.classList.add('ready');button.hidden=false;label();};v.onpause=label;v.onerror=()=>{v.classList.remove('ready');button.hidden=true;};
+  button.onclick=()=>{paused=!v.paused;sync();};
+  box.prepend(v);box.append(button);
+  if('IntersectionObserver' in window)new IntersectionObserver((entries,observer)=>{if(!box.isConnected){observer.disconnect();v.pause();return;}visible=entries.at(-1).intersectionRatio>=.5;sync();},{threshold:[0,.5]}).observe(box);
+  document.addEventListener('visibilitychange',sync);motion.addEventListener?.('change',sync);
+ }
+}
+
 export function setupPublicPrograms({home,loadPlaces}){
  const section=$('#n22-public-programs',home);
  if(!section)return;
@@ -199,6 +219,7 @@ export function setupPublicPrograms({home,loadPlaces}){
   if(shownEvents.length||storedToken())meetups.insertAdjacentHTML('beforeend','<div class="n24-interest-privacy"><small>관심은 이 기기에 연결됩니다. 아직 실제 참가 예약은 아닙니다. <a href="/privacy.html">데이터 안내</a></small> <button type="button" data-n24-clear>이 기기의 모든 모임 관심 취소</button><p role="status" data-n24-clear-message></p></div>');
   meetups.insertAdjacentHTML('beforeend','<div class="n24-interest" data-n25-own hidden></div><p role="status" data-n25-message></p>');
   section.hidden=false;
+  mountProgramFilms(section);
   const anchor=document.getElementById(location.hash.slice(1));
   if(anchor && section.contains(anchor) && anchor.offsetHeight)anchor.scrollIntoView({block:'start',behavior:'instant'});
   if(!shownEvents.length&&!storedToken()&&!accountToken())return;
