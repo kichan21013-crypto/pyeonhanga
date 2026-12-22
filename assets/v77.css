@@ -208,3 +208,12 @@ body[data-page=home].n12-ready .n12-home .n29-discover .n86-community strong{dis
 body[data-page=home].n12-ready .n12-home .n29-discover .n86-community a>div>span{display:block!important;font-size:13px!important;line-height:1.5!important;color:#58636e!important}
 body[data-page=home].n12-ready .n12-home .n29-discover .n86-community .n46-entry-arrow{font-size:13px!important;white-space:nowrap;color:#17644f!important}
 body[data-page=home].n12-ready .n12-home .n29-discover .n52-shortcuts{border-top:6px solid #f3f4f5!important;padding-top:12px!important;margin-top:0!important}
+
+/* V88: three distinct home zones, compact activity cards. */
+body[data-page=home].n12-ready .n12-home .n29-discover .activity-panel{background:#edf2f7!important;border:1px solid #e1e7ee!important;padding:8px 10px 12px!important;border-radius:20px!important;margin-bottom:16px!important}
+body[data-page=home].n12-ready .n12-home .n29-discover .activity-panel #n16-invites button.n28-quick-category{height:104px!important;min-height:104px!important;max-height:104px!important;padding:5px 2px!important;gap:3px!important;aspect-ratio:auto!important;box-sizing:border-box!important}
+body[data-page=home].n12-ready .n12-home .n29-discover .activity-panel #n16-invites button.n28-quick-category img{width:clamp(48px,16vw,68px)!important;height:clamp(48px,16vw,68px)!important;flex:none!important}
+body[data-page=home].n12-ready .n12-home .n29-discover .n86-community{background:#e6f2ec!important;border-radius:18px!important;padding:8px!important;margin:16px 0 20px!important;border:1px solid #d5e8dd!important}
+body[data-page=home].n12-ready .n12-home .n29-discover .n86-community>a{background:transparent!important;border:0!important;box-shadow:none!important;min-height:72px!important;padding:8px!important}
+body[data-page=home].n12-ready .n12-home .n29-discover .n86-community strong{color:#185b49!important}
+body[data-page=home].n12-ready .n12-home .n29-discover .n52-shortcuts{background:#fff!important;border-top:8px solid #e9edf1!important;padding-top:16px!important;margin-top:0!important;box-shadow:none!important}
