@@ -50,3 +50,14 @@ test('customer support exposes approved guest email and keeps resolution distinc
  assert.match(sql,/nagachi_companion_admins/);
  assert.match(js,/p_consent:data\.get\('confirm'\)==='on'/);
 });
+
+test('privacy page identifies actual overseas database and authentication provider metadata',async()=>{
+ const html=await read('dist/privacy.html');
+ assert.match(html,/호주 시드니/);
+ assert.match(html,/프로필 이미지 주소, 이메일 등 제공된 항목/);
+ assert.match(html,/서비스별 정보는 위에 명시한 기간/);
+ assert.match(html,/Cloudflare/);
+ assert.match(html,/개인정보 처리와 국외 처리에 관한 문의는 <a href="mailto:soulmateri@naver\.com">soulmateri@naver\.com/);
+ assert.match(html,/supabase\.com\/legal\/privacy-resources\/data-residency-and-transfers-faq/);
+ assert.doesNotMatch(html,/참가 신청 양식에는 실명·연락처·결제 정보를 수집하지 않습니다/);
+});

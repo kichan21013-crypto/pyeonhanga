@@ -21,6 +21,8 @@ jobs:
           node-version: '22'
       - name: Build
         run: npm run build
+      - name: Deployment preflight (asset limits, public config, noindex)
+        run: node scripts/release-preflight.js
       - name: Test
         run: npm test
       - name: Install Korean font for accurate screenshots (CI only)
