@@ -22,3 +22,8 @@
 - https://supabase.com/legal/privacy-resources/data-residency-and-transfers-faq
 - https://www.cloudflare.com/cloudflare-customer-dpa/
 - https://www.law.go.kr/LSW/lsInfoP.do?lsId=011357 (개인정보 보호법 제21조, 제26조, 제28조의8, 제30조)
+
+## 배포 오류 분석 (2026-12-25, 사용자 제공 Cloudflare 실행 로그)
+- `npm run build` 성공 후 Wrangler 4.177.0의 `npx wrangler preview`가 필수 `previews` 블록 누락으로 실패한 로그 확인. 공식 Workers Previews 구성 안내에 따라 `wrangler.jsonc`에 `"previews": {}` 추가. 기존 name, compatibility date, dist assets 경로 유지.
+- Cloudflare의 공식 `WORKERS_CI_BRANCH`로 main 이외 브랜치를 판별하여 빌드 시 운영 Supabase 연결값을 포함하지 않도록 했다. 실제 로그인/등록 검증은 이 정적 미리보기가 아닌 별도 승인·환경에서 수행해야 한다. 실제 CF preview 성공 여부는 새 실행에서 확인.
+- 근거: https://developers.cloudflare.com/workers/previews/configuration/ 및 https://developers.cloudflare.com/changelog/post/2025-06-10-default-env-vars/

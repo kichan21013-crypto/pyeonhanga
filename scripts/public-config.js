@@ -11,3 +11,12 @@ export function publicConfig(input = {}) {
   }
   return { supabaseUrl, supabaseAnonKey };
 }
+
+
+// Worker preview pages are for visual verification only. Never bake production
+// connection values into a non-production Cloudflare branch build.
+export function isWorkersPreview(env = process.env) {
+  if (env.WORKERS_CI !== '1') return false;
+  if (!env.WORKERS_CI_BRANCH) throw new Error('Cloudflare build branch unavailable; cannot safely select configuration.');
+  return env.WORKERS_CI_BRANCH !== 'main';
+}

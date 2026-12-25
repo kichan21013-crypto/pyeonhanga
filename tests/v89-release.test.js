@@ -70,3 +70,16 @@ test('commercial safety and meetup copy uses a real support route without test l
  for(const p of ['assets/v22-public-programs.js','assets/v22-operations-admin.js','assets/v22-admin-markup.js','assets/v26-business-dashboard.js'])assert.doesNotMatch(await read(p),/무료 시범/);
  assert.match(await read('assets/v40-account-page.js'),/href="#n50-support">고객센터/);
 });
+
+test('Cloudflare Worker Preview configuration is explicit and production data is isolated',async()=>{
+ const cfg=JSON.parse(await read('wrangler.jsonc'));
+ assert.deepEqual(cfg.previews,{});
+ assert.equal(cfg.assets.directory,'./dist');
+ assert.equal(cfg.name,'pyeonhanga');
+ const {isWorkersPreview}=await import('../scripts/public-config.js');
+ assert.equal(isWorkersPreview({WORKERS_CI:'1',WORKERS_CI_BRANCH:'main'}),false);
+ assert.equal(isWorkersPreview({WORKERS_CI:'1',WORKERS_CI_BRANCH:'release/v89-commercial-readiness-20261225'}),true);
+ assert.throws(()=>isWorkersPreview({WORKERS_CI:'1'}),/branch unavailable/);
+ assert.equal(isWorkersPreview({}),false);
+ assert.match(await read('scripts/build-core.js'),/if \(isWorkersPreview\(\)\) \{\s*configInput = \{\}/);
+});

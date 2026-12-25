@@ -3,7 +3,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import { resolve, dirname } from 'node:path';
 import { card, detailMarkup, escapeHtml, safeUrl, placeUrl, icon } from '../ui.js';
 import { validatePlaces } from './validate-data.js';
-import { publicConfig } from './public-config.js';
+import { publicConfig, isWorkersPreview } from './public-config.js';
 import { recommendRhythms } from '../rhythm.js';
 import { buildPilotPlaces } from './pilot-data.js';
 import { productIcon } from '../assets/v55-icons.js';
@@ -54,7 +54,9 @@ for (const file of ['styles.css', 'mobile-ux.css', 'app.js', 'ui.js', 'verified-
 // 검증된 주소·좌표와 실사진 비중을 유지하며 지역별 최대 120곳을 선정합니다. 미확인 편안함 점수는 생성하지 않습니다.
 await writeFile(resolve(out, 'data', 'places.json'), JSON.stringify(places, null, 2) + '\n');
 let configInput;
-if (process.env.SUPABASE_URL || process.env.SUPABASE_ANON_KEY) {
+if (isWorkersPreview()) {
+  configInput = {}; // isolated visual preview: no production data access
+} else if (process.env.SUPABASE_URL || process.env.SUPABASE_ANON_KEY) {
   configInput = { supabaseUrl: process.env.SUPABASE_URL, supabaseAnonKey: process.env.SUPABASE_ANON_KEY };
 } else {
   let configPath = resolve(root, 'config.example.js');
