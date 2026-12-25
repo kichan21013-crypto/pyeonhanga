@@ -1,0 +1,87 @@
+/* V92. Preserve the approved V90 banner; compact photo navigation and independent community/list sections. */
+body[data-page=home].n12-ready .n12-home {
+ --n92-ink:#242822;
+ --n92-accent:#b9341c;
+ --n92-muted:#595f5a;
+}
+body[data-page=home].n12-ready .n12-home .n29-discover .activity-panel {
+ background:white!important;border:0!important;border-radius:0!important;
+ padding:0!important;margin:0 0 14px!important;
+}
+body[data-page=home].n12-ready .n12-home .n29-discover .activity-panel .n29-section-head {
+ margin:0 0 4px!important;padding:0!important;
+}
+body[data-page=home].n12-ready .n12-home .n29-discover .activity-panel #n16-invites-title {
+ color:var(--n92-ink)!important;font-size:clamp(18px,5.1vw,23px)!important;letter-spacing:-.05em!important;font-weight:780!important;
+}
+body[data-page=home].n12-ready .n12-home .n29-discover .activity-panel #n29-region {
+ min-height:44px!important;color:var(--n92-muted)!important;font-size:14px!important;background:transparent!important;
+}
+body[data-page=home].n12-ready .n12-home .n29-discover .activity-panel #n16-invites {
+ display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:7px!important;margin:0!important;
+}
+body[data-page=home].n12-ready .n12-home .n29-discover .activity-panel #n16-invites button.n28-quick-category{
+ display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;
+ background:#f6f5f2!important;border:1px solid #edeae5!important;border-radius:12px!important;box-shadow:none!important;
+ height:86px!important;min-height:86px!important;max-height:86px!important;width:100%!important;aspect-ratio:auto!important;
+ gap:3px!important;padding:4px!important;overflow:hidden;position:relative;
+}
+body[data-page=home].n12-ready .n12-home .n29-discover .activity-panel #n16-invites button.n28-quick-category img{
+ width:100%!important;height:52px!important;flex:none!important;object-fit:cover!important;object-position:center!important;
+ border-radius:8px!important;padding:0!important;filter:none!important;mix-blend-mode:normal!important;
+}
+body[data-page=home].n12-ready .n12-home .n29-discover .activity-panel #n16-invites button.n28-quick-category span{
+ color:var(--n92-ink)!important;font-weight:760!important;line-height:1.3!important;
+ font-size:clamp(15px,4.2vw,18px)!important;white-space:nowrap;
+ flex:none;text-align:center;
+}
+body[data-page=home].n12-ready .n12-home .n29-discover .activity-panel #n16-invites button.n28-quick-category[aria-pressed=true]{
+ background:#fff0e8!important;border:1px solid var(--n92-accent)!important;box-shadow:inset 0 0 0 1px var(--n92-accent)!important
+}
+body[data-page=home].n12-ready .n12-home .n29-discover .activity-panel #n16-invites button.n28-quick-category[aria-pressed=true]::after{
+ right:4px!important;top:4px!important
+}
+body[data-page=home].n12-ready .n12-home .n29-discover .n86-community{
+ background:#edf4f0!important;border:1px solid #dbe8e0!important;
+ border-radius:12px!important;padding:0 10px!important;margin:0 0 16px!important;
+}
+body[data-page=home].n12-ready .n12-home .n29-discover .n86-community>a{
+ min-height:62px!important;padding:9px 0!important;background:transparent!important;gap:9px!important
+}
+body[data-page=home].n12-ready .n12-home .n29-discover .n86-community img{
+ width:40px!important;height:40px!important
+}
+body[data-page=home].n12-ready .n12-home .n29-discover .n86-community strong{
+ color:#205e4d!important;font-size:17px!important;font-weight:750!important
+}
+body[data-page=home].n12-ready .n12-home .n29-discover .n86-community a>div>span{
+ color:var(--n92-muted)!important;font-size:13px!important;line-height:1.4!important
+}
+body[data-page=home].n12-ready .n12-home .n29-discover .n86-community .n46-entry-arrow{
+ color:#3a5146!important;font-size:13px!important
+}
+/* The approved V90 banner is intentionally unchanged. */
+body[data-page=home].n12-ready .n12-home .n51-hero .day-cover{border-radius:14px!important}
+body[data-page=home].n12-ready .n12-home .n29-discover .n52-shortcuts{
+ border-top:5px solid #f1f0ed!important;padding-top:3px!important;margin:0!important;box-shadow:none!important
+}
+body[data-page=home].n12-ready .n12-home.activity-open .n29-discover .n86-community{display:none!important}
+body[data-page=home].n12-ready .n12-home .n29-discover .n52-shortcuts a:is(.n35-recommend-link.n51-recommend,.n49-program-link)[aria-current=true]{
+ color:var(--n92-ink)!important;box-shadow:inset 0 -3px var(--n92-accent)!important
+}
+body[data-page=home].n12-ready .n12-home :is(.n29-discover button,.n29-discover a,.n29-discover select,.day-open,.day-controls button):focus-visible{
+ outline:3px solid #a83d23!important;outline-offset:2px!important
+}
+body[data-page=home].n12-ready .n12-home #n21-popular[data-view]:not([data-view=activities]) .n21-popular-top #n21-popular-sub{
+ color:var(--n92-ink)!important;font-weight:750!important
+}
+body[data-page=home].n12-ready .n12-home #n21-popular[data-view]:not([data-view=activities]) .n21-place-card .n21-popular-photo{
+ border-radius:11px!important
+}
+body[data-page=home].n12-ready .n12-home #n21-popular[data-view]:not([data-view=activities]) .n21-place-card button.n21-popular-action:not([aria-pressed=true]){
+ border-color:#eadbd4!important;color:#ad2f16!important;background:#fff8f4!important;border-radius:9px!important
+}
+@media(max-width:355px){
+ body[data-page=home].n12-ready .n12-home .n29-discover .activity-panel #n16-invites button.n28-quick-category{padding:3px!important}
+ body[data-page=home].n12-ready .n12-home .n29-discover .n86-community a>div>span{font-size:12px!important}
+}

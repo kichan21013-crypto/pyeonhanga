@@ -199,7 +199,7 @@ function setupHome() {
 
   const home = document.createElement('section');
   home.className = 'n12-home';
-  home.dataset.release = 'v91';
+  home.dataset.release = 'v92';
   // 동행이 첫 번째 경험입니다. 장소 탐색은 동행 의향을 구체화하는 보조 수단입니다.
   const quickCategories=[['eat','맛집'],['outing','나들이'],['travel','여행'],['hike','산행']].map(([id,label])=>
     '<button type="button" class="n28-quick-category" data-v16-invite="'+id+'" aria-pressed="false"><img src="/assets/v91/'+id+'.webp" width="192" height="192" alt="" decoding="async"><span>'+label+'</span></button>'
@@ -283,7 +283,7 @@ function setupHome() {
   const arrow=community.querySelector('.n46-entry-arrow');
   arrow.textContent='게시판 ›';
   arrow.removeAttribute('aria-hidden');
-  home.querySelector('.n29-discover').append(community,home.querySelector('.n51-hero'),shortcuts);
+  home.querySelector('.n29-discover').append(community,shortcuts);
   home.querySelector('.n29-discover').after(home.querySelector('#n21-popular'));
   home.querySelector('#n21-popular').after(home.querySelector('#n16-journey'));
   home.querySelector('#n16-journey').after(home.querySelector('#n22-public-programs'));
