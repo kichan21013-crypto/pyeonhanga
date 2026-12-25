@@ -257,6 +257,11 @@ try{
   await until(()=>ev('document.querySelector(".n58-account-intro img").complete&&document.querySelector(".n58-account-intro img").naturalWidth===330'));
   assert.equal(await ev('document.querySelector(".n58-account-intro img").getAttribute("src")'),'/assets/v60/scene-account.webp');
   await shot('account-'+suffix);
+  await until(()=>ev('!!document.querySelector("#n50-support a[href=\'mailto:soulmateri@naver.com\']")'));
+  assert.equal(await ev('document.querySelector("#n50-support a[href=\'mailto:soulmateri@naver.com\']").textContent'),'soulmateri@naver.com');
+  await ev('document.querySelector("#n50-support").scrollIntoView({block:"center"})');
+  assert.equal(await ev('document.documentElement.scrollWidth<=innerWidth'),true,'support must not overflow mobile');
+  await shot('support-'+suffix);
   assert.ok(await ev('document.documentElement.scrollWidth<=document.documentElement.clientWidth+2'),'account horizontal overflow');
   await go('/saved.html','.n58-saved-heading');
   await until(()=>ev('!!document.querySelector(".n58-empty-art")'));

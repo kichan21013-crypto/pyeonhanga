@@ -1,6 +1,6 @@
 import {accountToken,accountRole,finishKakaoLogin,startKakaoLogin,pendingActivities,saveAccountActivities,readAccountNews,signOutAccount,configured,accountSetupIdentity,takeReturn} from './v40-account-auth.js?v=20261125-v45';
 import {GROUP_ACTIVITIES,companionRpc} from './v19-companion-service.js';
-import {mountSupport} from './v50-support.js?v=89';
+import {mountSupport} from './v50-support.js?v=89-support';
 import {interestHistory,clearInterestHistory} from './v50-interest-history.js';
 import {escapeHtml} from '../ui.js';
 const root=document.querySelector('#n40-account'),status=document.querySelector('#n40-status');

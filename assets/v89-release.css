@@ -70,3 +70,10 @@ body .n22-admin :is(button,a,input,select,textarea):focus-visible{outline:3px so
  body .n22-admin .n22-admin-tabs button span{font-size:12px!important}
  body[data-page=home].n12-ready .n12-home .n29-discover .n86-community a>div>span{font-size:12px!important}
 }
+.n50-support .n89-support-contact,.n50-support .n89-support-retention{display:grid;gap:6px;padding:14px;margin:12px 0;border-radius:12px;background:#f3f6f5}
+.n50-support .n89-support-contact small,.n50-support .n89-support-retention small{font-size:14px;line-height:1.6;color:#52606e}
+.n50-support .n89-support-mail{color:#176454;font-weight:700;min-height:44px;display:flex;align-items:center;overflow-wrap:anywhere}
+.n50-support .n89-support-help{font-size:14px;line-height:1.65}
+.n50-support label.n89-support-consent{display:flex;align-items:flex-start;gap:8px;font-size:14px;line-height:1.6}
+.n50-support label.n89-support-consent input{flex:none;margin-top:2px}
+.n50-support [data-support-status]:empty{display:none}

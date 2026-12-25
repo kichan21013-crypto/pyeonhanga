@@ -15,7 +15,7 @@ test('release candidate keeps approved assets, customer copy and private release
  assert.doesNotMatch(home,/향후 수익모델|class="n34-version"/);
  const core=await read('scripts/build-core.js');
  assert.match(core,/const INDEXING_ENABLED = false/);
- assert.match(core,/정식 회원 탈퇴.*준비 중/);
+ assert.match(core,/회원 탈퇴, 개인정보 열람·정정·삭제·처리정지/);
 });
 test('interest flow does not collect pricing opinion, retains consent gates and actual save result',async()=>{
  const src=await read('app.js');
@@ -38,4 +38,15 @@ test('account loading, admin error visibility, lower movie opt-in and real suppo
  assert.match(video,/v\.preload='none'/);
  assert.match(video,/document\.removeEventListener\('visibilitychange',stopOnHidden\)/);
  assert.match(await read('assets/v50-support.js'),/접수된 것으로 처리되지 않습니다/);
+});
+test('customer support exposes approved guest email and keeps resolution distinct from reply',async()=>{
+ const html=await read('dist/privacy.html'),js=await read('assets/v50-support.js'),sql=await read('supabase/v50-support-requests.sql');
+ assert.match(html,/mailto:soulmateri@naver\.com/);
+ assert.match(html,/이메일 문의는 로그인하지 않아도 가능합니다/);
+ assert.match(html,/처리 완료일부터 최대 90일/);
+ assert.match(js,/nagachi_support_request_v89/);
+ assert.match(js,/처리 완료/);
+ assert.match(sql,/r\.state='closed' and r\.closed_at<=now\(\)-interval '90 days'/);
+ assert.match(sql,/nagachi_companion_admins/);
+ assert.match(js,/p_consent:data\.get\('confirm'\)==='on'/);
 });
