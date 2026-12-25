@@ -53,6 +53,7 @@ test('customer support exposes approved guest email and keeps resolution distinc
 
 test('privacy page identifies actual overseas database and authentication provider metadata',async()=>{
  const html=await read('dist/privacy.html');
+ assert.match(html,/운영·개인정보 문의 담당: 나가치 운영자/);
  assert.match(html,/호주 시드니/);
  assert.match(html,/프로필 이미지 주소, 이메일 등 제공된 항목/);
  assert.match(html,/서비스별 정보는 위에 명시한 기간/);
@@ -60,4 +61,12 @@ test('privacy page identifies actual overseas database and authentication provid
  assert.match(html,/개인정보 처리와 국외 처리에 관한 문의는 <a href="mailto:soulmateri@naver\.com">soulmateri@naver\.com/);
  assert.match(html,/supabase\.com\/legal\/privacy-resources\/data-residency-and-transfers-faq/);
  assert.doesNotMatch(html,/참가 신청 양식에는 실명·연락처·결제 정보를 수집하지 않습니다/);
+});
+
+test('commercial safety and meetup copy uses a real support route without test language',async()=>{
+ const safety=await read('dist/safety.html');
+ assert.match(safety,/mailto:soulmateri@naver\.com/);
+ assert.doesNotMatch(safety,/시범|제한 테스트|정식 공개 전/);
+ for(const p of ['assets/v22-public-programs.js','assets/v22-operations-admin.js','assets/v22-admin-markup.js','assets/v26-business-dashboard.js'])assert.doesNotMatch(await read(p),/무료 시범/);
+ assert.match(await read('assets/v40-account-page.js'),/href="#n50-support">고객센터/);
 });

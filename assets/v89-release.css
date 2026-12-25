@@ -77,3 +77,9 @@ body .n22-admin :is(button,a,input,select,textarea):focus-visible{outline:3px so
 .n50-support label.n89-support-consent{display:flex;align-items:flex-start;gap:8px;font-size:14px;line-height:1.6}
 .n50-support label.n89-support-consent input{flex:none;margin-top:2px}
 .n50-support [data-support-status]:empty{display:none}
+
+/* Account help is immediately accessible, including when the login service is unavailable. */
+.n89-account-links{display:flex;align-items:center;gap:20px;flex-wrap:wrap}
+.n89-account-links a{display:inline-flex;align-items:center;min-height:44px;color:#46515d}
+#n40-account .n40-kakao:disabled{background:#e4e7e9;color:#626a76;cursor:not-allowed}
+#n50-support{scroll-margin-top:80px;scroll-margin-bottom:90px}

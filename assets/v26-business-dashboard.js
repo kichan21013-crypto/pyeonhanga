@@ -57,7 +57,7 @@ export function renderBusiness(d,catalog=[]){
  '<h3>승인 수요 기반 서비스비 가정</h3>'+
  '<div class="n26-controls" data-n26-scenario data-approved="'+(number(d.approved)??'')+'"><label>1인 서비스비(원)<input type="number" data-n26-fee min="0" max="100000" step="1000" value="10000"></label><label>가정 유료전환율(%)<input type="number" data-n26-conversion min="0" max="100" step="1" value="25"></label></div>'+
  '<p>기간 내 현재 승인 기록 기준 예상 서비스비 총액: <strong data-n26-estimate>'+fmt(demandScenario(d.approved,10000,25))+'원</strong></p>'+
- '<p class="n26-note">무료 시범 승인 기록을 기준으로 한 가상 서비스비입니다. 실제 매출·순이익·월 환산이 아니며 식비·교통비 등은 포함하지 않습니다.</p>'+
+ '<p class="n26-note">무료 모임 승인 기록으로 계산한 수익 가정입니다. 실제 매출·순이익·월 환산이 아니며 식비·교통비 등은 포함하지 않습니다.</p>'+
  '<button type="button" data-n22-go="revenue">수익 계획에서 비용 포함 가정별 비교하기 →</button></details>';
 }
 export function mountBusinessDashboard(root,getToken){

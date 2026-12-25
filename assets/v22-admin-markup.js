@@ -108,7 +108,7 @@ export function operatorMarkup(){
           <option value="planning">구성 준비 · 비공개</option>
           <option value="announced">준비 소식 공개 · 참가 확정 아님</option>
           <option value="closed">마감 · 비공개</option></select></label>
-        <p class="n22-operating-note">무료 시범 동행의 기기별 참가 신청과 승인을 관리합니다. 실명 확인·결제·유상 운송은 제공하지 않습니다. 집결지는 승인된 신청자에게만 안내하세요.</p>
+        <p class="n22-operating-note">모임별 참가 신청과 승인을 관리합니다. 실명 확인·결제·유상 운송은 제공하지 않습니다. 집결지는 승인된 신청자에게만 안내하세요.</p>
         <div class="n22-action-row"><button type="submit">모임 계획 저장</button>
           <button type="button" data-n22-clear-meetup>새 모임으로 초기화</button></div>
         <p id="n22-meetup-status" role="status"></p>

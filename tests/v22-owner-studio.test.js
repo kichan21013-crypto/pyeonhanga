@@ -17,7 +17,7 @@ test('운영자만 로그인하는 별도 모바일 스튜디오에 4개 실제 
   assert.ok(html.includes('id="'+id+'"'),id);
  assert.match(html,/id="n19-admin-panel" hidden/);
  assert.match(html,/name="publish"/);
- assert.match(html,/무료 시범 동행의 기기별 참가 신청과 승인을 관리합니다/);
+ assert.match(html,/모임별 참가 신청과 승인을 관리합니다/);
  assert.doesNotMatch(html,/(service_role|sb_secret_|관리자 비밀번호:\s*\S+@)/);
 });
 
@@ -200,3 +200,4 @@ test('v44 place search has server-only key, operator quota and safe manual link 
  assert.match(pub,/Powered by <a href="https:\/\/www\.geoapify\.com\//);
  assert.match(pub,/openstreetmap\.org\/copyright/);
 });
+

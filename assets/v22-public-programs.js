@@ -247,7 +247,7 @@ export function setupPublicPrograms({home,loadPlaces}){
    if(apply&&(!partyOpen.has(id)||partyRows.some(x=>Number(x.meetup_id)===id)))return;
    if(withdraw&&!partyRows.some(x=>Number(x.meetup_id)===id))return;
    const token=accountToken();if(!token){rememberReturn('/#n22-public-programs');location.href='/account.html';return;}
-   if(apply&&!confirm('만 19세 이상이며 무료 시범 동행에 참가 신청하시겠습니까? 계정 ID, 모임 ID, 신청·변경 시각과 상태를 저장합니다. 승인 전에는 참가가 확정되지 않습니다. 일정 30일 이후 운영자가 기록을 정리하며, 로그인한 계정에서 신청 취소·삭제할 수 있습니다. 식비 등 현장 비용은 각자 부담합니다. 개인정보·안전 안내를 확인하고 동의할 때만 신청해 주세요.'))return;
+   if(apply&&!confirm('만 19세 이상이며 무료 동행에 참가 신청하시겠습니까? 계정 ID, 모임 ID, 신청·변경 시각과 상태를 저장합니다. 승인 전에는 참가가 확정되지 않습니다. 일정 30일 이후 운영자가 기록을 정리하며, 로그인한 계정에서 신청 취소·삭제할 수 있습니다. 식비 등 현장 비용은 각자 부담합니다. 개인정보·안전 안내를 확인하고 동의할 때만 신청해 주세요.'))return;
    if(withdraw&&!confirm('신청을 취소하고 서버의 해당 신청 기록을 삭제할까요?'))return;
    const msg=meetups.querySelector('[data-n25-message]');
    partyBusy=true;renderParty();msg.textContent='서버 확인 중…';

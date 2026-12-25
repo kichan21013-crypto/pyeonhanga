@@ -259,7 +259,8 @@ try{
   await shot('account-'+suffix);
   await until(()=>ev('!!document.querySelector("#n50-support a[href=\'mailto:soulmateri@naver.com\']")'));
   assert.equal(await ev('document.querySelector("#n50-support a[href=\'mailto:soulmateri@naver.com\']").textContent'),'soulmateri@naver.com');
-  await ev('document.querySelector("#n50-support").scrollIntoView({block:"center"})');
+  await ev('document.querySelector("#n50-support").scrollIntoView({block:"center",behavior:"instant"})');
+  await until(()=>ev('(()=>{const m=document.querySelector(".n89-support-mail").getBoundingClientRect(),nav=document.querySelector(".n-mobile-nav").getBoundingClientRect();return m.top>=0&&m.bottom<=nav.top})()'));
   assert.equal(await ev('document.documentElement.scrollWidth<=innerWidth'),true,'support must not overflow mobile');
   await shot('support-'+suffix);
   assert.ok(await ev('document.documentElement.scrollWidth<=document.documentElement.clientWidth+2'),'account horizontal overflow');

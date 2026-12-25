@@ -141,7 +141,7 @@ export function mountOperations({getToken,notify}){
   panel.innerHTML='<h3>'+escapeHtml(m.title)+' · 참가 신청 관리</h3>'+
    '<p>신청 대기 '+rows.filter(x=>x.status==='pending').length+'건 · 승인 '+approved+'/'+capacity+' · 대기자 '+rows.filter(x=>x.status==='waitlisted').length+'건 · 취소 '+rows.filter(x=>x.status==='cancelled').length+'건</p>'+
    '<p>기기 단위 신청입니다. 실제 신원이나 참석 여부가 확인된 것은 아닙니다.</p>'+
-   '<div class="n22-action-row"><button type="button" data-n25-toggle="'+(toggle?'close':'open')+'" '+(!toggle&&!active?'disabled':'')+'>'+(toggle?'신청 접수 마감':'무료 시범 모집 시작')+'</button><button type="button" data-n25-reload>새로고침</button></div>'+
+   '<div class="n22-action-row"><button type="button" data-n25-toggle="'+(toggle?'close':'open')+'" '+(!toggle&&!active?'disabled':'')+'>'+(toggle?'신청 접수 마감':'무료 모집 시작')+'</button><button type="button" data-n25-reload>새로고침</button></div>'+
    (!active&&!toggle?'<p>모집하려면 모임을 공개하고 90일 이내 미래 일정과 집결지를 입력하세요.</p>':'')+
    '<p role="status" data-n25-admin-message></p>'+
    (rows.length?rows.map(a=>'<article class="n22-list-item"><div><strong>신청 #'+Number(a.id)+' · '+escapeHtml(partyStatus[a.status])+'</strong><p>'+escapeHtml(safeDate(a.requested_at))+'</p></div>'+
@@ -336,7 +336,7 @@ export function mountOperations({getToken,notify}){
    if(manage||reload){await showParty(manage?Number(manage.dataset.n25Manage):partyId);return;}
    if(!partyId)return;
    const id=partyId,action=toggle?toggle.dataset.n25Toggle:decide.dataset.n25Decision;
-   if(!confirm(toggle?(action==='open'?'무료 시범 모임 모집을 시작할까요? 성인 신청자 안전 안내, 운영자 현장 진행 및 취소 방법을 확인했습니다.':'새로운 신청 접수를 마감할까요? 기존 승인·대기 신청은 유지됩니다.'):'이 신청을 '+partyStatus[action]+' 처리할까요?'))return;
+   if(!confirm(toggle?(action==='open'?'무료 모임 모집을 시작할까요? 성인 신청자 안전 안내, 운영자 현장 진행 및 취소 방법을 확인했습니다.':'새로운 신청 접수를 마감할까요? 기존 승인·대기 신청은 유지됩니다.'):'이 신청을 '+partyStatus[action]+' 처리할까요?'))return;
    partyBusy=true;
    const panel=$('#n25-party-panel');panel.querySelectorAll('button').forEach(b=>b.disabled=true);
    const r=await companionRpc(toggle?'nagachi_admin_party_open':'nagachi_admin_party_decide',

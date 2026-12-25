@@ -20,7 +20,7 @@ async function render(redirectAdmin=false){
  root.setAttribute('aria-busy','true');
  root.innerHTML='<p class="n89-loading" role="status">계정을 확인하고 있어요.</p>';
  support.reset();
- if(!t){root.setAttribute('aria-busy','false');root.innerHTML='<div class="n58-account-intro"><div><h2>나가치와 함께해요</h2><p>관심 모임의 일정과 신청 내역을 확인하세요.</p></div><img src="/assets/v60/scene-account.webp" width="720" height="480" alt=""></div><p>장소 둘러보기와 관심 남기기는 로그인 없이 이용할 수 있어요.</p><button class="n40-kakao" type="button" data-login '+(configured?'':'disabled')+'>카카오 로그인</button><p><a href="/privacy.html">개인정보 안내</a></p>';return}
+ if(!t){root.setAttribute('aria-busy','false');root.innerHTML='<div class="n58-account-intro"><div><h2>나가치와 함께해요</h2><p>관심 모임의 일정과 신청 내역을 확인하세요.</p></div><img src="/assets/v60/scene-account.webp" width="720" height="480" alt=""></div><p>장소 둘러보기와 관심 남기기는 로그인 없이 이용할 수 있어요.</p><button class="n40-kakao" type="button" data-login '+(configured?'':'disabled')+'>카카오 로그인</button><p class="n89-account-links"><a href="/privacy.html">개인정보 안내</a><a href="#n50-support">고객센터</a></p>';return}
  const role=await accountRole();if(seq!==revision)return;if(accountToken()!==t){await render();return;}
  if(redirectAdmin){const target=takeReturn();if(target){location.replace(target);return;}}
  if(redirectAdmin&&role.ok&&role.data===true){location.replace('/admin.html');return}
