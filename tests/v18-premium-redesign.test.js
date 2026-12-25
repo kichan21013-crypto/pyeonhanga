@@ -16,7 +16,7 @@ test('홈은 v50 선형 아이콘과 기존 카테고리 클릭 동작을 보존
  }
  assert.match(src,/class="n51-hero"/);
  assert.doesNotMatch(src,/n19-photo-main/);
- assert.match(src,/\/assets\/v71\/'\+id\+'\.webp/);
+ assert.match(src,/\/assets\/v91\/'\+id\+'\.webp/);
  assert.match(src,/data-v16-invite/);
  assert.match(src,/setupTogetherJourney\(\{home,loadPlaces:loadCatalog\}\)/);
  assert.match(css,/\.n18-hero-art/);
@@ -95,3 +95,4 @@ test('모든 페이지의 실제 빌드 자산 URL이 v19로 버전 갱신된다
  assert.match(build,/const CLIENT_VERSION = '20261125-v44'/);
  assert.match(core,/20261125-v44/);
 });
+

@@ -37,10 +37,10 @@ try{
   await call('Emulation.setDeviceMetricsOverride',{width,height,deviceScaleFactor:1,mobile:true,screenWidth:width,screenHeight:height});
   await go('/','.n51-hero');
   await until(()=>ev('!!document.querySelector(".n21-place-card")'));
-  const info=await ev(`(()=>{const q=s=>document.querySelector(s),r=s=>q(s).getBoundingClientRect();return {width:document.documentElement.clientWidth,scrollWidth:document.documentElement.scrollWidth,hero:r(".n51-hero").height,photo:q('.n52-hero-visual img').naturalWidth,photoHeight:q('.n52-hero-visual img').naturalHeight,photoSrc:q('.n52-hero-visual img').getAttribute('src'),photoCredit:q('.n52-image-credit').textContent,shortcut:r('.n52-shortcuts').top,popular:r('#n21-popular').top,search:r("#n14-place-browse").top,categories:r("#n16-invites").top,nav:r(".n12-nav").height,button:r(".n21-popular-action").height,tiles:q("#n16-invites").children.length}})()`);
+  const info=await ev(`(()=>{const q=s=>document.querySelector(s),r=s=>q(s).getBoundingClientRect();return {width:document.documentElement.clientWidth,scrollWidth:document.documentElement.scrollWidth,hero:r(".n51-hero").height,heroTop:r(".n51-hero").top,communityBottom:r('.n86-community').bottom,categoryBottom:r('#n16-invites').bottom,photo:q('.n52-hero-visual img').naturalWidth,photoHeight:q('.n52-hero-visual img').naturalHeight,photoSrc:q('.n52-hero-visual img').getAttribute('src'),photoCredit:q('.n52-image-credit').textContent,shortcut:r('.n52-shortcuts').top,popular:r('#n21-popular').top,search:r("#n14-place-browse").top,categories:r("#n16-invites").top,nav:r(".n12-nav").height,button:r(".n21-popular-action").height,tiles:q("#n16-invites").children.length}})()`);
   console.log('HOME',width,JSON.stringify(info));
   assert.ok(info.scrollWidth<=info.width+2,'home horizontal overflow '+suffix);
-  assert.ok(info.search<info.categories,'search above categories');
+  assert.ok(info.search<info.categories,'search above categories');assert.ok(info.categoryBottom<=info.communityBottom&&info.communityBottom<=info.heroTop,'category, community and editorial media order');
   assert.ok(info.hero<230,'compact illustrated hero');assert.ok(info.popular>info.categories,'recommendations below the activity and community zones');assert.equal(info.photo,1080,'new hero photo decoded');assert.equal(info.photoHeight,360);assert.equal(info.photoSrc,'/assets/v60/hero.webp');assert.equal(info.photoCredit,'나가치 브랜드 일러스트');assert.ok(info.shortcut<info.popular,'shortcut before recommendation cards');assert.equal(info.tiles,4);assert.ok(info.button>=44,'interest tap target');
   await until(()=>ev('Array.from(document.querySelectorAll("#n16-invites button img")).filter(i=>i.complete&&i.naturalWidth>0).length===4'));
   const art=await ev(`[...document.querySelectorAll("#n16-invites button")].map(b=>{const i=b.querySelector("img"),r=i.getBoundingClientRect(),t=b.getBoundingClientRect(),s=getComputedStyle(b);return {id:b.dataset.v16Invite,src:i.getAttribute("src"),w:r.width,h:r.height,button:t.height,bg:getComputedStyle(i).backgroundColor,label:b.innerText.trim()}})`);
@@ -48,27 +48,20 @@ try{
   assert.ok(await ev('document.querySelectorAll(".activity-panel #n16-invites button").length===4 && !document.querySelector(".activity-panel .n52-shortcuts")'));
   assert.deepEqual(art.map(a=>a.id),['eat','outing','travel','hike']);
   assert.deepEqual(art.map(a=>a.label),['맛집','나들이','여행','산행']);
-  for(const a of art){assert.equal(a.src,'/assets/v71/'+a.id+'.webp');assert.ok(a.w>=44&&a.h>=44&&a.button>=44,'recognizable art and tap target');}
-  assert.ok(await ev('[...document.querySelectorAll("#n16-invites button img")].every(i=>i.naturalWidth===168&&getComputedStyle(i).filter==="none"&&getComputedStyle(i).mixBlendMode==="normal")'),"category icons render without tinting");
+  for(const a of art){assert.equal(a.src,'/assets/v91/'+a.id+'.webp');assert.ok(a.w>=44&&a.h>=44&&a.button>=44,'recognizable art and tap target');}
+  assert.ok(await ev('[...document.querySelectorAll("#n16-invites button img")].every(i=>i.naturalWidth===192&&getComputedStyle(i).filter==="none"&&getComputedStyle(i).mixBlendMode==="normal")'),"category icons render without tinting");
   assert.ok(art.every(a=>a.bg==='rgba(0, 0, 0, 0)'),'no coloured tile behind the icon');
-  assert.ok(art.every(a=>a.button<=84),'compact single-row category choices');
-  assert.ok(await ev('document.querySelector(".activity-panel").getBoundingClientRect().height<=148'),'activity area no longer dominates the first screen');
+  assert.ok(art.every(a=>a.button<=84),'compact two-row category choices');
+  assert.ok(await ev('document.querySelector(".activity-panel").getBoundingClientRect().height<=190'),'activity area no longer dominates the first screen');
   assert.ok(await ev('document.querySelector("#n16-invites-title").textContent==="어디로 함께 갈까요?"'),'first activity prompt describes the together experience');
 
-  const hues=await ev(`[...document.querySelectorAll("#n16-invites button img")].map(img=>{
-    const canvas=document.createElement('canvas');canvas.width=canvas.height=32;
-    const ctx=canvas.getContext('2d');ctx.drawImage(img,0,0,32,32);
-    const pixels=ctx.getImageData(0,0,32,32).data, sums=[0,0,0];
-    for(let i=0;i<pixels.length;i+=4)if(pixels[i+3]>180)for(let j=0;j<3;j++)sums[j]+=pixels[i+j];
-    const [r,g,b]=sums;
-    return Math.round(Math.atan2(Math.sqrt(3)*(g-b),2*r-g-b)*180/Math.PI+360)%360;
-  })`);
-  assert.ok(hues.every((h,i)=>hues.slice(i+1).every(k=>Math.abs(h-k)>15&&Math.abs(h-k)<345)), 'distinct artwork hues '+hues);
+  assert.ok(await ev('[...document.querySelectorAll("#n16-invites button img")].every(i=>i.naturalHeight===192&&Math.abs(i.getBoundingClientRect().width-i.getBoundingClientRect().height)<1)'), 'photo targets are square and undistorted');
+  assert.ok(await ev('(()=>{const p=document.querySelector(".day-scene").getBoundingClientRect(),t=document.querySelector(".day-open strong").getBoundingClientRect();return t.right<=p.left+2})()'), 'editorial text and film separated');
   const cards=await ev(`(()=>{const a=document.querySelector('.n21-place-card'),b=a.querySelector('.n21-popular-action'),r=a.getBoundingClientRect(),s=b.getBoundingClientRect();return {bottom:r.bottom-s.bottom,save:a.querySelector('.n30-save').getBoundingClientRect().width,program:!document.querySelector('.n49-program-link').hidden,nav:[...document.querySelectorAll('.n12-nav span')].map(x=>x.textContent)}})()`);
   console.log('CARD',width,JSON.stringify(cards));assert.ok(cards.bottom<=20&&cards.bottom>=0,'compact card footer');assert.ok(cards.save>=44&&cards.program,'save target and programme entry visible');
   assert.deepEqual(cards.nav,['홈','장소 찾기','모임','게시판','저장']);
   const v55=await ev(`(()=>{const q=s=>document.querySelector(s),r=s=>q(s).getBoundingClientRect(),c=s=>getComputedStyle(q(s));return {version:q('.n12-home').dataset.release,columns:c('#n16-invites').gridTemplateColumns.split(' ').length,tileDirection:c('#n16-invites button').flexDirection,primary:c('.n51-recommend').backgroundColor,secondary:c('.n49-program-link').backgroundColor,primaryHeight:r('.n51-recommend').height,programHeight:r('.n49-program-link').height,icons:q('.n12-nav').querySelectorAll('.n55-icon').length,primaryIcon:q('.n51-recommend').querySelectorAll('.n55-icon').length,navSingleLine:[...q('.n12-nav').querySelectorAll('span')].every(l=>l.getBoundingClientRect().height<=parseFloat(getComputedStyle(l).lineHeight)+2),majorLabelOnOneLine:!q('.n29-section-head h2').getBoundingClientRect().height||q('.n29-section-head h2').getBoundingClientRect().height<=parseFloat(c('.n29-section-head h2').lineHeight)+2,categoryHeadingSameRow:Math.abs(r('.n29-section-head h2').top-r('#n29-region').top)<24}})()`);
-  console.log('V55 PRODUCT',suffix,JSON.stringify(v55));assert.equal(v55.version,'v90');assert.equal(v55.columns,4);assert.equal(v55.tileDirection,'column');assert.equal(v55.primary,'rgba(0, 0, 0, 0)');assert.equal(v55.secondary,v55.primary);assert.ok(v55.primaryHeight>=48&&v55.programHeight>=48);assert.equal(v55.icons,5);assert.equal(v55.primaryIcon,1);assert.ok(v55.navSingleLine,'bottom menu text fits one line');assert.ok(v55.majorLabelOnOneLine&&v55.categoryHeadingSameRow,'category heading and region fit one row');
+  console.log('V55 PRODUCT',suffix,JSON.stringify(v55));assert.equal(v55.version,'v91');assert.equal(v55.columns,2);assert.equal(v55.tileDirection,'row-reverse');assert.equal(v55.primary,'rgba(0, 0, 0, 0)');assert.equal(v55.secondary,v55.primary);assert.ok(v55.primaryHeight>=48&&v55.programHeight>=48);assert.equal(v55.icons,5);assert.equal(v55.primaryIcon,1);assert.ok(v55.navSingleLine,'bottom menu text fits one line');assert.ok(v55.majorLabelOnOneLine&&v55.categoryHeadingSameRow,'category heading and region fit one row');
   await until(()=>ev('Array.from(document.querySelectorAll(".n56-feature-art")).every(i=>i.complete&&i.naturalWidth>0)'));
   // Remote tourist photos are not guaranteed by CI; give the existing real photos time to decode.
   await ev('Promise.race([Promise.all([...document.querySelectorAll(".n21-popular-photo img")].slice(0,2).map(i=>i.decode().catch(()=>{}))),new Promise(r=>setTimeout(r,3500))])');
