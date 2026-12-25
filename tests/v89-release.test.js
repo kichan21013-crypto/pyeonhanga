@@ -83,3 +83,10 @@ test('Cloudflare Worker Preview configuration is explicit and production data is
  assert.equal(isWorkersPreview({}),false);
  assert.match(await read('scripts/build-core.js'),/if \(isWorkersPreview\(\)\) \{\s*configInput = \{\}/);
 });
+
+test('home product candidate loads its latest style without modifying non-home pages',async()=>{
+ const home=await read('dist/index.html'),account=await read('dist/account.html');
+ assert.equal((home.match(/v90-product\.css\?v=90/g)||[]).length,1);
+ assert.doesNotMatch(account,/v90-product\.css/);
+ assert.match(home,/v12-direct-home\.js\?v=20261207-v50&ui=v90/);
+});

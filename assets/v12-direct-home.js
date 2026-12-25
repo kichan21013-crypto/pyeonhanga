@@ -199,7 +199,7 @@ function setupHome() {
 
   const home = document.createElement('section');
   home.className = 'n12-home';
-  home.dataset.release = 'v89';
+  home.dataset.release = 'v90';
   // 동행이 첫 번째 경험입니다. 장소 탐색은 동행 의향을 구체화하는 보조 수단입니다.
   const quickCategories=[['eat','맛집'],['outing','나들이'],['travel','여행'],['hike','산행']].map(([id,label])=>
     '<button type="button" class="n28-quick-category" data-v16-invite="'+id+'" aria-pressed="false"><img src="/assets/v71/'+id+'.webp" width="240" height="240" alt="" decoding="async"><span>'+label+'</span></button>'
@@ -209,7 +209,7 @@ function setupHome() {
     '<a class="n16-hero-cta n35-recommend-link n51-recommend" href="#n21-popular"><img class="n56-feature-art" src="/assets/v59/together.webp" width="48" height="48" alt=""><b data-n30-hero-label>추천 동행 보기</b>' + productIcon('people') + '</a>' +
     '<a class="n49-program-link" href="#n22-public-programs"><img class="n56-feature-art" src="/assets/v59/calendar.webp" width="48" height="48" alt=""><span class="program-copy"><strong>나가치 모임</strong><small data-program-preview>주최 모임 보기</small></span>'+productIcon('calendar')+'</a>' +
     '<section class="n16-invites-section n29-discover" aria-labelledby="n16-invites-title">'+
-    '<div class="activity-panel"><div class="n29-section-head"><h2 id="n16-invites-title">오늘은 어디로 갈까요?</h2><label class="n29-region"><select id="n29-region" aria-label="희망 지역"><option value="">전체 지역</option>'+TOGETHER_REGIONS.map(region=>'<option value="'+region+'">'+region+'</option>').join('')+'</select></label></div>'+
+    '<div class="activity-panel"><div class="n29-section-head"><h2 id="n16-invites-title">어디로 함께 갈까요?</h2><label class="n29-region"><select id="n29-region" aria-label="희망 지역"><option value="">전체 지역</option>'+TOGETHER_REGIONS.map(region=>'<option value="'+region+'">'+region+'</option>').join('')+'</select></label></div>'+
     '<div class="n28-quick-categories" id="n16-invites" role="group" aria-label="원하는 동행 찾기">'+quickCategories+'</div></div></section>'+
     '<section class="n21-popular" id="n21-popular" aria-labelledby="n21-popular-heading">' +
     '<div class="n21-popular-top"><div>' +
@@ -279,7 +279,7 @@ function setupHome() {
   const community=home.querySelector('.n45-community-entry');
   community.classList.add('n86-community');
   community.querySelector('strong').textContent='나가치 이야기';
-  community.querySelector('div > span').textContent='일상부터 맛집 후기까지, 함께 나눠요.';
+  community.querySelector('div > span').textContent='나들이와 일상을 함께 나눠요.';
   const arrow=community.querySelector('.n46-entry-arrow');
   arrow.textContent='게시판 ›';
   arrow.removeAttribute('aria-hidden');
