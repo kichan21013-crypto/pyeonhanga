@@ -84,7 +84,7 @@ test('실제 빌드 버전 v21을 모든 페이지에 적용하고 기존 장소
   read('scripts/build-core.js'),read('scripts/build.js')
  ]);
  for(const page of [index,companion,saved])assert.match(page,/v21-popular-first\.css\?v=20261125-v44/);
- assert.match(index,/v12-direct-home\.js\?v=20261207-v50/);
+ assert.match(index,/v12-direct-home-v93\.js\?v=20261207-v50/);
  assert.match(core,/href="\/#n16-invites"/);
  assert.match(build,/const CLIENT_VERSION = '20261125-v44'/);
  assert.match(index,/id="main"/);
@@ -102,3 +102,4 @@ test('새 브라우저 모듈과 SQL 외 추가 npm 의존성 없이 동작',asy
  assert.ok(!('dependencies' in pkg));
  assert.ok(!('devDependencies' in pkg));
 });
+
