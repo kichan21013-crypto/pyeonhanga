@@ -1,6 +1,6 @@
 /* 나가치 홈 인기 동행 먼저: 실제 동의 기반 관심만 공개하며 데이터 없으면 취향 탐색 제공.
    실제 참가 확정자/운영 중인 모임/좋아요 수를 가장하거나 만들지 않습니다. */
-import { escapeHtml, safeUrl, placeUrl, icon } from '../ui.js';
+import { escapeHtml, safeUrl, placeUrl, icon, visitFactsMarkup, quickVisitFacts } from '../ui.js';
 import { savedIds } from '../storage.js';
 import { togetherPlaceMatches, orderCandidates } from './v16-together-model.js?v=65';
 import { fetchPublicInterestCounts, fetchPopularCompanionPlaces } from './v19-companion-service.js';
@@ -16,17 +16,17 @@ function placeCard(entry,index=0){
  const district=String(p.address||'').split(/\s+/).slice(1,3).find(x=>/^[가-힣]{1,6}[구군시]$/.test(x));
  const location=[p.region,district].filter(Boolean).join(' ');
  const saved=savedIds().includes(p.id);
- const idea=entry.idea?escapeHtml(entry.idea):'';
- const meta=idea?title+' · '+escapeHtml(location):escapeHtml(location)+' · '+escapeHtml(categoryLabel[entry.activity.id]||p.category);
+ const meta=escapeHtml(location)+' · '+escapeHtml(categoryLabel[entry.activity.id]||p.category);
  return '<article class="n21-popular-card n21-place-card">'+
   '<div class="n30-card-media"><a class="n21-popular-photo" href="'+placeUrl(p)+'?activity='+encodeURIComponent(entry.activity.invite)+'" aria-label="'+title+' 장소 자세히 보기">'+
   '<img src="'+image+'" alt="'+title+' 장소 사진" loading="lazy" width="480" height="340"></a>'+
   '<span class="n30-rank '+(ranked?'is-ranked':'')+'">'+(ranked?'인기 '+(index+1)+'위':'동행 추천')+'</span>'+
   '<button type="button" class="save-icon n12-save n30-save '+(saved?'is-saved':'')+'" data-save="'+escapeHtml(p.id)+'" aria-label="'+title+' 저장하기" aria-pressed="'+saved+'">'+icon('heart')+'</button></div>'+
-  '<div class="n21-popular-content"><h3><a href="'+placeUrl(p)+'?activity='+encodeURIComponent(entry.activity.invite)+'">'+(idea||title)+'</a></h3>'+
+  '<div class="n21-popular-content"><h3><a href="'+placeUrl(p)+'?activity='+encodeURIComponent(entry.activity.invite)+'">'+title+'</a></h3>'+
   '<div class="n30-meta"><span class="n21-popular-type">'+icon('pin')+meta+'</span>'+
   (ranked?'<span class="n30-count">'+icon('people')+entry.interestedCount+'건 관심</span>':'')+'</div>'+
-  '<button type="button" aria-label="'+title+' 관심 남기기" data-companion-interest="'+escapeHtml(p.id)+'" data-companion-activity="'+entry.activity.id+'" class="n21-popular-action">관심 남기기</button></div></article>';
+  visitFactsMarkup(p,2)+
+  '<button type="button" aria-label="'+title+' 관심 남기기" data-companion-interest="'+escapeHtml(p.id)+'" data-companion-activity="'+entry.activity.id+'" class="n21-popular-action">같이 가고 싶어요</button></div></article>';
 }
 function activityCard(item){
  return '<article class="n21-popular-card n21-activity-card">'+
@@ -49,7 +49,8 @@ function discovery(catalog){
    const item=labelFor(activity);
    const [preferred,idea]=featuredIdeas[activity];
    const ordered=orderCandidates(catalog,item.invite);
-   const place=ordered.sort((a,b)=>Number(b.id===preferred)-Number(a.id===preferred)).find(p=>p&&!p.isDemo&&p.id&&p.name&&safeUrl(p.image)&&!candidates.some(x=>x.place.id===p.id||x.place.image===p.image)&&togetherPlaceMatches(p,{interest:item.invite}));
+   const eligible=ordered.filter(p=>p&&!p.isDemo&&p.id&&p.name&&safeUrl(p.image)&&!candidates.some(x=>x.place.id===p.id||x.place.image===p.image)&&togetherPlaceMatches(p,{interest:item.invite}));
+   const place=eligible.find(p=>p.id===preferred&&quickVisitFacts(p).length>=2)||eligible.find(p=>quickVisitFacts(p).length>=2)||eligible.find(p=>p.id===preferred)||eligible[0];
    if(place)candidates.push({place,activity:item,idea:place.id===preferred?idea:''});
  }
  return candidates.length?'<div class="n21-popular-rail n29-candidate-rail">'+candidates.map(placeCard).join('')+'</div>':'<p class="n29-empty-note">해당 지역의 동행 후보를 찾지 못했어요. 다른 지역을 선택해 주세요.</p>';
@@ -115,7 +116,7 @@ export function setupPopularFirst({home,loadPlaces,scrollToInvites}){
   }else{
     heading.textContent=(region?region+' · ':'')+'나가치 추천 동행';
     sub.textContent=region?region+' 추천 장소':'함께 가기 좋은 곳';
-    content.innerHTML=discovery(regionalCatalog)+'<div class="host-guide"><p>추천 장소이며 아직 모집 중인 모임은 아니에요. 관심을 남기면 모임 기획에 반영해요.</p><a href="#n22-public-programs" data-host-list>나가치 주최 모임 보기 <span aria-hidden="true">›</span></a></div>';
+    content.innerHTML=discovery(regionalCatalog)+'<div class="host-guide"><p>추천 장소는 아직 모집 중인 모임이 아니에요. 관심을 남겨보세요.</p><a href="#n22-public-programs" data-host-list>나가치 주최 모임 보기 <span aria-hidden="true">›</span></a></div>';
   }
   if(all)all.hidden=content.querySelectorAll('.n21-popular-card').length<3;
   find.textContent='다른 장소 더 찾아보기 →';
@@ -150,3 +151,4 @@ export function setupPopularFirst({home,loadPlaces,scrollToInvites}){
  document.addEventListener('nagachi:interest-saved',refresh);
  refresh();
 }
+

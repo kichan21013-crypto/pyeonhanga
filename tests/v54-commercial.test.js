@@ -14,7 +14,7 @@ test('v54 explicit consent is placed before submit in the visible action dock, n
 });
 test('v54 new design layer preserves approved illustrations and local free infrastructure',async()=>{
  const home=await read('assets/v12-direct-home.js'),css=await read('assets/v54-commercial.css');
- assert.match(home,/v71\/'/);assert.match(home,/v60\/hero\.webp/);
+ assert.match(home,/v93\/'/);assert.match(home,/v60\/hero\.webp/);
  assert.doesNotMatch(css,/@import|https?:\/\//);
  for(const path of ['dist/index.html','dist/account.html','dist/saved.html','dist/companion.html']){
  const html=await read(path);assert.match(html,/v54-commercial\.css\?v=20261216-v54/);assert.match(html,/noindex,nofollow/);}
@@ -31,5 +31,6 @@ test('v54 programme entry remains available, failed requests never imply no meet
  const home=await read('assets/v12-direct-home.js'),core=await read('scripts/build-core.js'),program=await read('assets/v22-public-programs.js');
  assert.match(home,/class="n49-program-link" href="#n22-public-programs">/);
  assert.match(home,/data-n54-program-status/);assert.match(program,/!listingsReady\?'모임 소식을 불러오지 못했어요/);assert.match(program,/아직 공개된 모임이 없어요/);assert.match(program,/programLink.hidden=false/);
- for(const s of [home,core]){assert.match(s,/<span>장소 찾기<\/span>/);assert.match(s,/<span>이용 안내<\/span>/);}
+ for(const s of [home,core]){assert.match(s,/<span>장소 찾기<\/span>/);assert.match(s,/<span>모임<\/span>/);}
 });
+

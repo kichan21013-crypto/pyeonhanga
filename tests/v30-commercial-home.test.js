@@ -5,7 +5,7 @@ import {readFile} from 'node:fs/promises';
 import {createHash} from 'node:crypto';
 import {POPULAR_ACTIVITIES,normalizePopularPlaces} from '../assets/v21-popular-model.js';
 import {togetherPlaceMatches} from '../assets/v16-together-model.js';
-import {escapeHtml,safeUrl,placeUrl,icon} from '../ui.js';
+import {escapeHtml,safeUrl,placeUrl,icon,visitFactsMarkup,quickVisitFacts} from '../ui.js';
 const read=p=>readFile(new URL('../'+p,import.meta.url),'utf8');
 test('v38 가로 배너 사진의 원본 및 빌드 사본 일치',async()=>{
  const a=await readFile(new URL('../assets/v38-hero.webp',import.meta.url));
@@ -21,7 +21,7 @@ test('v38 가로 배너 사진의 원본 및 빌드 사본 일치',async()=>{
 });
 test('v30 실측 순위만 표시하고 추천 카드에 인원 수 조작 없음',async()=>{
  const src=(await read('assets/v21-popular-first.js')).replace(/^import .*?;\s*$/gm,'').replace(/^export /gm,'');
- const {placeCard,discovery}=new Function('orderCandidates','POPULAR_ACTIVITIES','togetherPlaceMatches','escapeHtml','safeUrl','placeUrl','icon','savedIds',src+'\nreturn {placeCard,discovery};')(orderCandidates,POPULAR_ACTIVITIES,togetherPlaceMatches,escapeHtml,safeUrl,placeUrl,icon,()=>['food']);
+ const {placeCard,discovery}=new Function('orderCandidates','POPULAR_ACTIVITIES','togetherPlaceMatches','escapeHtml','safeUrl','placeUrl','icon','visitFactsMarkup','quickVisitFacts','savedIds',src+'\nreturn {placeCard,discovery};')(orderCandidates,POPULAR_ACTIVITIES,togetherPlaceMatches,escapeHtml,safeUrl,placeUrl,icon,visitFactsMarkup,quickVisitFacts,()=>['food']);
  const p={id:'food',name:'테스트 맛집',category:'맛집',region:'서울',image:'https://example.test/a.jpg',slug:'test',intentTags:[]};
  const ranked=normalizePopularPlaces([{place_id:'food',activity:'food',interested_count:8}],[p]);
  const html=ranked.map(placeCard).join('');
@@ -44,7 +44,7 @@ test('v30 두 카드 표시, 버튼 대비, 전체보기와 기존 기능 연결
  assert.match(ui,/all\.addEventListener|all\?\.addEventListener/);
  assert.match(ui,/aria-expanded/);
  assert.match(ui,/추천 동행 보기/);
- assert.match(await read('dist/index.html'),/v12-direct-home\.js\?v=20261207-v50/);
+ assert.match(await read('dist/index.html'),/v12-direct-home-v94\.js\?v=20261207-v50/);
 });
 
 test('v33 홈은 탐색 중심이며 개인 소식은 별도 대화상자로 표시',async()=>{
@@ -92,7 +92,7 @@ test('v38 가로 원본 사진이 배너 전체에 잘림 없이 표시되고 �
  const home=await read('assets/v12-direct-home.js'),css=await read('assets/v21-popular-first.css');
  const latest=css.slice(css.indexOf('/* v38:'));
  assert.match(home,/class="n51-hero"/);
- assert.match(home,/class="n34-version">v79/);
+ assert.match(home,/home\.dataset\.release = 'v94'/);assert.doesNotMatch(home,/class="n34-version"/);
  assert.match(home,/class="n16-hero-cta n35-recommend-link n51-recommend" href="#n21-popular"/);
  assert.match(latest,/aspect-ratio:3 \/ 2!important/);
  assert.match(latest,/object-fit:contain!important;object-position:center!important/);
@@ -107,7 +107,7 @@ test('v38 가로 원본 사진이 배너 전체에 잘림 없이 표시되고 �
  assert.ok(a.length<100000,'mobile image under 100KB');
  assert.equal(createHash('sha1').update('blob '+a.length+'\0').update(a).digest('hex'),'82fc8e048cbe3863db1acb19d934e13e076d396c');
  assert.deepEqual(a,await readFile(new URL('../dist/assets/v54-group-hero.webp',import.meta.url)));
- const home=await read('assets/v12-direct-home.js');assert.match(home,/width="1080" height="360"/);assert.match(home,/AI 제작 일러스트/);
+ const home=await read('assets/v12-direct-home.js');assert.match(home,/width="1080" height="360"/);assert.match(home,/나가치 브랜드 일러스트/);
  const review=await read('dist/design-review.html');for(const f of ['v38-hero.webp','v54-group-hero.webp','nagachi-share-v54.jpg'])assert.ok(review.includes(f));
  });
 
@@ -119,3 +119,4 @@ test('여행은 식당 드라이브 태그를 제외하고 사진이 있는 명�
  assert.equal(togetherPlaceMatches({...p,category:'여행',region:'서울'},travel),false);
  assert.equal(togetherPlaceMatches({...p,category:'여행',isDemo:true},travel),false);
 });
+

@@ -167,19 +167,18 @@ function companionDialog(p, trigger = null, program = null) {
     '<label class="n19-activity-choice" for="n19-activity-'+i+'">' +
     '<input type="checkbox" id="n19-activity-'+i+'" name="activity-interest" value="'+item.id+'" '+
       (item.id===initialActivity?'checked ':'')+'>' +
-    '<span><img class="n54-choice-art" src="/assets/v71/'+artFor[item.id]+'.webp" width="40" height="40" alt=""><strong>'+safe(item.id==='travel'?'여행':item.label)+'</strong><small>선택</small></span></label>'
+    '<span><img class="n54-choice-art" src="/assets/v93/'+artFor[item.id]+'.webp" width="40" height="40" alt=""><strong>'+safe(item.id==='travel'?'여행':item.label)+'</strong><small>선택</small></span></label>'
   ).join('');
   const radio=(name,title,cls='')=>'<fieldset class="n18-field n18-field-'+name+'"><legend>'+title+'</legend>' +
     '<div class="n18-options '+cls+'">'+choices[name].map((v,i)=>
       '<label class="n18-option" for="n19-'+name+'-'+i+'">' +
-      '<input type="radio" id="n19-'+name+'-'+i+'" name="'+name+'" value="'+safe(v)+'" '+((name==='preference'&&i===2)||(name==='group_size'&&v==='상관없음')||(name==='willingness'&&v==='아직 모르겠음')?'checked ':'')+'required>' +
+      '<input type="radio" id="n19-'+name+'-'+i+'" name="'+name+'" value="'+safe(v)+'" '+((name==='preference'&&i===2)||(name==='group_size'&&v==='상관없음')?'checked ':'')+'required>' +
       '<span>'+safe(v)+'</span></label>'
     ).join('')+'</div></fieldset>';
   dialog.innerHTML=
     '<div class="dialog-content n18-dialog-content n19-dialog-content">' +
       '<div class="dialog-heading n18-dialog-heading"><div>' +
-        '<span class="n18-dialog-eyebrow">나가치 · 동행 관심</span>' +
-        '<h2 id="survey-title" tabindex="-1" autofocus>관심 남기기</h2></div>' +
+        '<h2 id="survey-title" tabindex="-1" autofocus>동행 관심 등록</h2></div>' +
         '<button type="button" class="close-dialog" aria-label="닫기">×</button></div>' +
       '<p class="n18-selected-place">'+icon('pin')+'' +
         '<span class="interest-context">'+context+'</span></p>' +
@@ -197,31 +196,27 @@ function companionDialog(p, trigger = null, program = null) {
             '다음 <span aria-hidden="true">→</span></button></div></div>' +
         '<div class="n13-survey-step n20-last-step" data-n13-step="2" hidden><div class="n49-step-scroll">' +
           '<div class="n20-core-reason"><span class="n20-core-eyebrow">✦ 선택한 동행</span>' +
-          '<h3>연령대와 활동을 확인해 주세요</h3>' +
-          '<p>모임을 준비할 때 참고할게요.</p>' +
+          '<h3>등록할 관심 활동</h3>' +
           '<span id="n20-interest-summary" class="n20-interest-summary"></span>' +
           '<p id="n20-interest-people" class="n20-interest-people" role="status">관심 인원을 확인하고 있어요.</p></div>' +
-          '<details class="n54-extra"><summary>추가로 알려주기 (선택)</summary><details class="n50-optional"><summary>희망 모임 구성 (선택)</summary><p>기본값은 성별·인원 상관없음입니다. 원하면 변경해 주세요.</p>'+radio('preference','어떤 분들이 편하세요?','n18-pref-grid') +
+          '<details class="n54-extra"><summary>희망 모임 조건 (선택)</summary><details class="n50-optional" open><summary>모임 구성 · 인원</summary><p>기본값은 성별·인원 상관없음입니다.</p>'+radio('preference','어떤 분들이 편하세요?','n18-pref-grid') +
           radio('group_size','함께한다면 몇 명이 좋으세요?','n18-group-grid')+'</details>' +
-          '<details class="n20-optional-fee"><summary>향후 서비스비 의견 <span>선택 사항</span></summary>' +
-          '<div class="n20-fee-content">'+radio('willingness','서비스비에 대한 생각','n18-fee-grid') +
-          '<p class="n18-fee-note">선택하지 않으면 “아직 모르겠음”으로 기록됩니다. 식비·교통·입장료는 별도이며 현재 결제는 없어요.</p></div></details>' +
+          '</details>' +
           '<label class="n19-updates-optin"><input type="checkbox" name="updates" value="yes" '+
-            (!analyticsEnabled?'disabled ':'')+'><span><strong>모임 소식 보기 (선택)</strong>' +
-            '<small>카카오 로그인 후 내 계정에서 일정 소식을 확인해요. ' +
-              '문자·이메일·푸시 없음. 언제든 해지할 수 있어요.</small></span></label></details>' +
+            (!analyticsEnabled?'disabled ':'')+'><span><strong>일정 소식 받기 (선택)</strong>' +
+            '<small>카카오 로그인 후 내 나가치에서 확인해요. 문자·푸시는 발송하지 않아요.</small></span></label>' +
           '</div><div class="n20-action-dock">' +
           '<label class="n13-consent n18-consent"><input type="checkbox" name="consent" value="yes" required>' +
-            '<span>선택한 연령대·취향과 익명 식별값을 관심 집계에 사용하는 데 동의합니다. ' +
+            '<span>연령대·취향·익명 식별값의 관심 집계 이용에 동의합니다. ' +
             '<a href="/privacy.html" target="_blank" rel="noopener">데이터 안내</a></span></label>' +
           '<p class="n54-submit-note">무료 관심 등록 · 참가 신청 아님</p>' +
           '<button type="submit" class="button primary full n18-submit n20-submit-interest">' +
-            (analyticsEnabled?'♡ 이 동행에 관심 있어요':'지금은 등록할 수 없어요') +
+            (analyticsEnabled?'♡ 관심 등록하기':'지금은 등록할 수 없어요') +
             ' <span aria-hidden="true">→</span></button>' +
           '<p class="survey-status n20-save-status" role="status" aria-live="polite"></p>' +
           '<button type="button" class="n13-back" data-n13-back>← 이전 단계</button></div></div>' +
           '</form>' +
-      '<p class="n18-privacy-note">지금은 관심을 모으는 준비 단계이며 실제 동행 참가·예약·결제가 아닙니다.'+
+      '<p class="n18-privacy-note">관심 등록은 실제 동행 참가·예약·결제가 아닙니다.'+
         (!analyticsEnabled?' 저장 서버가 연결되지 않아 응답은 누적되지 않아요.':'')+'</p></div>';
   document.body.append(dialog);
   dialog.showModal();
@@ -273,7 +268,7 @@ function companionDialog(p, trigger = null, program = null) {
     progress.children[0].classList.add('is-active');
     progress.children[1].classList.toggle('is-active',number===2);
     progress.setAttribute('aria-label','2단계 중 '+number+'단계');
-    stepLabel.textContent=number===1?'1 / 2 · 연령대 선택':'2 / 2 · 등록 전 확인';
+    stepLabel.textContent=number===1?'1 / 2 · 연령대 선택':'2 / 2 · 관심 등록';
     status.textContent='';
     status.dataset.state='';
     firstStatus.textContent='';
@@ -324,6 +319,8 @@ function companionDialog(p, trigger = null, program = null) {
     locked.forEach(el=>el.disabled=true);
     const subscribe=values.updates==='yes';
     delete values.consent;delete values.updates;delete values['activity-interest'];
+    // 서비스비 질문은 고객 흐름에서 제거. 기존 서버 호환값은 미응답으로만 기록.
+    values.willingness='아직 모르겠음';
     const mainPurpose={food:'식사동행',hike:'취미친구',outing:'나들이동행',travel:'여행동행'};
     values.purpose=mainPurpose[activities[0]]||'취미친구';
     values.activities=activities;
@@ -365,9 +362,9 @@ function companionDialog(p, trigger = null, program = null) {
     document.dispatchEvent(new CustomEvent('nagachi:interest-saved'));
     dialog.querySelector('.dialog-content').innerHTML=
       '<div class="n18-done"><span aria-hidden="true" class="n18-done-icon">'+(success?'✓':'✦')+'</span>' +
-      '<h2 id="survey-title">동행 관심을 남겼어요!</h2>' +
+      '<h2 id="survey-title">관심을 등록했어요!</h2>' +
       '<p class="receipt-place">'+safe(p.name)+' · '+safe(GROUP_ACTIVITIES.filter(x=>activities.includes(x.id)).map(x=>x.id==='travel'?'여행':x.label).join(' + '))+'</p>'+
-      '<p>모임을 준비할 때 참고할게요. 아직 참가 신청은 아니에요.</p>' +
+      '<p>일정이 공개되면 앱에서 확인할 수 있어요. 참가 신청은 별도입니다.</p>' +
       (localSaved?'<p><a href="/account.html#n50-interests">이 기기의 관심 동행 보기</a></p>':'') +
       (subscriptionMessage?'<p>'+escapeHtml(subscriptionMessage)+'</p><a class="button primary full" href="/account.html">로그인하고 일정 소식 받기</a>':'') +
       '<button type="button" class="button primary full" id="survey-done">계속 둘러보기</button></div>';
@@ -467,7 +464,9 @@ async function init() {
     const open=$('#companion-open');
     open.dataset.companionActivity=activity;
     const art=$('#companion .n58-detail-art');
-    if(art)art.src='/assets/v71/'+activity+'.webp';
+    if(art)art.src='/assets/v93/'+activity+'.webp';
+    const back=$('.n94-detail-back');
+    if(back){back.href='/?together='+activity;back.addEventListener('click',event=>{if(!event.ctrlKey&&!event.metaKey&&!event.shiftKey&&!event.altKey&&document.referrer&&new URL(document.referrer).origin===location.origin&&history.length>1){event.preventDefault();history.back();}});}
     const crumb=$('.breadcrumbs a:last-child');
     if(crumb){crumb.textContent=label;crumb.href='/?together='+activity;}
     const eyebrow=$('.detail-intro .eyebrow');

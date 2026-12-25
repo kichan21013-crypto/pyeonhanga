@@ -27,14 +27,15 @@ test('v49 consistent customer navigation and fresh assets for all customer pages
  for(const page of ['index.html','saved.html','community.html','account.html','companion.html','places/'+detail+'/index.html']){
   const html=await read('dist/'+page);
   assert.equal((html.match(/v49-final\.css\?v=20261127-v49/g)||[]).length,1,page);
-  assert.match(html,/app\.js\?v=20261207-v50/,page);
+  assert.match(html,/app-v94\.js\?v=20261207-v50/,page);
   assert.match(html,/noindex,nofollow/,page);
   if(page!=='index.html'){
    assert.match(html,/장소 찾기<\/span>/,page);
-   assert.match(html,/이용 안내<\/span>/,page);
+   assert.match(html,/모임<\/span>/,page);
   }
  }
  const css=await read('assets/v49-final.css');
  assert.match(css,/body:has\(#n45-community,#n40-account\) \.n-mobile-nav\{/);
  assert.equal(await read('dist/assets/v49-final.css'),css);
 });
+

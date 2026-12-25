@@ -81,7 +81,7 @@ test('동행 전용 메뉴는 사람을 먼저 모집하지 않고 동일한 실
   assert.match(page,/\/\?together=outing/);
   assert.match(page,/\/\?together=travel/);
   assert.match(page,/관심사가 비슷한 사람들/);
-  assert.match(page,/아직 실제 동행 모집·예약·결제는 제공하지 않아요/);
+  assert.match(page,/참가 신청은 모집 안내에서 별도로 진행해요/);
   assert.doesNotMatch(page,/data-program-interest=|data-companion-interest=|data-n14-interest=/);
   assert.match(build,/TOGETHER_INVITES/);
   assert.doesNotMatch(build,/v14-companion-hub\.js\?v=20261125-v44/);
@@ -109,7 +109,7 @@ test('차량 유상 연결·여행업 운영·개인정보 위험을 소비자�
   const homepage=await read('assets/v12-direct-home.js');
   const page=await read('dist/companion.html');
   assert.match(homepage,/추천 동행 보기/);
-  assert.match(homepage,/현재는 무료 수요 검증을 진행하며 유료 모집·차량 연결은 제공하지 않습니다/);
+  assert.match(homepage,/유료 모집·차량 연결은 제공하지 않습니다/);
   assert.match(homepage,/가고 싶은 곳, 함께할 사람/);
   assert.match(page,/유료 여행상품·차량 배차·유상 자가용 운송 알선은 제공하지 않습니다/);
   assert.match(page,/이름·연락처는 받지 않습니다/);
@@ -122,10 +122,10 @@ test('코스 제안과 모임 구성의 미래 수익모델은 분리하고 계�
   const saved=await read('dist/saved.html');
   const pkg=JSON.parse(await read('package.json'));
   const css=await read('assets/v16-together.css');
-  assert.match(home,/코스 제안과 동행 구성·일정 조율 서비스비/);
+  assert.match(home,/관심 등록은 무료입니다/);assert.doesNotMatch(home,/향후 수익모델/);
   assert.match(home,/식비·교통비·입장료/);
   assert.match(index,/v16-together\.css\?v=20261125-v44/);
-  assert.match(index,/v12-direct-home\.js\?v=20261207-v50/);
+  assert.match(index,/v12-direct-home-v94\.js\?v=20261207-v50/);
   assert.match(saved,/mobile-ux\.css\?v=20261125-v44/);
   assert.ok(!('dependencies' in pkg));
   assert.doesNotMatch(css,/@import|https?:\/\//);
@@ -133,3 +133,4 @@ test('코스 제안과 모임 구성의 미래 수익모델은 분리하고 계�
   assert.ok(PROGRAMS.every(p=>!('price' in p)&&!('date' in p)&&!('availableSeats' in p)));
   assert.equal(programById('program-food')?.interest,'eat');
 });
+

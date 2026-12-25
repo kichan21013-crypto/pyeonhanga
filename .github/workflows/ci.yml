@@ -21,6 +21,8 @@ jobs:
           node-version: '22'
       - name: Build
         run: npm run build
+      - name: Deployment preflight (asset limits, public config, noindex)
+        run: node scripts/release-preflight.js
       - name: Test
         run: npm test
       - name: Install Korean font for accurate screenshots (CI only)
@@ -42,3 +44,32 @@ jobs:
           path: test-results/v51/
           if-no-files-found: ignore
           retention-days: 7
+
+  support-db:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_PASSWORD: local-ci-only
+          POSTGRES_DB: support_ci
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 5s
+          --health-timeout 3s
+          --health-retries 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verify support database isolation and permissions
+        env:
+          PGPASSWORD: local-ci-only
+          PGHOST: 127.0.0.1
+          PGUSER: postgres
+          PGDATABASE: support_ci
+        run: |
+          psql -v ON_ERROR_STOP=1 -f supabase/tests/support-fixture.sql
+          psql -v ON_ERROR_STOP=1 -f supabase/v50-support-requests.sql
+          psql -v ON_ERROR_STOP=1 -f supabase/tests/support-access.sql

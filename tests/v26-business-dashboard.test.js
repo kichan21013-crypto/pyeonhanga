@@ -57,11 +57,12 @@ test('v39 업무 연결은 실측 양수 기록과 실제 장소만 사용하고
  assert.doesNotMatch(renderActionQueue({},[]),/data-n39-demand-place|data-n39-pending-meetup/);
 });
 
-test('v42 willingness KPI hides unstable percentage and shows sample size',async()=>{
+test('v89 stops treating the retired fee question as a current KPI',async()=>{
  const src=(await read('assets/v26-business-dashboard.js')).replace(/^import .*?;\s*$/gm,'').replace(/^export /gm,'');
  const render=new Function('escapeHtml',src+'\nreturn renderBusiness;')(String);
- const low=render({paid_intent:1,valid_willingness:1});
- assert.match(low,/표본 부족/);assert.match(low,/1 \/ 1개 기기/);
- assert.match(render({paid_intent:8,valid_willingness:10}),/80\.0%/);
- assert.match(low,/상세 수요 분석 열기/);
+ const html=render({paid_intent:1,valid_willingness:1,survey_responses:8});
+ assert.match(html,/장소 관심 응답/);
+ assert.match(html,/현재 지불의향 지표로 사용하지 않습니다/);
+ assert.doesNotMatch(html,/<span>유료 지불의향<\/span>/);
+ assert.match(html,/상세 수요 분석 열기/);
 });

@@ -54,20 +54,35 @@ function factBadgeMarkup(p) {
   const facts = verifiedFactBadges(p, 3);
   return facts.map(item => `<span>${icon('check')}${escapeHtml(item.label)} · ${escapeHtml(compactFact(item.text))}</span>`).join('');
 }
+// Display only source-backed, short visit details. Never infer availability or free admission.
+export function quickVisitFacts(p, limit = 3) {
+  if (!p.verifiedFacts?.verifiedAt || !(p.verifiedFacts?.sourceName || p.verifiedFacts?.sourceUrl)) return [];
+  const items = verifiedFactItems(p);
+  const priority = p.category === '맛집' ? ['대표메뉴','이용시간','주차','휴무'] : ['이용요금','이용시간','주차','휴무'];
+  return priority.flatMap(label => {
+    const item = items.find(x => x.label === label && x.kind === 'general');
+    return item && item.text.length <= 26 && !/미확인|확인 필요|정보 없음/.test(item.text) ? [item] : [];
+  }).slice(0, limit);
+}
+export function visitFactsMarkup(p, limit=2, detail=false) {
+  const items=quickVisitFacts(p,limit);
+  if(!items.length)return '';
+  return '<div class="n94-visit-facts'+(detail?' n94-detail-facts':'')+'" aria-label="방문 안내">'+items.map(x=>'<span><small>'+escapeHtml(x.label)+'</small><strong>'+escapeHtml(x.text)+'</strong></span>').join('')+'</div>';
+}
 function verifiedFactsPanel(p) {
   const items = verifiedFactItems(p);
   if (!items.length) return '';
-  const priority = ['대표메뉴', '이용시간', '주차', '휴무', '메뉴', '화장실'];
+  const priority = ['이용시간', '이용요금', '주차', '휴무', '대표메뉴', '화장실', '메뉴'];
   const rank = label => { const i = priority.indexOf(label); return i < 0 ? 99 : i; };
   const ordered = [...items].sort((a, b) => rank(a.label) - rank(b.label));
   const first = ordered.slice(0, 5);
   const additional = ordered.slice(5);
-  const rows = list => list.map(item => `<div><dt>${escapeHtml(item.label)}</dt><dd>${escapeHtml(item.text)}</dd></div>`).join('');
+  const rows = list => list.map(item => `<div><dt>${escapeHtml(item.label)}</dt><dd>${escapeHtml(item.text.replace(/(\d+면)(?=출입구)/g,'$1 · ').replace(/\)(?=[가-힣])/g,') '))}</dd></div>`).join('');
   const facts = p.verifiedFacts || {};
   const source = facts.sourceUrl
     ? `<a href="${safeUrl(facts.sourceUrl)}" target="_blank" rel="noopener noreferrer">${escapeHtml(facts.sourceName || '정보 출처')} ↗</a>`
     : escapeHtml(facts.sourceName || '출처 확인 필요');
-  return `<section class="info-panel verified-facts-panel detail-quick-facts"><div class="panel-kicker">${icon('check')} 확인된 방문정보 ${items.length}건</div><h2>방문 핵심정보</h2><dl class="comfort-list detail-fact-list">${rows(first)}</dl>${additional.length ? `<details class="detail-more-facts"><summary>정보 ${additional.length}건 더 보기</summary><dl class="comfort-list detail-fact-list">${rows(additional)}</dl></details>` : ''}<p class="detail-source">확인 ${escapeHtml(facts.verifiedAt || '날짜 미상')} · ${source}</p></section>`;
+  return `<section class="info-panel verified-facts-panel detail-quick-facts"><h2>방문 안내</h2><dl class="comfort-list detail-fact-list">${rows(first)}</dl>${additional.length ? `<details class="detail-more-facts"><summary>상세 정보 보기 (${additional.length}건)</summary><dl class="comfort-list detail-fact-list">${rows(additional)}</dl></details>` : ''}<p class="detail-source">확인 ${escapeHtml(facts.verifiedAt || '날짜 미상')} · ${source}</p></section>`;
 }
 
 function comfortEvidencePanel(p) {
@@ -76,9 +91,9 @@ function comfortEvidencePanel(p) {
     return f && f.value !== 'unknown' && f.sourceUrl && f.verifiedAt;
   });
   if (!known.length) {
-    return `<details class="info-panel comfort-pending-panel detail-expand-panel"><summary>${icon('leaf')} 편안함 정보 <small>확인 중</small></summary><p class="small-text">편안함 정보는 확인된 것만 표시합니다. 주차·걷기 부담·계단·좌석처럼 현장 상황은 추측하지 않으며, 방문 전 최신 정보를 확인해 주세요.</p></details>`;
+    return `<details class="info-panel comfort-pending-panel detail-expand-panel"><summary>${icon('leaf')} 방문 편의시설 <small>확인 필요</small></summary><p class="small-text">편안함 정보는 확인된 것만 표시합니다. 주차·걷기 부담·계단·좌석처럼 현장 상황은 추측하지 않으며, 방문 전 최신 정보를 확인해 주세요.</p></details>`;
   }
-  return `<details class="info-panel detail-expand-panel"><summary>${icon('leaf')} 확인된 편안함 정보 ${known.length}건</summary><dl class="comfort-list">${known.map(([key, label]) => { const f = p.comfort[key]; return `<div><dt>${escapeHtml(label)}</dt><dd>${comfortText(key, f.value)}<small>${escapeHtml(f.note || '')} · 확인 ${escapeHtml(f.verifiedAt)} <a href="${safeUrl(f.sourceUrl)}" target="_blank" rel="noopener noreferrer">근거 보기 ↗</a></small></dd></div>`; }).join('')}</dl><p class="small-text">방문 전 현장 상황은 다시 확인해 주세요.</p></details>`;
+  return `<details class="info-panel detail-expand-panel"><summary>${icon('leaf')} 방문 편의시설</summary><dl class="comfort-list">${known.map(([key, label]) => { const f = p.comfort[key]; return `<div><dt>${escapeHtml(label)}</dt><dd>${comfortText(key, f.value)}<small>${escapeHtml(f.note || '')} · 확인 ${escapeHtml(f.verifiedAt)} <a href="${safeUrl(f.sourceUrl)}" target="_blank" rel="noopener noreferrer">근거 보기 ↗</a></small></dd></div>`; }).join('')}</dl><p class="small-text">방문 전 현장 상황은 다시 확인해 주세요.</p></details>`;
 }
 
 // API에서 생성된 지역/유형 소개와 확인 필요 안내는 장소 고유 설명이 아닙니다.
@@ -119,9 +134,10 @@ export function detailMarkup(p) {
   const mapUrl = `https://map.naver.com/p/search/${encodeURIComponent(p.address + ' ' + p.name)}`;
   const mapButton = p.isDemo ? '' : `<a class="button secondary detail-map-link" aria-label="지도에서 위치 보기" href="${mapUrl}" target="_blank" rel="noopener noreferrer">${icon('pin')} 지도 보기 ↗</a>`;
   const scorePanel = comfort.score === null
-    ? `<details class="info-panel detail-expand-panel detail-score-note"><summary>나가치 편안함 점수 기준</summary><p class="small-text">편안함 점수는 확인 근거 40% 이상일 때 표시합니다. ${factCount}건의 방문정보 확인은 편안함 평가와 별개입니다.</p></details>`
+    ? `<details class="info-panel detail-expand-panel detail-score-note"><summary>편안함 평가 기준</summary><p class="small-text">편안함 점수는 확인 근거 40% 이상일 때 표시합니다. ${factCount}건의 방문정보 확인은 편안함 평가와 별개입니다.</p></details>`
     : `<section class="info-panel detail-comfort-score"><h2>정보 기반 편안함 ${comfort.score}점</h2><p class="small-text">정보 신뢰도 ${escapeHtml(comfort.confidence)} · 확인 비중 ${Math.round(comfort.coverage * 100)}%. 이용자 별점이 아닙니다.</p></section>`;
-  const sourcePanel = `<details class="info-panel detail-expand-panel detail-source-panel"><summary>주소·출처 등 자세히</summary><dl class="comfort-list"><div><dt>주소</dt><dd>${escapeHtml(p.address)}</dd></div>${p.priceRange && !/^(확인 전|미확인)$/.test(p.priceRange) ? `<div><dt>가격대</dt><dd>${escapeHtml(p.priceRange)}</dd></div>` : ''}<div><dt>최근 정보 확인</dt><dd>${escapeHtml(p.lastVerifiedAt || '아직 확인 전')}</dd></div><div><dt>출처</dt><dd>${p.sourceUrl ? `<a href="${safeUrl(p.sourceUrl)}" target="_blank" rel="noopener noreferrer">${escapeHtml(p.sourceName || '원문 확인')} ↗</a>` : escapeHtml(p.sourceName || '출처 확인 전')}</dd></div></dl></details>`;
-  return `<nav class="breadcrumbs" aria-label="현재 위치"><a href="/">홈</a><span>/</span><a href="/?category=${encodeURIComponent(p.category)}">${escapeHtml(p.category)}</a></nav><div class="detail-layout detail-stream"><div class="detail-content"><div class="detail-image"><img src="${safeUrl(p.image) || '/assets/garden.svg'}" alt="${escapeHtml(p.imageAlt || p.name)}" width="800" height="520">${p.isDemo ? '<span class="demo-badge">DEMO SAMPLE · 가상 장소</span>' : ''}</div><section class="detail-intro"><p class="eyebrow">${escapeHtml(p.region)} · ${escapeHtml(p.category)}</p><h1>${escapeHtml(p.name)}</h1><p class="detail-address">${escapeHtml(p.address)}</p>${description ? `<p>${escapeHtml(description)}</p>` : ''}<div class="detail-actions-bottom n58-detail-quick-actions">${mapButton}<button type="button" class="button secondary" data-save="${escapeHtml(p.id)}" aria-pressed="false">${icon('heart')} 저장</button><button type="button" class="button secondary" id="share-place">↗ 공유하기</button></div>${p.isDemo ? '<p class="notice">개발 테스트용 가상 장소입니다. 실제 방문 정보로 사용하지 마세요.</p>' : ''}</section><section id="companion" class="detail-companion-panel n13-detail-companion" aria-labelledby="n13-companion-heading"><div class="n13-detail-companion-top"><img class="n58-detail-art" src="${activityArt ? `/assets/v70/${activityArt}.webp` : "/assets/v59/together.webp"}" width="64" height="64" alt=""><div><h2 id="n13-companion-heading">이곳, 같이 가보고 싶으세요?</h2><p>간단한 취향 선택으로 모임 기획에 참여해요.</p></div></div><button type="button" class="button companion-interest-cta" id="companion-open">여기, 같이 가보고 싶어요 ${icon('arrow')}</button><p class="small-text">무료 관심 등록 · 참가 신청이나 예약은 진행되지 않아요.</p></section>${verifiedFactsPanel(p)}${comfortEvidencePanel(p)}${sourcePanel}${scorePanel}</div></div>`;
+  const sourcePanel = `<details class="info-panel detail-expand-panel detail-source-panel"><summary>주소 및 정보 출처</summary><dl class="comfort-list"><div><dt>주소</dt><dd>${escapeHtml(p.address)}</dd></div>${p.priceRange && !/^(확인 전|미확인)$/.test(p.priceRange) ? `<div><dt>가격대</dt><dd>${escapeHtml(p.priceRange)}</dd></div>` : ''}<div><dt>최근 정보 확인</dt><dd>${escapeHtml(p.lastVerifiedAt || '아직 확인 전')}</dd></div><div><dt>출처</dt><dd>${p.sourceUrl ? `<a href="${safeUrl(p.sourceUrl)}" target="_blank" rel="noopener noreferrer">${escapeHtml(p.sourceName || '원문 확인')} ↗</a>` : escapeHtml(p.sourceName || '출처 확인 전')}</dd></div></dl></details>`;
+  return `<nav class="breadcrumbs" aria-label="현재 위치"><a class="n94-detail-back" href="/#n16-invites" aria-label="장소 목록으로 돌아가기"><span aria-hidden="true">‹</span> 장소 목록</a><span>/</span><a href="/?category=${encodeURIComponent(p.category)}">${escapeHtml(p.category)}</a></nav><div class="detail-layout detail-stream"><div class="detail-content"><div class="detail-image"><img src="${safeUrl(p.image) || '/assets/garden.svg'}" alt="${escapeHtml(p.imageAlt || p.name)}" width="800" height="520">${p.isDemo ? '<span class="demo-badge">DEMO SAMPLE · 가상 장소</span>' : ''}</div><section class="detail-intro"><p class="eyebrow">${escapeHtml(p.region)} · ${escapeHtml(p.category)}</p><h1>${escapeHtml(p.name)}</h1><p class="detail-address">${escapeHtml(p.address)}</p>${visitFactsMarkup(p,3,true)}<div class="detail-actions-bottom n58-detail-quick-actions">${mapButton}<button type="button" class="button secondary" data-save="${escapeHtml(p.id)}" aria-pressed="false">${icon('heart')} 저장</button><button type="button" class="button secondary" id="share-place">↗ 공유하기</button></div>${p.isDemo ? '<p class="notice">개발 테스트용 가상 장소입니다. 실제 방문 정보로 사용하지 마세요.</p>' : ''}</section><section id="companion" class="detail-companion-panel n13-detail-companion" aria-labelledby="n13-companion-heading"><div class="n13-detail-companion-top"><img class="n58-detail-art" src="${activityArt ? `/assets/v93/${activityArt}.webp` : "/assets/v59/together.webp"}" width="64" height="64" alt=""><div><h2 id="n13-companion-heading">이곳, 같이 가보고 싶으세요?</h2><p>함께 가고 싶은 장소를 알려주세요.</p></div></div><button type="button" class="button companion-interest-cta" id="companion-open">여기, 같이 가보고 싶어요 ${icon('arrow')}</button><p class="small-text">무료 관심 등록 · 참가 신청 및 예약 아님</p></section>${description ? `<section class="n94-place-description"><h2>장소 소개</h2><p>${escapeHtml(description)}</p></section>` : ''}${verifiedFactsPanel(p)}${comfortEvidencePanel(p)}${sourcePanel}${scorePanel}</div></div>`;
 }
+
 

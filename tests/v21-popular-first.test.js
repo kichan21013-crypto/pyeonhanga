@@ -58,7 +58,7 @@ test('실제 홈페이지는 짧은 히어로 직후 단일 카테고리 → 인
  assert.match(ui,/data-companion-interest/);
  assert.match(ui,/button\.click\(\)/);
  assert.match(ui,/나가치 추천 동행/);
- assert.match(ui,/추천 장소이며 아직 모집 중인 모임은 아니에요/);
+ assert.match(ui,/추천 장소는 아직 모집 중인 모임이 아니에요/);
  assert.match(css,/min-height:216px!important/);
  assert.match(css,/n21-popular-rail/);
 });
@@ -84,7 +84,7 @@ test('실제 빌드 버전 v21을 모든 페이지에 적용하고 기존 장소
   read('scripts/build-core.js'),read('scripts/build.js')
  ]);
  for(const page of [index,companion,saved])assert.match(page,/v21-popular-first\.css\?v=20261125-v44/);
- assert.match(index,/v12-direct-home\.js\?v=20261207-v50/);
+ assert.match(index,/v12-direct-home-v94\.js\?v=20261207-v50/);
  assert.match(core,/href="\/#n16-invites"/);
  assert.match(build,/const CLIENT_VERSION = '20261125-v44'/);
  assert.match(index,/id="main"/);
@@ -102,3 +102,4 @@ test('새 브라우저 모듈과 SQL 외 추가 npm 의존성 없이 동작',asy
  assert.ok(!('dependencies' in pkg));
  assert.ok(!('devDependencies' in pkg));
 });
+

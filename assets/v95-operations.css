@@ -1,0 +1,44 @@
+/* Account, board and operations only. Home, icons and videos are not restyled. */
+.n95-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap}
+body #n45-community .n56-board-intro{background:#edf4f0!important;min-height:0!important;padding:12px 14px!important;margin-bottom:18px!important}
+body #n45-community .n56-board-intro .n56-board-art{width:72px!important;height:72px!important;object-fit:cover!important}
+#n45-board .n46-state:empty{display:none}
+#n45-board .n46-toolbar{margin-bottom:10px}
+#n45-board .n46-toolbar h2{font-size:20px}
+#n45-board .n46-write{border-radius:12px!important;background:#b8341d!important;border-color:#b8341d!important}
+#n95-board-search{display:flex;gap:6px;align-items:center;margin:0 0 12px}
+#n95-board-search input{min-width:0;flex:1;min-height:46px;border:1px solid #dfe3e4;background:#f5f6f7;border-radius:12px;padding:10px 12px;font:inherit;font-size:15px}
+#n95-board-search button{flex-shrink:0;border:1px solid #dce2df;background:#fff;color:#233f34;border-radius:10px;padding:8px 12px;font-size:14px;font-weight:700}
+body #n45-board .n45-filter{flex-wrap:nowrap;overflow-x:auto;gap:6px;padding:1px 2px 6px;margin:0 -2px 4px;scrollbar-width:thin}
+body #n45-board .n45-filter button{flex-shrink:0;white-space:nowrap;min-height:44px!important}
+body #n45-board .n45-filter button[aria-pressed=true]{color:#fff!important;background:#245b49!important;border-color:#245b49!important}
+body #n45-board .n46-list-head{border-bottom:1px solid #dce2df;padding:9px 2px;color:#59636a}
+body #n45-board .n46-row{min-height:92px;padding:14px 3px}
+body #n45-board .n46-row strong{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+body #n45-board .n46-empty{border:0;background:#f6f8f7;border-radius:14px;padding:26px 12px;margin:10px 0}
+body #n45-board .n46-empty .n46-outline{margin-top:6px}
+.n95-manage-banner{display:flex;align-items:center;justify-content:space-between;gap:8px;background:#eaf3ed;border-radius:10px;padding:9px 12px;margin:0 0 12px;font-size:13px;color:#244c39}
+.n95-manage-banner a{white-space:nowrap;font-weight:700}
+body #n40-account[aria-busy=true]{min-height:72px;display:flex;align-items:center;justify-content:center}
+body #n40-account .n95-account-settings>summary{min-height:44px;display:flex;align-items:center;font-weight:750;color:#253d35;cursor:pointer}
+body #n40-account .n95-account-settings>summary::after{content:'＋';margin-left:auto}
+body #n40-account .n95-account-settings[open]>summary::after{content:'−'}
+body #n40-account #n45-meetup-news{border-top:1px solid #e2e7e4;margin-top:12px;padding-top:6px}
+body #n40-account :is(#n45-meetup-news h3,.n95-account-subtitle){font-size:17px;line-height:1.4;margin:14px 0 6px;color:#24332c}
+body #n40-account #n40-news{margin:0 0 8px}
+body .n22-admin .n22-admin-heading{padding:10px 14px!important}
+body .n22-admin .n22-admin-heading h1{font-size:23px!important}
+body .n22-admin .n22-admin-tabs{background:#fff!important}
+body .n22-admin .n22-panel-title h2{margin-bottom:5px!important}
+body .n22-admin .n22-list-card{margin:10px 0!important;padding:12px!important}
+body .n22-admin .n22-list-item{overflow-wrap:anywhere}
+body .n22-admin .n22-item-actions{flex-wrap:wrap}
+body .n22-admin .n22-item-actions button{min-height:44px!important}
+body .n22-admin .n95-editor-drawer{border:1px solid #c8d9d0;border-radius:12px;background:#fff;margin:12px 0 16px;scroll-margin-top:75px}
+body .n22-admin .n95-editor-drawer>summary{list-style:none;min-height:48px;border-radius:11px;background:#eaf3ee;color:#19523f;display:flex;justify-content:space-between;align-items:center;padding:10px 14px;font-weight:800;cursor:pointer}
+body .n22-admin .n95-editor-drawer>summary::-webkit-details-marker{display:none}
+body .n22-admin .n95-editor-drawer[open]>summary{border-bottom:1px solid #d5e1da;border-radius:11px 11px 0 0}
+body .n22-admin .n95-editor-drawer[open]>summary span:last-child{transform:rotate(45deg)}
+body .n22-admin .n95-editor-drawer .n22-editor{margin:0!important;border:none!important;border-radius:0 0 11px 11px!important}
+body .n22-admin #n25-party-panel{scroll-margin-top:75px}
+@media(max-width:360px){#n95-board-search button{padding:8px}body #n45-community .n56-board-intro .n56-board-art{width:60px!important;height:60px!important}}
