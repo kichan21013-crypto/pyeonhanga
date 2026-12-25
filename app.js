@@ -167,7 +167,7 @@ function companionDialog(p, trigger = null, program = null) {
     '<label class="n19-activity-choice" for="n19-activity-'+i+'">' +
     '<input type="checkbox" id="n19-activity-'+i+'" name="activity-interest" value="'+item.id+'" '+
       (item.id===initialActivity?'checked ':'')+'>' +
-    '<span><img class="n54-choice-art" src="/assets/v71/'+artFor[item.id]+'.webp" width="40" height="40" alt=""><strong>'+safe(item.id==='travel'?'여행':item.label)+'</strong><small>선택</small></span></label>'
+    '<span><img class="n54-choice-art" src="/assets/v93/'+artFor[item.id]+'.webp" width="40" height="40" alt=""><strong>'+safe(item.id==='travel'?'여행':item.label)+'</strong><small>선택</small></span></label>'
   ).join('');
   const radio=(name,title,cls='')=>'<fieldset class="n18-field n18-field-'+name+'"><legend>'+title+'</legend>' +
     '<div class="n18-options '+cls+'">'+choices[name].map((v,i)=>
@@ -465,7 +465,7 @@ async function init() {
     const open=$('#companion-open');
     open.dataset.companionActivity=activity;
     const art=$('#companion .n58-detail-art');
-    if(art)art.src='/assets/v71/'+activity+'.webp';
+    if(art)art.src='/assets/v93/'+activity+'.webp';
     const crumb=$('.breadcrumbs a:last-child');
     if(crumb){crumb.textContent=label;crumb.href='/?together='+activity;}
     const eyebrow=$('.detail-intro .eyebrow');

@@ -14,7 +14,7 @@ test('v54 explicit consent is placed before submit in the visible action dock, n
 });
 test('v54 new design layer preserves approved illustrations and local free infrastructure',async()=>{
  const home=await read('assets/v12-direct-home.js'),css=await read('assets/v54-commercial.css');
- assert.match(home,/v91\/'/);assert.match(home,/v60\/hero\.webp/);
+ assert.match(home,/v93\/'/);assert.match(home,/v60\/hero\.webp/);
  assert.doesNotMatch(css,/@import|https?:\/\//);
  for(const path of ['dist/index.html','dist/account.html','dist/saved.html','dist/companion.html']){
  const html=await read(path);assert.match(html,/v54-commercial\.css\?v=20261216-v54/);assert.match(html,/noindex,nofollow/);}

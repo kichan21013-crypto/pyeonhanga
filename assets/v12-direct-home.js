@@ -199,10 +199,10 @@ function setupHome() {
 
   const home = document.createElement('section');
   home.className = 'n12-home';
-  home.dataset.release = 'v92';
+  home.dataset.release = 'v93';
   // 동행이 첫 번째 경험입니다. 장소 탐색은 동행 의향을 구체화하는 보조 수단입니다.
   const quickCategories=[['eat','맛집'],['outing','나들이'],['travel','여행'],['hike','산행']].map(([id,label])=>
-    '<button type="button" class="n28-quick-category" data-v16-invite="'+id+'" aria-pressed="false"><img src="/assets/v91/'+id+'.webp" width="192" height="192" alt="" decoding="async"><span>'+label+'</span></button>'
+    '<button type="button" class="n28-quick-category" data-v16-invite="'+id+'" aria-pressed="false"><img src="/assets/v93/'+id+'.webp" width="192" height="192" alt="" decoding="async"><span>'+label+'</span></button>'
   ).join('');
   home.innerHTML =
     '<section class="n51-hero" aria-labelledby="n16-home-title"><div class="n56-hero-copy"><span class="host-kicker">나가치가 준비하는 소모임</span><h1 id="n16-home-title">가고 싶은 곳, 함께할 사람.</h1><p class="n48-intro"><strong>나가치가 취향이 맞는 사람들의 소모임을 직접 준비해요.</strong></p></div><div class="n52-hero-visual"><img src="/assets/v60/hero.webp" width="1080" height="360" alt="" fetchpriority="high" decoding="async"><small class="n52-image-credit sr-only">나가치 브랜드 일러스트</small></div></section>' +
