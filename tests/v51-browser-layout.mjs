@@ -332,6 +332,24 @@ try{
   window.requests=[];window.reads=0;
   window.fetch=async (url,opt)=>{
    if(!String(url).startsWith('https://mock-only.supabase.co/'))return original(url,opt);
+   if(location.pathname==='/community.html'||location.pathname==='/admin.html'||location.pathname==='/account.html'){
+    const key=String(url).split('/').pop(),admin=opt?.headers?.Authorization==='Bearer fixture-admin';
+    const reply=(data,status=200)=>new Response(JSON.stringify(data),{status});
+    const sample=[{id:1,title:'검수 산책',body:'한강의 봄',nickname:'검수회원',category:'trip',created_at:'2026-12-25T00:00:00Z',reports:0},{id:2,title:'검수 식사',body:'따뜻한 국물',nickname:'검수회원',category:'food',created_at:'2026-12-25T01:00:00Z',reports:2}];
+    window.opsReads??=[];window.opsReads.push(key);
+    if(key==='nagachi_account_is_admin')return reply(admin);
+    if(key==='nagachi_community_feed')return reply(sample.map(({reports,...x})=>x));
+    if(key==='nagachi_admin_community')return admin?reply(sample):reply({},403);
+    if(key==='nagachi_admin_dashboard')return admin?reply({notices:[],interest_counts:[],subscribers:[]}):reply({},403);
+    if(key==='nagachi_admin_operations')return admin?reply({courses:[{id:7,title:'검수 코스',activity:'outing',region:'서울',description:'검수용 코스입니다.',duration:'반나절',place_ids:[],status:'published'}],meetups:[{id:8,title:'검수 모임',activity:'outing',intro:'검수용 모임입니다.',course_id:7,stage:'announced',preferred_size:4,meet_at:new Date(Date.now()+86400000).toISOString(),meet_place:'검수 집결지'}],pricing:[]}):reply({},403);
+    if(key==='nagachi_admin_party_list')return admin?reply({capacity:4,open:true,applications:[{id:9,status:'pending',requested_at:new Date().toISOString()}]}):reply({},403);
+    if(key==='nagachi_admin_owner_summary')return admin?reply({members:3,new_today:1,subscribed_members:2,pending:1,owners:1,pending_groups:[{id:8,title:'검수 모임',pending:1}]}):reply({},403);
+    if(key==='nagachi_account_news')return reply({items:[],activities:['outing']});
+    if(key==='nagachi_account_party_list')return reply([{meetup_id:8,title:'검수 모임',status:'pending',meet_at:new Date().toISOString()}]);
+    if(key==='nagachi_admin_comment_report_queue')return admin?reply([]):reply({},403);
+    if(key==='nagachi_support_request_v89')return reply(JSON.parse(opt.body).p_action==='retention'?0:[]);
+    return reply([]);
+   }
    if(location.search==='?qa=slow'&&url.endsWith('/nagachi_public_popular_places')){
     await new Promise(resolve=>window.finishCounts=resolve);
     return new Response('[]');
@@ -391,6 +409,47 @@ try{
  await ev('document.querySelector(".n21-popular-content h3 a").focus();window.finishCounts()');
  await delay(200);
  assert.ok(await ev('document.activeElement.matches(".n21-popular-content h3 a")'));
+ // V95 operations and community proof: isolated in-browser reads, fixture-only data.
+ await go('/community.html','#n95-board-search');
+ await until(()=>ev('document.querySelectorAll(".n46-row").length===2'));
+ await ev('document.querySelector("#n95-board-query").value="한강";document.querySelector("#n95-board-search").requestSubmit()');
+ assert.equal(await ev('document.querySelectorAll(".n46-row").length'),1);
+ assert.ok(await ev('document.querySelector(".n46-row").textContent.includes("검수 산책")'));
+ await ev('document.querySelector("[data-clear-query]").click();document.querySelector("[data-filter=food]").click()');
+ assert.ok(await ev('document.querySelectorAll(".n46-row").length===1&&document.querySelector(".n46-row").textContent.includes("검수 식사")'));
+ await ev('document.querySelector("[data-filter=all]").click()');
+ await shot('v95-community-list-390');
+ await go('/community.html?manage=1','#n95-board-search');
+ await until(()=>ev('document.querySelectorAll(".n46-row").length===2'));
+ assert.ok(await ev('!window.opsReads.includes("nagachi_admin_community")&&!document.querySelector(".n95-manage-banner")'),'anonymous never receives moderation records');
+ await ev('sessionStorage.setItem("nagachi.v40.auth",JSON.stringify({token:"fixture-member",expires:Date.now()+3600000}))');
+ await go('/community.html?manage=1','#n95-board-search');
+ await until(()=>ev('document.querySelectorAll(".n46-row").length===2'));
+ assert.ok(await ev('!window.opsReads.includes("nagachi_admin_community")'),'non-admin never requests moderation records');
+ await go('/account.html','#n40-account');
+ await until(()=>ev('!!document.querySelector(".n95-account-settings")&&document.querySelector("#n45-meetup-news").textContent.includes("승인 대기")'));
+ assert.ok(await ev('!document.querySelector(".n95-account-settings").open&&document.querySelector("#n45-meetup-news").getBoundingClientRect().top<document.querySelector(".n95-account-settings").getBoundingClientRect().top'));
+ await shot('v95-account-member-390');
+ await ev('sessionStorage.setItem("nagachi.v40.auth",JSON.stringify({token:"fixture-admin",expires:Date.now()+3600000}))');
+ await go('/admin.html','#n19-admin-panel');
+ await until(()=>ev('!document.querySelector("#n19-admin-panel").hidden&&!!document.querySelector("[data-n22-edit-course]")'));
+ await ev('document.querySelector("[data-n22-tab=courses]").click()');
+ assert.ok(await ev('!document.querySelector("#n95-course-editor").open&&document.querySelector("#n22-course-list").getBoundingClientRect().top<document.querySelector("#n95-course-editor").getBoundingClientRect().top'));
+ await shot('v95-admin-courses-390');
+ await ev('document.querySelector("[data-n22-edit-course]").click()');
+ assert.ok(await ev('document.querySelector("#n95-course-editor").open&&document.querySelector("#n22-course-form").elements.title.value==="검수 코스"'));
+ await ev('document.querySelector("[data-n22-tab=meetups]").click();document.querySelector("[data-n25-manage]").click()');
+ await until(()=>ev('document.querySelector("#n25-party-panel").textContent.includes("승인 대기")||document.querySelector("#n25-party-panel").textContent.includes("신청 대기")'));
+ assert.ok(await ev('!document.querySelector("#n95-meetup-editor").open&&!!document.querySelector("[data-n25-decision=approved]")'));
+ await shot('v95-admin-applications-390');
+ await ev('document.querySelector("[data-n22-tab=overview]").click()');
+ assert.ok(await ev('!document.querySelector("#n19-admin-panel").hidden&&document.querySelector(".n42-actions a").getAttribute("href")==="/community.html?manage=1"'));
+ await shot('v95-admin-overview-390');
+ await go('/community.html?manage=1','#n95-board-search');
+ await until(()=>ev('!!document.querySelector(".n95-manage-banner")&&document.querySelectorAll(".n46-row").length===2'));
+ assert.ok(await ev('document.querySelector(".n46-row").textContent.includes("검수 식사")&&window.opsReads.includes("nagachi_admin_community")'));
+ await shot('v95-community-admin-390');
+ await ev('sessionStorage.removeItem("nagachi.v40.auth")');
  await call('Fetch.disable');ws.removeEventListener('message',intercept);
  assert.deepEqual(errors,[],'uncaught browser JS errors');
  console.log('v51 local browser layout checks passed. Production database requests blocked; mock-only retry and consent flow verified.');

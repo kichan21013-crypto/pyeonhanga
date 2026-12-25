@@ -39,8 +39,8 @@ async function dashboard(){
  if(!result.ok){
    if(result.reason==='forbidden'){
      clearSession();
-     msg('관리 권한이 없습니다. Supabase Auth 사용자 ID를 관리자 허용 목록에 추가했는지 확인해 주세요.');
-   } else msg('운영 데이터 조회 실패: 연결 상태와 SQL 설치 여부를 확인해 주세요.');
+     msg('이 계정에는 운영 권한이 없습니다.');
+   } else msg('운영 자료를 불러오지 못했습니다. 잠시 후 새로고침해 주세요.');
    return;
  }
  const data=result.data||{};
@@ -78,10 +78,10 @@ login.addEventListener('submit',async event=>{
  login.elements.password.value='';
  const auth=await authenticateCompanionAdmin(email,password);
  button.disabled=false;
- if(!auth.ok){msg(auth.reason==='unconfigured'?'서버 연결이 설정되지 않았습니다. 아래 운영 연결 안내를 확인하세요.':'로그인하지 못했습니다. 관리자 계정과 연결 상태를 확인해 주세요.');return;}
+ if(!auth.ok){msg(auth.reason==='unconfigured'?'로그인 연결을 사용할 수 없습니다. 운영 연결 상태를 확인하세요.':'로그인하지 못했습니다. 관리자 계정과 연결 상태를 확인해 주세요.');return;}
  jwt=auth.token;
  const check=await companionRpc('nagachi_admin_dashboard',{},jwt);
- if(!check.ok){jwt=null;msg('로그인은 되었지만 관리자 권한이 확인되지 않았습니다. 허용 목록을 확인해 주세요.');return;}
+ if(!check.ok){jwt=null;msg('이 계정에는 운영 권한이 없습니다.');return;}
  login.hidden=true;panel.hidden=false;
  dashboard();
 });

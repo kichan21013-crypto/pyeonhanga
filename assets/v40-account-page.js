@@ -28,8 +28,9 @@ async function render(redirectAdmin=false){
  root.innerHTML='<h2>내 모임</h2><p>일정 소식과 신청 내역은 앱에서 확인할 수 있어요.</p>'+
  (role.ok&&role.data===true?'<p><a class="button primary" href="/admin.html">관리자 운영실 들어가기</a></p>':'')+
  (!role.ok?'<p role="status">계정 권한을 확인하지 못했어요. 다시 시도해 주세요.</p>':'')+
- '<form id="n40-preferences"><fieldset><legend>일정 소식 받을 활동</legend>'+GROUP_ACTIVITIES.map(a=>'<label><input type="checkbox" name="activity" value="'+a.id+'"> '+escapeHtml(a.label)+'</label>').join('')+'</fieldset><p>선택한 활동과 계정 ID를 90일 동안 소식 제공에 사용합니다. 저장하면 기존 선택을 변경합니다.</p><button type="submit" class="button primary">소식 받기 저장</button></form>'+
- '<section id="n45-meetup-news" aria-live="polite">모임별 소식 확인 중</section><p><a href="/community.html">나가치 커뮤니티</a></p><div id="n40-news" aria-live="polite">소식 확인 중</div><button type="button" data-refresh>새 소식 확인</button> <button type="button" data-stop>소식 받기 해지</button><details><summary>내 계정 정보</summary><p>운영자 등록 시에만 사용하는 내 계정 식별번호입니다. 이 번호만으로 관리자 권한이 생기지 않습니다.</p><button type="button" data-identity>내 계정 식별번호 확인</button><p id="n41-identity" aria-live="polite"></p></details><p><a href="/safety.html">이용 안전수칙</a> · <a href="/privacy.html#n50-rights">개인정보 및 탈퇴 안내</a></p><p><button type="button" data-logout>로그아웃</button></p>';
+ '<section id="n45-meetup-news" aria-live="polite">모임별 소식 확인 중</section><h3 class="n95-account-subtitle">새 일정 소식</h3><div id="n40-news" aria-live="polite">소식 확인 중</div><button type="button" data-refresh>새 소식 확인</button>'+
+ '<details class="n95-account-settings"><summary>소식 받기 설정</summary><form id="n40-preferences"><fieldset><legend>일정 소식 받을 활동</legend>'+GROUP_ACTIVITIES.map(a=>'<label><input type="checkbox" name="activity" value="'+a.id+'"> '+escapeHtml(a.label)+'</label>').join('')+'</fieldset><p>선택한 활동과 계정 ID를 90일 동안 소식 제공에 사용합니다. 저장하면 기존 선택을 변경합니다.</p><button type="submit" class="button primary">소식 받기 저장</button></form><button type="button" data-stop>소식 받기 해지</button></details>'+
+ '<p><a href="/community.html">나가치 이야기</a></p><details><summary>내 계정 정보</summary><p>운영자 등록 시에만 사용하는 내 계정 식별번호입니다. 이 번호만으로 관리자 권한이 생기지 않습니다.</p><button type="button" data-identity>내 계정 식별번호 확인</button><p id="n41-identity" aria-live="polite"></p></details><p><a href="/safety.html">이용 안전수칙</a> · <a href="/privacy.html#n50-rights">개인정보 및 탈퇴 안내</a></p><p><button type="button" data-logout>로그아웃</button></p>';
  const [r,meet,apps]=await Promise.all([readAccountNews(),companionRpc('nagachi_account_meetup_news',{},t),companionRpc('nagachi_account_party_list',{},t)]);
  if(seq!==revision||accountToken()!==t)return;
  const m=root.querySelector('#n45-meetup-news');const dates=v=>v?new Date(v).toLocaleString('ko-KR',{timeZone:'Asia/Seoul'}):'일정 조율 중';const labels={pending:'승인 대기',approved:'참가 승인',waitlisted:'대기자',cancelled:'운영자 취소'};
@@ -42,7 +43,7 @@ async function render(redirectAdmin=false){
  root.querySelectorAll('[name=activity]').forEach(e=>{e.checked=activities.includes(e.value)||pending.includes(e.value)});
  const items=Array.isArray(r.data.items)?r.data.items:[];
  news.innerHTML=items.length?items.map(n=>'<article class="n40-news"><h3>'+escapeHtml(n.title)+'</h3><p>'+escapeHtml(n.body)+'</p><p>'+escapeHtml(n.meet_at?new Date(n.meet_at).toLocaleString('ko-KR',{timeZone:'Asia/Seoul'}):'일정 조율 중')+' · '+escapeHtml(n.meet_place||'장소 조율 중')+'</p><small>참가 확정 아님</small></article>').join(''):'<p>아직 새 일정 소식이 없어요.</p>';
- if(pending.length)show('관심을 남긴 활동을 불러왔어요. 선택 내용을 확인하고 소식 받기를 저장하세요.');
+ if(pending.length){root.querySelector('.n95-account-settings').open=true;show('관심을 남긴 활동을 불러왔어요. 선택 내용을 확인하고 소식 받기를 저장하세요.');}
 }
 root.addEventListener('click',async e=>{
  const b=e.target.closest('button');if(!b)return;

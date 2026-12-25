@@ -73,6 +73,11 @@ export function mountOperations({getToken,notify}){
   const target=$('[data-n22-panel="'+id+'"]',root);
   target?.scrollIntoView({behavior:'auto',block:'start'});
  }
+ function openEditor(key){
+  const drawer=$('#n95-'+key+'-editor');if(drawer){drawer.open=true;editorLabel(key);}
+ }
+ function editorLabel(key){const drawer=$('#n95-'+key+'-editor'),form=$('#n22-'+key+'-form');if(drawer&&form){const noun={course:'코스',meetup:'모임',revenue:'수익 계획'}[key];drawer.querySelector('summary span').textContent=form.elements.id.value?noun+' 수정':'새 '+noun+' 작성';}}
+ function closeEditors(){for(const d of $$('.n95-editor-drawer',root))d.open=false;}
  function metric(label,value,tip){
   return '<div class="n22-metric"><span>'+escapeHtml(label)+'</span><strong>'+escapeHtml(String(value))+'</strong>'+
    '<small>'+escapeHtml(tip)+'</small></div>';
@@ -140,7 +145,7 @@ export function mountOperations({getToken,notify}){
   const toggle=r.data.open===true;
   panel.innerHTML='<h3>'+escapeHtml(m.title)+' · 참가 신청 관리</h3>'+
    '<p>신청 대기 '+rows.filter(x=>x.status==='pending').length+'건 · 승인 '+approved+'/'+capacity+' · 대기자 '+rows.filter(x=>x.status==='waitlisted').length+'건 · 취소 '+rows.filter(x=>x.status==='cancelled').length+'건</p>'+
-   '<p>기기 단위 신청입니다. 실제 신원이나 참석 여부가 확인된 것은 아닙니다.</p>'+
+   '<p>계정별 신청 내역입니다. 승인 상태와 실제 참석 여부는 다릅니다.</p>'+
    '<div class="n22-action-row"><button type="button" data-n25-toggle="'+(toggle?'close':'open')+'" '+(!toggle&&!active?'disabled':'')+'>'+(toggle?'신청 접수 마감':'무료 모집 시작')+'</button><button type="button" data-n25-reload>새로고침</button></div>'+
    (!active&&!toggle?'<p>모집하려면 모임을 공개하고 90일 이내 미래 일정과 집결지를 입력하세요.</p>':'')+
    '<p role="status" data-n25-admin-message></p>'+
@@ -148,7 +153,7 @@ export function mountOperations({getToken,notify}){
     (a.status==='cancelled'?'':'<div class="n22-item-actions">'+
       (canDecide&&a.status!=='approved'&&approved<capacity?'<button type="button" data-n25-decision="approved" data-n25-id="'+Number(a.id)+'">승인</button>':'')+
       (canDecide&&a.status!=='waitlisted'?'<button type="button" data-n25-decision="waitlisted" data-n25-id="'+Number(a.id)+'">대기</button>':'')+
-      '<button type="button" data-n25-decision="cancelled" data-n25-id="'+Number(a.id)+'">취소</button></div>')+'</article>').join(''):'<p>아직 신청한 기기가 없습니다.</p>');
+      '<button type="button" data-n25-decision="cancelled" data-n25-id="'+Number(a.id)+'">취소</button></div>')+'</article>').join(''):'<p>아직 참가 신청이 없습니다.</p>');
  }
  function renderMeetups(){
   $('#n22-meetup-list').innerHTML=data.meetups.length?data.meetups.map(m=>{
@@ -161,7 +166,7 @@ export function mountOperations({getToken,notify}){
     '<p>'+escapeHtml(safeDate(m.meet_at))+' · 희망 '+Number(m.preferred_size)+'명'+
     (course?' · '+escapeHtml(course.title):'')+'</p><p><strong>'+escapeHtml(interestText)+'</strong></p></div>'+
     '<div class="n22-item-actions"><button type="button" data-n22-edit-meetup="'+Number(m.id)+'">수정</button>'+
-    '<button type="button" data-n22-notice-meetup="'+Number(m.id)+'">해당 관심자 공지</button><button type="button" data-n25-manage="'+Number(m.id)+'">참가 신청 관리</button></div></article>';
+    '<button type="button" data-n22-notice-meetup="'+Number(m.id)+'">활동별 공지 작성</button><button type="button" data-n25-manage="'+Number(m.id)+'">참가 신청 관리</button></div></article>';
   }).join(''):listEmpty('아직 준비 중인 동행 모임이 없어요.');
  }
  function renderPricing(){
@@ -240,15 +245,15 @@ export function mountOperations({getToken,notify}){
  }
  function clearCourse(){
   courseForm.reset();courseForm.elements.id.value='';selectedPlaceIds=[];search.value='';externalRevision++;lookupRevision++;lookupRows=[];externalSource='manual';$('#n44-results').replaceChildren();$('#n44-status').textContent='';$('#n44-source').textContent='';$('#n44-search').disabled=false;$('#n43-external').open=false;$('#n43-status').textContent=externalReady?'':'외부 장소 서버 연결을 확인해 주세요.';
-  renderPicked();renderSearch();info(courseStatus,'새 코스를 작성할 수 있어요.');
+  renderPicked();renderSearch();editorLabel('course');info(courseStatus,'새 코스를 작성할 수 있어요.');
  }
  function clearMeetup(){
   meetupForm.reset();meetupForm.elements.id.value='';
-  renderCourses();info(meetupStatus,'새 동행 모임을 작성할 수 있어요.');
+  renderCourses();editorLabel('meetup');info(meetupStatus,'새 동행 모임을 작성할 수 있어요.');
  }
  function clearRevenue(){
   revenueForm.reset();revenueForm.elements.id.value='';
-  renderRevenuePreview();info(revenueStatus,'새 수익 가정을 작성할 수 있어요.');
+  renderRevenuePreview();editorLabel('revenue');info(revenueStatus,'새 수익 가정을 작성할 수 있어요.');
  }
  function editCourse(id){
   const c=data.courses.find(x=>Number(x.id)===id);
@@ -259,7 +264,7 @@ export function mountOperations({getToken,notify}){
   f.publish.checked=c.status==='published';
   selectedPlaceIds=cleanCoursePlaceIds(c.place_ids,new Set(Array.isArray(c.place_ids)?c.place_ids:[]));
   renderPicked();info(courseStatus,'수정할 내용을 확인한 뒤 저장해 주세요.');
-  courseForm.scrollIntoView({block:'start'});
+  openEditor('course');courseForm.scrollIntoView({block:'start'});
  }
  function editMeetup(id){
   const m=data.meetups.find(x=>Number(x.id)===id);
@@ -271,7 +276,7 @@ export function mountOperations({getToken,notify}){
   renderCourses();
   f.course_id.value=m.course_id?String(m.course_id):'';
   info(meetupStatus,'이 모임의 진행 단계와 일정을 수정할 수 있어요.');
-  meetupForm.scrollIntoView({block:'start'});
+  openEditor('meetup');meetupForm.scrollIntoView({block:'start'});
  }
  function editRevenue(id){
   const p=data.pricing.find(x=>Number(x.id)===id);
@@ -282,7 +287,7 @@ export function mountOperations({getToken,notify}){
                      'paid_conversion_pct','cost_per_meeting_krw','note'])f[key].value=p[key]??'';
   renderRevenuePreview();
   info(revenueStatus,'수치 수정 후 저장하면 가정이 갱신됩니다.');
-  revenueForm.scrollIntoView({block:'start'});
+  openEditor('revenue');revenueForm.scrollIntoView({block:'start'});
  }
  function prepNotice(id){
   const m=data.meetups.find(x=>Number(x.id)===id);
@@ -312,7 +317,7 @@ export function mountOperations({getToken,notify}){
   f.description.value=p.name+'을(를) 중심으로 함께 시간을 보내는 동행 코스입니다. 세부 일정과 이용 조건은 운영자가 확인 후 안내합니다.';
   selectedPlaceIds=[draft.placeId];renderPicked();renderSearch();
   info(courseStatus,'관심 장소와 소개 초안을 넣었습니다. 운영시간·세부 일정 등을 확인하고 수정한 뒤 저장해 주세요.');
-  courseForm.scrollIntoView({block:'start'});f.description.focus({preventScroll:true});
+  openEditor('course');courseForm.scrollIntoView({block:'start'});f.description.focus({preventScroll:true});
  }
  function prepareCourseMeetup(id){
   if(!getToken())return;
@@ -321,7 +326,7 @@ export function mountOperations({getToken,notify}){
   tab('meetups');clearMeetup();const f=meetupForm.elements;
   f.title.value=c.title;f.activity.value=c.activity;renderCourses();f.course_id.value=String(c.id);f.intro.value=c.description;f.stage.value='draft';
   info(meetupStatus,'코스와 소개를 불러왔습니다. 일정·집결지·정원을 확인하고 비공개 초안으로 저장하세요.');
-  meetupForm.scrollIntoView({block:'start'});f.meet_at.focus({preventScroll:true});
+  openEditor('meetup');meetupForm.scrollIntoView({block:'start'});f.meet_at.focus({preventScroll:true});
  }
  root.addEventListener('click',async event=>{
   const demand=event.target.closest('[data-n39-demand-place]');if(demand){prepareDemandCourse(demand.dataset.n39DemandPlace);return;}
@@ -333,7 +338,7 @@ export function mountOperations({getToken,notify}){
   const reload=event.target.closest('[data-n25-reload]');
   if(manage||toggle||decide||reload){
    const token=getToken();if(!token||partyBusy)return;
-   if(manage||reload){await showParty(manage?Number(manage.dataset.n25Manage):partyId);return;}
+   if(manage||reload){await showParty(manage?Number(manage.dataset.n25Manage):partyId);if(getToken()===token)$('#n25-party-panel')?.scrollIntoView({block:'start'});return;}
    if(!partyId)return;
    const id=partyId,action=toggle?toggle.dataset.n25Toggle:decide.dataset.n25Decision;
    if(!confirm(toggle?(action==='open'?'무료 모임 모집을 시작할까요? 성인 신청자 안전 안내, 운영자 현장 진행 및 취소 방법을 확인했습니다.':'새로운 신청 접수를 마감할까요? 기존 승인·대기 신청은 유지됩니다.'):'이 신청을 '+partyStatus[action]+' 처리할까요?'))return;
@@ -349,7 +354,7 @@ export function mountOperations({getToken,notify}){
   }
   if(event.target.closest('[data-n42-notice]')){tab('meetups');const drawer=$('#n22-notice-drawer');drawer.open=true;drawer.scrollIntoView({block:'start'});return;}
   const go=event.target.closest('[data-n22-tab],[data-n22-go]');
-  if(go){tab(go.dataset.n22Tab||go.dataset.n22Go);return;}
+  if(go){const target=go.dataset.n22Tab||go.dataset.n22Go;tab(target);if(go.hasAttribute('data-n22-go')&&target!=='overview'){const key={courses:'course',meetups:'meetup',revenue:'revenue'}[target];if(key){openEditor(key);$('#n95-'+key+'-editor')?.scrollIntoView({block:'start'});}}return;}
   const generated=event.target.closest('[data-n44-link]');if(generated){const link=generatedMapLink($('#n43-name').value,$('#n43-address').value,generated.dataset.n44Link);if(link){$('#n43-url').value=link;$('#n43-verified').checked=false;$('#n43-status').textContent='지도 검색 링크를 만들었습니다. 실제 장소를 확인하세요.';}return;}
   if(event.target.closest('#n44-search')){
    const token=getToken(),q=($('#n44-query').value||search.value).trim();if(!token)return;
@@ -424,7 +429,7 @@ export function mountOperations({getToken,notify}){
   }
   const savedId=Number(result.data);
   if(!Number.isSafeInteger(savedId)||savedId<=0){info(status,'저장 결과 ID를 확인할 수 없습니다. 목록을 새로고침해 중복 저장을 피하세요.',true);return;}
-  form.elements.id.value=String(savedId);
+  form.elements.id.value=String(savedId);editorLabel(form===courseForm?'course':form===meetupForm?'meetup':'revenue');
   info(status,successMessage+' 다시 저장하면 같은 항목을 수정합니다.');
   await load();
  }
@@ -474,6 +479,6 @@ export function mountOperations({getToken,notify}){
    $('#n22-course-list').replaceChildren();
    $('#n22-meetup-list').replaceChildren();
    $('#n22-revenue-list').replaceChildren();
-   tab('overview');clearCourse();clearMeetup();clearRevenue();
+   tab('overview');clearCourse();clearMeetup();clearRevenue();closeEditors();
  }};
 }

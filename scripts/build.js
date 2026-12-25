@@ -20,6 +20,13 @@ for (const [canonical,versioned] of [
     .replace(/v16-together\.js\?[^']+'/g,"v16-together-v94.js'")
     .replace(/v21-popular-first\.js\?[^']+'/g,"v21-popular-first-v94.js'"));
 }
+// V95 is scoped to the account, community and operations pages; home stays V94.
+for(const file of ['v40-account-auth','v40-account-page','v45-community','v19-admin','v22-operations-admin']){
+  const source=await readFile(resolve(output,'assets',file+'.js'),'utf8');
+  await writeFile(resolve(output,'assets',file+'-v95.js'),source
+    .replace(/v40-account-auth\.js(?:\?[^']+)?'/g,"v40-account-auth-v95.js'")
+    .replace(/v22-operations-admin\.js(?:\?[^']+)?'/g,"v22-operations-admin-v95.js'"));
+}
 const headersPath = resolve(root, 'dist', '_headers');
 const headers = await readFile(headersPath, 'utf8');
 await writeFile(headersPath, headers.replace("img-src 'self' https:;", "img-src 'self' https: data:;").replace('  Referrer-Policy:', '  Cache-Control: no-cache, must-revalidate\n  Referrer-Policy:'));
