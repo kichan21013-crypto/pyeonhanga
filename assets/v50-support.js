@@ -19,7 +19,7 @@ export function mountSupport(root,getToken,admin=false){
   const r=await companionRpc('nagachi_support_request',{p_action:admin?'queue':'mine'},t);
   if(n!==seq||getToken()!==t)return;
   if(!r.ok||!Array.isArray(r.data)){say('문의 서버를 사용할 수 없습니다. 접수된 것으로 처리되지 않습니다. 잠시 후 다시 시도해 주세요.');return}
-  say('문의 연결됨');
+  say('');
   const items=r.data.filter(x=>Number.isSafeInteger(Number(x.id))&&Object.hasOwn(labels,x.kind)&&Object.hasOwn(states,x.state));
   content.innerHTML=(admin?'':'<form data-support-create><label>요청 유형<select name="kind">'+Object.entries(labels).map(([k,v])=>'<option value="'+k+'">'+e(v)+'</option>').join('')+'</select></label><label>내용 (선택, 500자 이내)<textarea name="body" maxlength="500"></textarea></label><p>계정 ID, 요청 유형·내용·답변·처리 시각이 비공개로 저장됩니다. 실제 보관·파기 기준은 공개 전 확정합니다.</p><label><input type="checkbox" name="confirm" required> 문의 처리를 위한 정보 이용에 동의합니다.</label><button type="submit">요청 접수</button></form>')+
   (items.length?items.map(x=>'<article><h3>#'+Number(x.id)+' · '+e(labels[x.kind])+'</h3><p>'+e(states[x.state])+' · '+e(date(x.created_at))+'</p>'+(admin?'<p>계정 ID: <code>'+e(String(x.user_id||''))+'</code></p>':'')+'<p>'+e(x.body||'')+'</p>'+(x.reply?'<p>운영자 답변: '+e(x.reply)+'</p>':'')+(admin?'<form data-support-reply="'+Number(x.id)+'"><label>상태<select name="state"><option value="reviewing">검토 중</option><option value="answered">답변 등록</option></select></label><label>답변<textarea name="reply" required minlength="2" maxlength="800"></textarea></label><button type="submit">답변 저장</button></form>':'')+'</article>').join(''):'<p>접수된 요청이 없습니다.</p>');
@@ -32,7 +32,7 @@ export function mountSupport(root,getToken,admin=false){
   const data=new FormData(f),create=f.hasAttribute('data-support-create');
   if(create&&admin||!create&&!admin)return;
   if(create&&data.get('kind')==='withdraw'&&!confirm('회원 탈퇴 요청을 접수할까요? 즉시 계정이 삭제되는 것은 아닙니다. 처리 결과는 운영자가 별도로 안내합니다.'))return;
-  const args=create?{p_action:'create',p_kind:data.get('kind'),p_body:data.get('body')}:{p_action:'reply',p_id:Number(f.dataset.supportReply),p_state:data.get('state'),p_reply:data.get('reply')};
+  const args=create?{p_action:'create',p_kind:data.get('kind'),p_body:data.get('body'),p_consent:data.get('confirm')==='on'}:{p_action:'reply',p_id:Number(f.dataset.supportReply),p_state:data.get('state'),p_reply:data.get('reply')};
   busy=true;const b=f.querySelector('[type=submit]');b.disabled=true;
   const r=await companionRpc('nagachi_support_request',args,t);
   if(n!==seq||getToken()!==t){busy=false;return}

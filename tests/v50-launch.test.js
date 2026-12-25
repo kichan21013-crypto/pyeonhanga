@@ -38,7 +38,7 @@ test('v50 support draft is private, authenticated and not confused with actual a
  assert.match(a,/id="n50-support"/);assert.match(admin,/id="n50-admin-support"/);
  assert.match(sql,/enable row level security/);assert.match(sql,/r.user_id=u/);assert.match(sql,/auth.sessions/);assert.match(sql,/nagachi_companion_admins/);
  assert.match(sql,/security invoker/);assert.doesNotMatch(sql,/delete from auth.users/i);
- assert.match(sql,/grant execute on function public.nagachi_support_request\(text,text,text,bigint,text,text\) to authenticated/);
+ assert.match(sql,/grant execute on function public.nagachi_support_request\(text,text,text,bigint,text,text,boolean\) to authenticated/);
  assert.match(js,/접수된 것으로 처리되지 않습니다/);assert.match(js,/즉시 계정이 삭제되는 것은 아닙니다/);
  assert.match(js,/e\(x.body/);assert.match(js,/e\(x.reply/);
 });
@@ -49,3 +49,4 @@ test('v50 support modules parse and clear private data on session change',async(
  const support=await read('assets/v50-support.js'),account=await read('assets/v40-account-page.js'),admin=await read('assets/v19-admin.js');
  assert.match(support,/n!==seq\|\|getToken\(\)!==t/);assert.match(support,/content\.replaceChildren\(\)/);assert.match(account,/support\.reset\(\)/);assert.match(admin,/operations\.reset\(\);support\.reset\(\)/);
 });
+
