@@ -5,8 +5,8 @@ import {accountToken,signOutAccount} from './v40-account-auth.js?v=20261124-v41'
  */
 import { GROUP_ACTIVITIES,authenticateCompanionAdmin,companionRpc } from './v19-companion-service.js';
 import { escapeHtml } from '../ui.js';
-import {mountSupport} from './v50-support.js';
-import { mountOperations } from './v22-operations-admin.js?v=20261125-v44';
+import {mountSupport} from './v50-support.js?v=89';
+import { mountOperations } from './v22-operations-admin.js?v=20261125-v44&ui=v89';
 const $=s=>document.querySelector(s);
 const labels=Object.fromEntries(GROUP_ACTIVITIES.map(x=>[x.id,x.label]));
 let jwt=null;
@@ -23,7 +23,7 @@ function clearSession(){
  login.reset();
 }
 const number=(rows,key,id,field)=>Array.isArray(rows)?
-  (rows.find(r=>r[key]===id)?.[field]??0):0;
+  (rows.find(r=>r[key]===id)?.[field]??0):null;
 function dateText(iso){
   if(!iso)return '미정';
   const d=new Date(iso);
@@ -52,8 +52,8 @@ async function dashboard(){
    const recipients=number(data.subscribers,'activity',item.id,'devices');
    const accounts=members.ok?number(members.data,'activity',item.id,'accounts'):null;
    return '<article class="n19-admin-metric"><span>'+escapeHtml(item.label)+'</span>' +
-    '<strong>'+interest+'개 기기</strong><small>동의한 익명 기기 기준, 참가 확정 아님</small>' +
-    '<p>계정 수신자 <b>'+(accounts===null?'연결 확인 필요':escapeHtml(String(accounts))+'명')+'</b></p><p>기존 기기 구독 <b>'+recipients+'개</b></p></article>';
+    '<strong>'+(interest===null?'확인 불가':interest+'개 기기')+'</strong><small>동의한 익명 기기 기준, 참가 확정 아님</small>' +
+    '<p>계정 수신자 <b>'+(accounts===null?'연결 확인 필요':escapeHtml(String(accounts))+'명')+'</b></p><p>기존 기기 구독 <b>'+(recipients===null?'확인 불가':recipients+'개')+'</b></p></article>';
  }).join('');
  const list=$('#n19-admin-notices');
  list.innerHTML=Array.isArray(data.notices)&&data.notices.length?
@@ -65,7 +65,7 @@ async function dashboard(){
    '<p class="n19-empty-state">아직 작성한 모임 공지가 없습니다.</p>';
  const form=$('#n19-admin-notice-form');
  form._notices=data.notices||[];
- msg('운영자 로그인이 확인되었습니다. 코스·모임·수익 계획을 관리할 수 있습니다.');
+ msg('');
  await Promise.all([operations.load(),support.load()]);
 }
 login.addEventListener('submit',async event=>{

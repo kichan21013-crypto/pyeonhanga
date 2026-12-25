@@ -3,7 +3,7 @@
  * No private credentials, no stored passwords and no real transactions.
  */
 import { companionRpc } from './v19-companion-service.js';
-import { mountBusinessDashboard } from './v26-business-dashboard.js?v=20261125-v42';
+import { mountBusinessDashboard } from './v26-business-dashboard.js?v=20261125-v42&ui=v89';
 import { escapeHtml } from '../ui.js';
 import {mapLink,externalPlace,isExternalId} from './v43-external-places.js?v=20261125-v44';
 import {generatedMapLink,lookupPlaces} from './v44-place-search.js';
@@ -196,7 +196,7 @@ export function mountOperations({getToken,notify}){
   const request=++requestId;
   void business.load();void ownerSummary.load();
   const status=$('#n22-load-status');
-  status.textContent='운영 자료를 불러오고 있어요.';
+  status.dataset.error='false';status.textContent='운영 자료를 불러오고 있어요.';
   const [result,interestResult,externalResult]=await Promise.all([
    companionRpc('nagachi_admin_operations',{},jwt),
    companionRpc('nagachi_admin_meetup_interest_counts',{},jwt),companionRpc('nagachi_admin_external_places_v44',{},jwt)
@@ -218,7 +218,7 @@ export function mountOperations({getToken,notify}){
    meetups:Array.isArray(body.meetups)?body.meetups:[],
    pricing:Array.isArray(body.pricing)?body.pricing:[]
   };
-  status.textContent='운영 자료를 불러왔습니다. 각 메뉴에서 새 코스나 모임을 만들 수 있습니다.';
+  status.textContent='';
   status.dataset.error='false';
   renderMetrics();renderCourses();renderMeetups();renderPricing();
   renderPicked();renderSearch();

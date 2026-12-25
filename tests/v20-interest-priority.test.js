@@ -14,7 +14,7 @@ test('v20은 실제 HTML/JS에 설문보다 중요한 동행 관심 등록 UI를
  ]);
  assert.match(app,/class="n20-core-reason"/);
  assert.match(app,/선택한 동행/);
- assert.match(app,/연령대와 활동을 확인해 주세요/);
+ assert.match(app,/등록할 관심 활동/);
  assert.match(app,/n20-interest-summary/);
  assert.match(app,/n20-interest-people/);
  assert.match(app,/fetchPublicInterestCounts\(\)/);
@@ -22,7 +22,7 @@ test('v20은 실제 HTML/JS에 설문보다 중요한 동행 관심 등록 UI를
  assert.match(app,/참가 확정 아님/);
  assert.match(app,/class="n20-action-dock"/);
  assert.match(app,/n20-submit-interest/);
- assert.match(app,/♡ 이 동행에 관심 있어요/);
+ assert.match(app,/♡ 관심 등록하기/);
  assert.match(css,/position:sticky/);
  assert.match(css,/\.n20-interest-dialog \.n20-submit-interest/);
  assert.match(css,/\.n20-save-status\[data-state='error'\]/);
@@ -30,12 +30,12 @@ test('v20은 실제 HTML/JS에 설문보다 중요한 동행 관심 등록 UI를
  assert.match(home,/v12-direct-home\.js\?v=20261207-v50/);
 });
 
-test('비용 옵션은 접히고 기본 미응답으로 유지하며 서버에 선택한 값만 보낸다',async()=>{
+test('서비스비 설문은 고객 흐름에서 제거하고 기존 API에는 미응답만 보낸다',async()=>{
  const app=await read('app.js');
- assert.match(app,/<details class="n20-optional-fee"/);
- assert.match(app,/v==='아직 모르겠음'/);
- assert.match(app,/선택하지 않으면 “아직 모르겠음”으로 기록/);
- assert.match(app,/radio\('willingness','서비스비에 대한 생각'/);
+ assert.doesNotMatch(app,/<details class="n20-optional-fee"/);
+ assert.match(app,/values\.willingness='아직 모르겠음'/);
+ assert.doesNotMatch(app,/향후 서비스비 의견/);
+ assert.doesNotMatch(app,/radio\('willingness',/);
  assert.match(app,/form\.reportValidity\(\)/);
  assert.match(app,/!form\.elements\.consent\.checked/);
  assert.match(app,/const subscribe=values\.updates==='yes'/);
@@ -119,7 +119,7 @@ test('v20 빌드와 브라우저 실사 검증은 문법 오류 없는 캐시 �
  const smoke=await read('tests/browser-smoke.mjs');
  assert.match(build,/CLIENT_VERSION = '20261125-v44'/);
  assert.match(core,/20261125-v44/);
- assert.match(smoke,/\.n20-optional-fee summary/);
+ assert.doesNotMatch(smoke,/\.n20-optional-fee summary/);
  assert.match(smoke,/\.n20-save-status\[data-state=error\]/);
  const files=['analytics.js','app.js','scripts/build.js'];
  for(const p of files){
@@ -127,3 +127,4 @@ test('v20 빌드와 브라우저 실사 검증은 문법 오류 없는 캐시 �
   assert.equal(syntax.status,0,p+': '+syntax.stderr);
  }
 });
+

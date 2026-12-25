@@ -12,13 +12,13 @@ export function mountSupport(root,getToken,admin=false){
  root.innerHTML=supportMarkup(admin);
  const status=root.querySelector('[data-support-status]'),content=root.querySelector('[data-support-content]');
  const say=s=>{status.textContent=s};
- function reset(){seq++;busy=false;content.replaceChildren();say('로그인 후 확인할 수 있습니다.')}
+ function reset(){seq++;busy=false;content.replaceChildren();say('문의 내역은 로그인 후 확인할 수 있어요.')}
  async function load(){
   const t=getToken(),n=++seq;if(!t){reset();return}
   content.replaceChildren();say('연결 확인 중');
   const r=await companionRpc('nagachi_support_request',{p_action:admin?'queue':'mine'},t);
   if(n!==seq||getToken()!==t)return;
-  if(!r.ok||!Array.isArray(r.data)){say('문의 서버를 사용할 수 없습니다. 접수된 것으로 처리되지 않습니다. 제한 테스트 이용자는 안내한 운영자에게 직접 연락해 주세요.');return}
+  if(!r.ok||!Array.isArray(r.data)){say('문의 서버를 사용할 수 없습니다. 접수된 것으로 처리되지 않습니다. 잠시 후 다시 시도해 주세요.');return}
   say('문의 연결됨');
   const items=r.data.filter(x=>Number.isSafeInteger(Number(x.id))&&Object.hasOwn(labels,x.kind)&&Object.hasOwn(states,x.state));
   content.innerHTML=(admin?'':'<form data-support-create><label>요청 유형<select name="kind">'+Object.entries(labels).map(([k,v])=>'<option value="'+k+'">'+e(v)+'</option>').join('')+'</select></label><label>내용 (선택, 500자 이내)<textarea name="body" maxlength="500"></textarea></label><p>계정 ID, 요청 유형·내용·답변·처리 시각이 비공개로 저장됩니다. 실제 보관·파기 기준은 공개 전 확정합니다.</p><label><input type="checkbox" name="confirm" required> 문의 처리를 위한 정보 이용에 동의합니다.</label><button type="submit">요청 접수</button></form>')+

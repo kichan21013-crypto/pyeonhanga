@@ -13,7 +13,7 @@ import { TOGETHER_REGIONS, MEAL_TAGS } from './v16-together-model.js';
 import { setupTogetherJourney } from './v16-together.js?v=20261127-v49&ui=v85';
 import { setupGroupExperience } from './v19-group-ui.js?v=20261125-v44&ui=v85';
 import { setupPopularFirst } from './v21-popular-first.js?v=20261126-v48&ui=v85';
-import { setupPublicPrograms } from './v22-public-programs.js?v=20261207-v50&ui=v85';
+import { setupPublicPrograms } from './v22-public-programs.js?v=20261207-v50&ui=v89';
 
 // Ordinary home entry starts at the top; preserve explicit detail/companion deep links.
 const deepLink=()=>location.hash.startsWith('#n22-')||new URLSearchParams(location.search).has('together')||['#n16-invites-title','#n16-invites','#n21-popular','#n12-results','#rhythm-results','#n14-place-browse'].includes(location.hash);
@@ -199,12 +199,13 @@ function setupHome() {
 
   const home = document.createElement('section');
   home.className = 'n12-home';
+  home.dataset.release = 'v89';
   // 동행이 첫 번째 경험입니다. 장소 탐색은 동행 의향을 구체화하는 보조 수단입니다.
   const quickCategories=[['eat','맛집'],['outing','나들이'],['travel','여행'],['hike','산행']].map(([id,label])=>
     '<button type="button" class="n28-quick-category" data-v16-invite="'+id+'" aria-pressed="false"><img src="/assets/v71/'+id+'.webp" width="240" height="240" alt="" decoding="async"><span>'+label+'</span></button>'
   ).join('');
   home.innerHTML =
-    '<section class="n51-hero" aria-labelledby="n16-home-title"><div class="n56-hero-copy"><span class="host-kicker">나가치가 준비하는 소모임</span><h1 id="n16-home-title">가고 싶은 곳, 함께할 사람.</h1><p class="n48-intro"><strong>나가치가 취향이 맞는 사람들의 소모임을 직접 준비해요.</strong></p></div><div class="n52-hero-visual"><img src="/assets/v60/hero.webp" width="1080" height="360" alt="" fetchpriority="high" decoding="async"><small class="n52-image-credit sr-only">AI 제작 일러스트</small></div></section>' +
+    '<section class="n51-hero" aria-labelledby="n16-home-title"><div class="n56-hero-copy"><span class="host-kicker">나가치가 준비하는 소모임</span><h1 id="n16-home-title">가고 싶은 곳, 함께할 사람.</h1><p class="n48-intro"><strong>나가치가 취향이 맞는 사람들의 소모임을 직접 준비해요.</strong></p></div><div class="n52-hero-visual"><img src="/assets/v60/hero.webp" width="1080" height="360" alt="" fetchpriority="high" decoding="async"><small class="n52-image-credit sr-only">나가치 브랜드 일러스트</small></div></section>' +
     '<a class="n16-hero-cta n35-recommend-link n51-recommend" href="#n21-popular"><img class="n56-feature-art" src="/assets/v59/together.webp" width="48" height="48" alt=""><b data-n30-hero-label>추천 동행 보기</b>' + productIcon('people') + '</a>' +
     '<a class="n49-program-link" href="#n22-public-programs"><img class="n56-feature-art" src="/assets/v59/calendar.webp" width="48" height="48" alt=""><span class="program-copy"><strong>나가치 모임</strong><small data-program-preview>주최 모임 보기</small></span>'+productIcon('calendar')+'</a>' +
     '<section class="n16-invites-section n29-discover" aria-labelledby="n16-invites-title">'+
@@ -240,11 +241,9 @@ function setupHome() {
     '<details class="n16-value n29-service-guide"><summary id="n16-value-title">나가치 이용 안내 <span aria-hidden="true">+</span></summary>' +
     '<div class="n16-value-grid"><div><img class="n56-guide-art" src="/assets/v59/map.webp" width="48" height="48" alt=""><strong>좋은 곳 고르기</strong><p>실제 장소 정보를 바탕으로 코스를 제안해요.</p></div>' +
     '<div><img class="n56-guide-art" src="/assets/v59/together.webp" width="48" height="48" alt=""><strong>취향 맞는 사람</strong><p>비슷한 관심사의 동행 구성을 준비해요.</p></div>' +
-    '<div><img class="n56-guide-art" src="/assets/v59/calendar.webp" width="48" height="48" alt=""><strong>함께할 하루</strong><p>만남의 방식과 일정 조율을 도와줄 계획이에요.</p></div></div>' +
-    '<p>향후 수익모델은 <strong>코스 제안과 동행 구성·일정 조율 서비스비</strong>입니다. ' +
-    '식비·교통비·입장료 등은 각자 현장에서 직접 결제하는 방향을 검토하고 있어요. ' +
-    '현재는 무료 수요 검증을 진행하며 유료 모집·차량 연결은 제공하지 않습니다.</p></details>' +
-    '<section class="n45-community-entry"><a href="/community.html"><img class="n56-community-art" src="/assets/v59/community.webp" width="56" height="56" alt=""><div><strong>나가치 이야기 · 자유게시판</strong><span>일상 자랑, 나들이, 맛집 후기를 나눠요.</span></div><span class="n46-entry-arrow" aria-hidden="true">›</span></a></section><div class="n33-utility-links"><a href="/companion.html">동행 이용 방법</a><a href="/privacy.html">개인정보 안내</a><a href="/safety.html">안전수칙</a><a href="/account.html#n50-interests">내 관심 동행</a><span class="n34-version">v88</span></div>' +
+    '<div><img class="n56-guide-art" src="/assets/v59/calendar.webp" width="48" height="48" alt=""><strong>함께할 하루</strong><p>공개된 모임의 일정과 참여 방법을 확인해요.</p></div></div>' +
+    '<p>관심 등록은 무료입니다. 실제 일정과 식비·교통비·입장료는 모집 안내에서 확인해 주세요. 유료 모집·차량 연결은 제공하지 않습니다.</p></details>' +
+    '<section class="n45-community-entry"><a href="/community.html"><img class="n56-community-art" src="/assets/v59/community.webp" width="56" height="56" alt=""><div><strong>나가치 이야기 · 자유게시판</strong><span>일상 자랑, 나들이, 맛집 후기를 나눠요.</span></div><span class="n46-entry-arrow" aria-hidden="true">›</span></a></section><div class="n33-utility-links"><a href="/companion.html">동행 이용 방법</a><a href="/privacy.html">개인정보 안내</a><a href="/safety.html">안전수칙</a><a href="/account.html#n50-interests">내 관심 동행</a></div>' +
     '<details class="n15-place-drawer" id="n14-place-browse"><summary>'+productIcon('search')+'<span class="n51-search-label">가고 싶은 곳 검색</span><span class="n51-search-hint">장소명·활동</span></summary>' +
     '<div class="n15-place-content"><form id="n12-search" role="search" class="n12-search">' + svg('search') +
     '<label for="n12-query" class="sr-only">장소 이름이나 원하는 활동 검색</label>' +
@@ -365,10 +364,26 @@ function setupHome() {
   nav.setAttribute('aria-label','하단 메뉴');
   nav.innerHTML = '<button type="button" data-n12-home class="is-active">' + productIcon('home') + '<span>홈</span></button>' +
     '<button type="button" data-n12-recommend>' + productIcon('search') + '<span>장소 찾기</span></button>' +
-    '<a class="n13-nav-companion" href="/companion.html">' + productIcon('people') + '<span>이용 안내</span></a>' +
+    '<button type="button" data-n12-programs>' + productIcon('calendar') + '<span>모임</span></button>' +
     '<a href="/community.html">' + productIcon('board') + '<span>게시판</span></a>' +
     '<a href="/saved.html">' + productIcon('heart') + '<span>저장</span></a>';
   document.body.append(nav);
+  const setNav=name=>['home','recommend','programs'].forEach(key=>{
+    const button=nav.querySelector('[data-n12-'+key+']');
+    button.classList.toggle('is-active',key===name);
+    if(key===name)button.setAttribute('aria-current','page');else button.removeAttribute('aria-current');
+  });
+  setNav(location.hash.startsWith('#n22-')?'programs':location.hash.startsWith('#n16-')?'recommend':'home');
+  if(location.hash==='#n22-public-programs')requestAnimationFrame(()=>shortcuts.scrollIntoView({block:'start'}));
+  nav.querySelector('[data-n12-programs]').addEventListener('click',()=>{
+    switchList(1);setNav('programs');
+    history.replaceState(history.state,'','#n22-public-programs');
+    const offset=(document.querySelector('.site-header')?.getBoundingClientRect().height||0)+10;
+    window.scrollTo({top:Math.max(0,window.scrollY+shortcuts.getBoundingClientRect().top-offset),behavior:reduceMotion()?'auto':'smooth'});
+  });
+  home.addEventListener('show-programs',()=>setNav('programs'));
+  tabs.forEach((tab,i)=>tab.addEventListener('click',()=>setNav(i===1?'programs':'home')));
+  window.addEventListener('hashchange',()=>setNav(location.hash.startsWith('#n22-')?'programs':'home'));
 
   home.addEventListener('click',event => {
     const category = event.target.closest('[data-n12-category]');
@@ -400,14 +415,14 @@ function setupHome() {
   nav.querySelector('[data-n12-home]').addEventListener('click', () => {
     home.dispatchEvent(new Event('reset-journey'));
     const notice=document.querySelector("#toast");if(notice)notice.hidden=true;
-    nav.querySelector('[data-n12-home]').classList.add('is-active');
-    nav.querySelector('[data-n12-recommend]').classList.remove('is-active');
+    setNav('home');
     const url=new URL(location.href);url.hash='';url.searchParams.delete('together');history.replaceState(history.state,'',url);
     window.scrollTo({top:0,behavior:reduceMotion()?'auto':'smooth'});
   });
   nav.querySelector('[data-n12-recommend]').addEventListener('click', () => {
-    nav.querySelector('[data-n12-home]').classList.remove('is-active');
-    nav.querySelector('[data-n12-recommend]').classList.add('is-active');
+    setNav('recommend');
+    switchList(0);
+    history.replaceState(history.state,'','#n16-invites');
     scrollToInvites();
   });
   window.addEventListener('storage', () => {

@@ -92,7 +92,7 @@ test('v38 가로 원본 사진이 배너 전체에 잘림 없이 표시되고 �
  const home=await read('assets/v12-direct-home.js'),css=await read('assets/v21-popular-first.css');
  const latest=css.slice(css.indexOf('/* v38:'));
  assert.match(home,/class="n51-hero"/);
- assert.match(home,/class="n34-version">v79/);
+ assert.match(home,/home\.dataset\.release = 'v89'/);assert.doesNotMatch(home,/class="n34-version"/);
  assert.match(home,/class="n16-hero-cta n35-recommend-link n51-recommend" href="#n21-popular"/);
  assert.match(latest,/aspect-ratio:3 \/ 2!important/);
  assert.match(latest,/object-fit:contain!important;object-position:center!important/);
@@ -107,7 +107,7 @@ test('v38 가로 원본 사진이 배너 전체에 잘림 없이 표시되고 �
  assert.ok(a.length<100000,'mobile image under 100KB');
  assert.equal(createHash('sha1').update('blob '+a.length+'\0').update(a).digest('hex'),'82fc8e048cbe3863db1acb19d934e13e076d396c');
  assert.deepEqual(a,await readFile(new URL('../dist/assets/v54-group-hero.webp',import.meta.url)));
- const home=await read('assets/v12-direct-home.js');assert.match(home,/width="1080" height="360"/);assert.match(home,/AI 제작 일러스트/);
+ const home=await read('assets/v12-direct-home.js');assert.match(home,/width="1080" height="360"/);assert.match(home,/나가치 브랜드 일러스트/);
  const review=await read('dist/design-review.html');for(const f of ['v38-hero.webp','v54-group-hero.webp','nagachi-share-v54.jpg'])assert.ok(review.includes(f));
  });
 
@@ -119,3 +119,4 @@ test('여행은 식당 드라이브 태그를 제외하고 사진이 있는 명�
  assert.equal(togetherPlaceMatches({...p,category:'여행',region:'서울'},travel),false);
  assert.equal(togetherPlaceMatches({...p,category:'여행',isDemo:true},travel),false);
 });
+

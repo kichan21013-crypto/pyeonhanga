@@ -36,12 +36,12 @@ export function renderBusiness(d,catalog=[]){
   ['survey_devices','interest_records','application_records'].map((key,i)=>'<div class="n26-bar-row"><span class="n26-bar n26-bar-'+i+'" style="width:'+100*(number(x[key])||0)/max+'%"></span><small>'+fmt(x[key])+'</small></div>').join('')+'</div>').join('');
  return '<p class="n26-period">'+escapeHtml(String(d.from))+' ~ '+escapeHtml(String(d.through))+' (한국시간 · 오늘 포함)</p>'+
  renderActionQueue(d,catalog)+ '<div class="n22-metrics">'+
- kpi('동의 설문 기기',fmt(d.survey_devices),'기간 내 중복 제거 · 전체 방문자 아님')+
+ kpi('장소 관심 등록 기기',fmt(d.survey_devices),'기간 내 중복 제거 · 전체 방문자 아님')+
  kpi('모임 관심 기록',fmt(d.interest_records),'모임×기기 · 현재 유효 기록')+
  kpi('참가 신청 기록',fmt(d.application_records),'기간 내 생성 · 현재 남아 있는 기록')+
  kpi('참가 승인',fmt(d.approved),'현재 승인 상태 · 실제 참석 아님')+
  kpi('신청 대비 승인율',percent(d.approved,d.application_records),'현재 남은 신청 기록 기준')+
- kpi('유료 지불의향',number(d.valid_willingness)<10?'표본 부족':percent(d.paid_intent,d.valid_willingness),fmt(d.paid_intent)+' / '+fmt(d.valid_willingness)+'개 기기 · 실제 결제율 아님')+'</div>'+
+ kpi('장소 관심 응답',fmt(d.survey_responses),'응답 건수 · 기기 수와 별도')+'</div>'+
  '<p class="n26-note">관심·신청·설문은 서로 다른 식별 체계입니다. 같은 고객을 연결할 수 없어 관심→신청 전환율은 산출하지 않습니다. 전체 방문자 수와 코스 조회수도 수집하지 않습니다. 취소로 삭제된 기록은 집계에서 빠지므로 과거 수치가 바뀔 수 있습니다.</p>'+
  '<details class="n42-analysis-details"><summary>상세 수요 분석 열기</summary><h3>일별 수요 추이</h3><p class="n26-note">설문 기기 / 모임 관심 기록 / 참가 신청 기록 (각각 다른 단위)</p>'+
  '<div class="n26-legend"><span>● 설문</span><span>● 관심</span><span>● 신청</span></div><div class="n26-chart">'+chart+'</div>'+
@@ -52,8 +52,8 @@ export function renderBusiness(d,catalog=[]){
  '<p class="n26-note">연결된 모임의 수요 합계이며 코스 자체 조회수나 순고객 수가 아닙니다.</p>'+
  '<h3>인기 지역 · 장소 TOP 10</h3>'+table(['지역','설문 기기'],rows(d.regions).map(x=>[x.name,fmt(x.n)]))+
  table(['장소','설문 기기'],rows(d.places).map(x=>[map.get(x.place_id)||x.place_id,fmt(x.n)]))+
- '<h3>서비스비 지불의향</h3>'+table(['응답','기기','비중'],rows(d.willingness).map(x=>[x.label,fmt(x.n),percent(x.n,d.valid_willingness)]))+
- '<p class="n26-note">전체 동의 설문 '+fmt(d.survey_responses)+'건, 유효 지불의향 최신 응답 '+fmt(d.valid_willingness)+'개 기기. 설문 의향은 실제 유료 전환율이 아니므로 자동으로 수익 가정에 대입하지 않습니다.</p>'+
+ '<h3>기존 서비스비 의견 기록</h3><p class="n26-note">고객 등록 화면에서 서비스비 질문을 제거했습니다. 미응답 호환값이 포함되어 현재 지불의향 지표로 사용하지 않습니다. 실제 결제율 아님.</p>'+table(['응답','기기','비중'],rows(d.willingness).map(x=>[x.label,fmt(x.n),percent(x.n,d.valid_willingness)]))+
+ '<p class="n26-note">전체 동의 설문 '+fmt(d.survey_responses)+'건, 기존 형식의 최신 응답 '+fmt(d.valid_willingness)+'개 기기. 현재 지불의향으로 해석하지 않으며 수익 가정에 자동 대입하지 않습니다.</p>'+
  '<h3>승인 수요 기반 서비스비 가정</h3>'+
  '<div class="n26-controls" data-n26-scenario data-approved="'+(number(d.approved)??'')+'"><label>1인 서비스비(원)<input type="number" data-n26-fee min="0" max="100000" step="1000" value="10000"></label><label>가정 유료전환율(%)<input type="number" data-n26-conversion min="0" max="100" step="1" value="25"></label></div>'+
  '<p>기간 내 현재 승인 기록 기준 예상 서비스비 총액: <strong data-n26-estimate>'+fmt(demandScenario(d.approved,10000,25))+'원</strong></p>'+
@@ -71,7 +71,7 @@ export function mountBusinessDashboard(root,getToken){
   const result=await companionRpc('nagachi_admin_business_dashboard',{p_days:days},token);
   if(id!==request||getToken()!==token)return;
   if(!result.ok||!result.data||!Array.isArray(result.data.daily)){
-   panel.textContent='사업 지표를 확인하지 못했습니다. v26 SQL 설치·관리자 권한·네트워크를 확인하고 다시 시도해 주세요.';return;
+   panel.textContent='사업 지표를 확인하지 못했습니다. 연결 상태를 확인하고 다시 시도해 주세요.';return;
   }
   if(!catalog){
    try{const r=await fetch('/data/places.json');if(r.ok){const v=await r.json();if(Array.isArray(v))catalog=v;}}catch{}
@@ -90,3 +90,4 @@ export function mountBusinessDashboard(root,getToken){
  root.querySelector('#n26-refresh')?.addEventListener('click',load);
  return {load,reset:()=>{request++;panel.replaceChildren();select.value='7';}};
 }
+

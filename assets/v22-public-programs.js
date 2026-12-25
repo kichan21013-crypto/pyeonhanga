@@ -22,8 +22,8 @@ export function courseCard(course,meeting=null){
  const first=course.places[0];
  const title=escapeHtml(course.title);
  const mealsOnly=course.activity==='hike'&&course.places.every(p=>p.category==='맛집');
- const routeNote=mealsOnly?'<p class="route-note"><strong>산행지 미공개</strong> 식사 장소만 먼저 소개해요.</p>':'';
- const info='<details class="course-info"><summary>일정과 비용 안내</summary><dl>'+
+ const routeNote=mealsOnly?'<p class="route-note"><strong>산행지 미공개</strong> 식사 장소를 먼저 확인하세요.</p>':'';
+ const info='<details class="course-info"><summary>일정 · 비용 · 참여 방법</summary><dl>'+
   '<dt>일정</dt><dd>'+when+'</dd>'+
   (course.activity==='hike'?'<dt>산행</dt><dd>거리와 난이도는 모임 안내에서 확인해 주세요.</dd>':'')+
   '<dt>비용</dt><dd>관심 등록은 무료예요. 식비와 교통비는 별도로 확인해 주세요.</dd>'+
@@ -37,14 +37,14 @@ export function courseCard(course,meeting=null){
  }).join('');
  const links=course.places.filter(p=>p.external).map(p=>'<a class="n43-map-link" href="'+safeUrl(p.map_url)+'" target="_blank" rel="noopener noreferrer"><strong>'+escapeHtml(p.name)+'</strong><small>'+escapeHtml(p.address)+'</small><span>'+escapeHtml(p.provider)+'에서 확인 ↗</span></a>').join('');
  return '<article class="n22-public-card">'+
-  (first.external?'<div class="n43-map-cover"><span aria-hidden="true">⌖</span><strong>'+escapeHtml(first.name)+'</strong><small>운영자 등록 · 지도에서 장소 확인</small></div>':'<div class="walk-cover" data-kind="'+artwork+'"><img src="/assets/v76/'+artwork+'.webp" alt="모임 테마 이미지">'+
+  (first.external?'<div class="n43-map-cover"><span aria-hidden="true">⌖</span><strong>'+escapeHtml(first.name)+'</strong><small>운영자 등록 · 지도에서 장소 확인</small></div>':'<div class="walk-cover" data-kind="'+artwork+'"><img src="/assets/v76/'+artwork+'.webp" alt="활동 테마 이미지 (실제 코스 사진 아님)">'+
   '<div><span class="n22-public-tag">'+(dated?'일정 공개':'일정 미정')+'</span><strong>'+escapeHtml(ADMIN_ACTIVITY_LABELS[course.activity]||'동행')+'</strong>'+
   '<small>'+escapeHtml([course.region,course.duration].filter(Boolean).join(' · '))+'</small></div></div>')+
   '<div class="n22-public-card-copy">'+
   '<h3>'+title+'</h3><p class="n22-public-desc">'+escapeHtml(course.description)+'</p>'+
   routeNote+(stops?'<div role="group" class="n22-public-route" aria-label="코스에 포함된 장소">'+stops+'</div>':'')+links+(course.places.some(p=>p.source==='geoapify')?'<small class="n44-attribution">Powered by <a href="https://www.geoapify.com/" target="_blank" rel="noopener">Geoapify</a> · <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors</a></small>':'')+
   info+'<div class="n22-public-bottom">'+
-  (first.external?'<button type="button" data-n43-course-news="'+escapeHtml(course.activity)+'">이 활동 일정 소식 받기 →</button>':'<button type="button" data-companion-interest="'+escapeHtml(first.id)+'" data-companion-activity="'+escapeHtml(course.activity)+'">이 코스에 관심 남기기 →</button>')+'</div></div></article>';
+  (first.external?'<button type="button" data-n43-course-news="'+escapeHtml(course.activity)+'">이 활동 일정 소식 받기 →</button>':'<button type="button" data-companion-interest="'+escapeHtml(first.id)+'" data-companion-activity="'+escapeHtml(course.activity)+'">장소에 관심 남기기 →</button>')+'</div></div></article>';
 }
 const interestKey='nagachi.meetup-interest-token';
 const validToken=t=>typeof t==='string'&&/^[0-9a-f]{64}$/.test(t);
@@ -74,22 +74,34 @@ function meetupCard(meetup,course){
    '<p role="status" data-n24-message></p></div><div class="n24-interest" data-n25-slot="'+Number(meetup.id)+'" hidden></div></article>';
 }
 
+// Lower cards use a still until the visitor chooses to play. This keeps the
+// main editorial banner and the actual course information visually distinct.
+const filmSessions=new WeakMap();
 function mountProgramFilms(section){
+ const old=filmSessions.get(section)||[];
+ for(const stop of old)stop();
+ const stops=[];filmSessions.set(section,stops);
  const motion=matchMedia('(prefers-reduced-motion: reduce)');
- const net=navigator.connection;
  for(const box of section.querySelectorAll('.walk-cover[data-kind],.event-art[data-kind]')){
-  if(box.querySelector('.program-film'))continue;
   const id=box.dataset.kind;if(!['eat','outing','travel','hike'].includes(id))continue;
   const v=document.createElement('video');v.className='program-film';v.muted=true;v.defaultMuted=true;v.loop=true;v.playsInline=true;v.preload='none';v.setAttribute('aria-hidden','true');
-  const button=document.createElement('button');button.type='button';button.className='program-motion';button.hidden=true;
-  let visible=false,paused=false;
-  function label(){button.textContent=v.paused?'▶':'Ⅱ';button.setAttribute('aria-label',v.paused?'테마 영상 재생':'테마 영상 일시정지');}
-  function sync(){if(!box.isConnected||!visible||document.hidden||motion.matches||net?.saveData||paused){v.pause();return;}if(!v.getAttribute('src'))v.src='/assets/v76/'+id+'.mp4';v.play().catch(()=>{button.hidden=false;label();});}
-  v.onplaying=()=>{v.classList.add('ready');button.hidden=false;label();};v.onpause=label;v.onerror=()=>{v.classList.remove('ready');button.hidden=true;};
-  button.onclick=()=>{paused=!v.paused;sync();};
-  box.prepend(v);box.append(button);
-  if('IntersectionObserver' in window)new IntersectionObserver((entries,observer)=>{if(!box.isConnected){observer.disconnect();v.pause();return;}visible=entries.at(-1).intersectionRatio>=.5;sync();},{threshold:[0,.5]}).observe(box);
-  document.addEventListener('visibilitychange',sync);motion.addEventListener?.('change',sync);
+  const button=document.createElement('button');button.type='button';button.className='program-motion';
+  let visible=!('IntersectionObserver' in window),wanted=false;
+  function label(){button.textContent=v.paused?'▶':'Ⅱ';button.setAttribute('aria-label',v.paused?'활동 테마 영상 재생':'활동 테마 영상 일시정지');button.hidden=motion.matches;}
+  function sync(){
+   if(!box.isConnected||!visible||document.hidden||motion.matches||!wanted){v.pause();return;}
+   if(!v.getAttribute('src'))v.src='/assets/v76/'+id+'.mp4';
+   v.play().catch(()=>{wanted=false;label();});
+  }
+  function stopOnHidden(){if(document.hidden)wanted=false;sync();}
+  function changeMotion(){if(motion.matches)wanted=false;sync();label();}
+  v.onplaying=()=>{v.classList.add('ready');label();};v.onpause=label;v.onerror=()=>{wanted=false;v.classList.remove('ready');button.hidden=true;};
+  button.onclick=()=>{wanted=v.paused;if(wanted){visible=true;sync();}else{v.pause();label();}};
+  box.prepend(v);box.append(button);label();
+  let observer;
+  if('IntersectionObserver' in window){observer=new IntersectionObserver(entries=>{visible=entries.at(-1).intersectionRatio>=.5;if(!visible)wanted=false;sync();},{threshold:[0,.5]});observer.observe(box);}
+  document.addEventListener('visibilitychange',stopOnHidden);motion.addEventListener?.('change',changeMotion);
+  stops.push(()=>{observer?.disconnect();document.removeEventListener('visibilitychange',stopOnHidden);motion.removeEventListener?.('change',changeMotion);v.pause();v.remove();button.remove();});
  }
 }
 

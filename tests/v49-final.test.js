@@ -31,10 +31,11 @@ test('v49 consistent customer navigation and fresh assets for all customer pages
   assert.match(html,/noindex,nofollow/,page);
   if(page!=='index.html'){
    assert.match(html,/장소 찾기<\/span>/,page);
-   assert.match(html,/이용 안내<\/span>/,page);
+   assert.match(html,/모임<\/span>/,page);
   }
  }
  const css=await read('assets/v49-final.css');
  assert.match(css,/body:has\(#n45-community,#n40-account\) \.n-mobile-nav\{/);
  assert.equal(await read('dist/assets/v49-final.css'),css);
 });
+
