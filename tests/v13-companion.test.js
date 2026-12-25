@@ -32,8 +32,8 @@ test('동행이 전용 콘텐츠와 네 번째 하단 메뉴로 노출된다',as
   assert.match(page,/참가 신청은 모집 안내에서 별도로 진행해요/);
   assert.match(page,/class="n13-landing n15-program-hub n16-companion-hub"/);
   assert.match(page,/data-companion="true"/);
-  assert.match(home,/v12-direct-home-v93\.js\?v=20261207-v50/);
-  assert.match(saved,/app-v93\.js\?v=20261207-v50/);
+  assert.match(home,/v12-direct-home-v94\.js\?v=20261207-v50/);
+  assert.match(saved,/app-v94\.js\?v=20261207-v50/);
   assert.match(detailFiles,/mobileNav\(path === '\/community\.html' \? 'community' : path === '\/companion\.html' \? 'companion' : page === 'detail' \? 'recommend' : ''\)/);
   assert.match(detailFiles,/href="\/#n22-public-programs"/);
 });
@@ -42,7 +42,7 @@ test('장소 상세는 동행 콘텐츠가 방문 핵심정보보다 먼저 보�
   const src=await read('ui.js');
   assert.match(src,/id="companion"/);
   assert.match(src,/이곳, 같이 가보고 싶으세요\?/);assert.match(src,/n58-detail-art/);
-  assert.match(src,/간단한 취향 선택/);
+  assert.match(src,/함께 가고 싶은 장소를 알려주세요/);
   assert.ok(src.indexOf('<section id="companion"')<src.indexOf('\${verifiedFactsPanel(p)}'));
 });
 

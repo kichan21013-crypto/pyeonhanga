@@ -125,7 +125,7 @@ test('코스 제안과 모임 구성의 미래 수익모델은 분리하고 계�
   assert.match(home,/관심 등록은 무료입니다/);assert.doesNotMatch(home,/향후 수익모델/);
   assert.match(home,/식비·교통비·입장료/);
   assert.match(index,/v16-together\.css\?v=20261125-v44/);
-  assert.match(index,/v12-direct-home-v93\.js\?v=20261207-v50/);
+  assert.match(index,/v12-direct-home-v94\.js\?v=20261207-v50/);
   assert.match(saved,/mobile-ux\.css\?v=20261125-v44/);
   assert.ok(!('dependencies' in pkg));
   assert.doesNotMatch(css,/@import|https?:\/\//);

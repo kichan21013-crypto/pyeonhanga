@@ -27,7 +27,7 @@ test('v20은 실제 HTML/JS에 설문보다 중요한 동행 관심 등록 UI를
  assert.match(css,/\.n20-interest-dialog \.n20-submit-interest/);
  assert.match(css,/\.n20-save-status\[data-state='error'\]/);
  for(const page of [home,saved,detail])assert.match(page,/v20-interest-priority\.css\?v=20261125-v44/);
- assert.match(home,/v12-direct-home-v93\.js\?v=20261207-v50/);
+ assert.match(home,/v12-direct-home-v94\.js\?v=20261207-v50/);
 });
 
 test('서비스비 설문은 고객 흐름에서 제거하고 기존 API에는 미응답만 보낸다',async()=>{

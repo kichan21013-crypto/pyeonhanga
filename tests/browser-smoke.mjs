@@ -23,7 +23,7 @@ async function chooseSurvey(page) {
   
   await dialog.locator('[data-n13-next]').click();
   await dialog.locator('.n54-extra>summary').click();
-  await dialog.locator('.n50-optional>summary').click();
+  await dialog.locator('.n50-optional').evaluate(el=>{el.open=true;});
   await dialog.locator('[name=preference][value="성별 상관없음"]').check();
   await dialog.locator('[name=group_size][value="3~4명"]').check();
   ok(await dialog.locator('[name=willingness]').count()===0,'No fee survey in customer registration');

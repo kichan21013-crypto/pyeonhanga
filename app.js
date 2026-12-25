@@ -178,8 +178,7 @@ function companionDialog(p, trigger = null, program = null) {
   dialog.innerHTML=
     '<div class="dialog-content n18-dialog-content n19-dialog-content">' +
       '<div class="dialog-heading n18-dialog-heading"><div>' +
-        '<span class="n18-dialog-eyebrow">나가치 · 동행 관심</span>' +
-        '<h2 id="survey-title" tabindex="-1" autofocus>관심 남기기</h2></div>' +
+        '<h2 id="survey-title" tabindex="-1" autofocus>동행 관심 등록</h2></div>' +
         '<button type="button" class="close-dialog" aria-label="닫기">×</button></div>' +
       '<p class="n18-selected-place">'+icon('pin')+'' +
         '<span class="interest-context">'+context+'</span></p>' +
@@ -200,12 +199,12 @@ function companionDialog(p, trigger = null, program = null) {
           '<h3>등록할 관심 활동</h3>' +
           '<span id="n20-interest-summary" class="n20-interest-summary"></span>' +
           '<p id="n20-interest-people" class="n20-interest-people" role="status">관심 인원을 확인하고 있어요.</p></div>' +
-          '<details class="n54-extra"><summary>희망 모임 조건 (선택)</summary><details class="n50-optional"><summary>희망 모임 구성 (선택)</summary><p>기본값은 성별·인원 상관없음입니다. 원하면 변경해 주세요.</p>'+radio('preference','어떤 분들이 편하세요?','n18-pref-grid') +
+          '<details class="n54-extra"><summary>희망 모임 조건 (선택)</summary><details class="n50-optional" open><summary>모임 구성 · 인원</summary><p>기본값은 성별·인원 상관없음입니다.</p>'+radio('preference','어떤 분들이 편하세요?','n18-pref-grid') +
           radio('group_size','함께한다면 몇 명이 좋으세요?','n18-group-grid')+'</details>' +
           '</details>' +
           '<label class="n19-updates-optin"><input type="checkbox" name="updates" value="yes" '+
             (!analyticsEnabled?'disabled ':'')+'><span><strong>일정 소식 받기 (선택)</strong>' +
-            '<small>카카오 로그인 후 앱에서 확인할 수 있어요. 문자·푸시 등은 발송하지 않아요.</small></span></label>' +
+            '<small>카카오 로그인 후 내 나가치에서 확인해요. 문자·푸시는 발송하지 않아요.</small></span></label>' +
           '</div><div class="n20-action-dock">' +
           '<label class="n13-consent n18-consent"><input type="checkbox" name="consent" value="yes" required>' +
             '<span>연령대·취향·익명 식별값의 관심 집계 이용에 동의합니다. ' +
@@ -466,6 +465,8 @@ async function init() {
     open.dataset.companionActivity=activity;
     const art=$('#companion .n58-detail-art');
     if(art)art.src='/assets/v93/'+activity+'.webp';
+    const back=$('.n94-detail-back');
+    if(back){back.href='/?together='+activity;back.addEventListener('click',event=>{if(!event.ctrlKey&&!event.metaKey&&!event.shiftKey&&!event.altKey&&document.referrer&&new URL(document.referrer).origin===location.origin&&history.length>1){event.preventDefault();history.back();}});}
     const crumb=$('.breadcrumbs a:last-child');
     if(crumb){crumb.textContent=label;crumb.href='/?together='+activity;}
     const eyebrow=$('.detail-intro .eyebrow');

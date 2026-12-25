@@ -154,9 +154,10 @@ test('장소 상세는 핵심정보와 동행 버튼을 먼저 보여주고 미�
     general: { parkingText: '주차 가능', operatingHoursText: '오전 9시~오후 6시', restDayText: '월요일', restroomText: '화장실 있음', firstMenuText: '갈비', menuText: '불고기', reservationText: '사전 예약 가능' },
   }});
   const html = detailMarkup(sample);
-  assert.match(html, /방문 핵심정보/);
-  assert.match(html, /정보 2건 더 보기/);
-  assert.ok(html.indexOf('id="companion-open"') < html.indexOf('방문 핵심정보'), '동행을 핵심 정보보다 먼저 노출');
+  assert.match(html, /방문 안내/);
+  assert.match(html, /상세 정보 보기 \(2건\)/);
+  assert.ok(html.indexOf('n94-detail-facts') < html.indexOf('id="companion-open"'), '핵심 방문 안내가 관심 등록 앞에 표시');
+  assert.ok(html.indexOf('id="companion-open"') < html.indexOf('detail-quick-facts'), '동행은 상세 방문 정보보다 먼저 표시');
   assert.ok(html.indexOf('id="companion-open"') < html.indexOf('comfort-pending-panel'));
   assert.match(html, /<details class="info-panel comfort-pending-panel detail-expand-panel">/);
   assert.equal((html.match(/id="companion-open"/g) || []).length, 1);
@@ -180,3 +181,4 @@ test('희소한 해산물 음식점은 공공 API의 지역별 키워드 검색�
   assert.equal(item.intentTags.length,0);
   assert.equal(item.comfort.parking.value,'unknown');
 });
+
