@@ -27,9 +27,11 @@ do $$ declare pid bigint; begin
  if public.nagachi_account_is_admin() then raise exception 'ordinary member received admin'; end if;
  begin perform public.nagachi_admin_operations(); raise exception 'member read administrator data'; exception when insufficient_privilege then null; end;
  begin perform public.nagachi_admin_party_open(1,false); raise exception 'member closed recruitment'; exception when insufficient_privilege then null; end;
- if not public.nagachi_account_party_apply(1) or not public.nagachi_account_party_apply(1) then raise exception 'apply failed'; end if;
+ if not public.nagachi_account_party_apply(1) then raise exception 'apply failed'; end if;
+ if not public.nagachi_account_party_apply(1) then raise exception 'duplicate apply failed'; end if;
  if (select count(*) from public.nagachi_account_party_list())<>1 or not exists(select 1 from public.nagachi_account_party_list() where status='pending' and meet_place is null) then raise exception 'duplicate or premature location'; end if;
- if not public.nagachi_account_meetup_subscribe(1,true) or (select count(*) from public.nagachi_account_meetup_news())<>1 then raise exception 'meetup subscription failed'; end if;
+ if not public.nagachi_account_meetup_subscribe(1,true) then raise exception 'meetup subscription write failed'; end if;
+ if (select count(*) from public.nagachi_account_meetup_news())<>1 then raise exception 'meetup subscription read failed'; end if;
  pid:=public.nagachi_community_post('회원 한명','daily','CI 게시글','격리 환경 게시글입니다.');
  if pid<>1 or (select count(*) from public.nagachi_community_mine())<>1 then raise exception 'post ownership failed'; end if;
 end $$;
@@ -52,8 +54,10 @@ end $$;
 set local request.jwt.claims='{"sub":"00000000-0000-0000-0000-000000000001","role":"authenticated"}';
 do $$ begin
  if not exists(select 1 from public.nagachi_account_party_list() where status='approved' and meet_place='CI 집결지') then raise exception 'approval not reflected'; end if;
- if not public.nagachi_account_party_withdraw(1) or (select count(*) from public.nagachi_account_party_list())<>0 then raise exception 'withdraw not reflected'; end if;
- if not public.nagachi_account_meetup_subscribe(1,false) or (select count(*) from public.nagachi_account_meetup_news())<>0 then raise exception 'unsubscribe not reflected'; end if;
+ if not public.nagachi_account_party_withdraw(1) then raise exception 'withdraw failed'; end if;
+ if (select count(*) from public.nagachi_account_party_list())<>0 then raise exception 'withdraw not reflected'; end if;
+ if not public.nagachi_account_meetup_subscribe(1,false) then raise exception 'unsubscribe failed'; end if;
+ if (select count(*) from public.nagachi_account_meetup_news())<>0 then raise exception 'unsubscribe not reflected'; end if;
 end $$;
 set local role anon;
 set local request.jwt.claims='{"role":"anon"}';
