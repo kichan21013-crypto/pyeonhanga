@@ -51,3 +51,5 @@ import './v56-brand-assets.test.js';
 import './v89-release.test.js';
 import './v94-product.test.js';
 import './v95-operations.test.js';
+
+import './v96-launch.test.js';

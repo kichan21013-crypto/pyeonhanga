@@ -3,7 +3,7 @@ import { readdir, stat, readFile } from 'node:fs/promises';
 import { resolve, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import assert from 'node:assert/strict';
-import { publicConfig, isWorkersPreview } from './public-config.js';
+import { assertDeploymentConfig, isWorkersPreview } from './public-config.js';
 const root=fileURLToPath(new URL('../dist/',import.meta.url));
 const files=[];
 async function scan(dir){
@@ -28,7 +28,7 @@ const config=await readFile(resolve(root,'config.js'),'utf8');
 const match=config.match(/^export default (\{.*\});\s*$/s);
 assert.ok(match,'Generated config must be a static JSON export');
 const parsed=JSON.parse(match[1]);
-assert.deepEqual(publicConfig(parsed),parsed);
+assert.deepEqual(assertDeploymentConfig(parsed),parsed);
 if(isWorkersPreview())assert.deepEqual(parsed,{supabaseUrl:'',supabaseAnonKey:''},'Preview must not connect to production data');
 const largest=files.reduce((a,b)=>a.size>b.size?a:b);
 console.log(JSON.stringify({assets:files.length,html:html.length,totalBytes:files.reduce((n,x)=>n+x.size,0),largest:{name:largest.name,bytes:largest.size},noindex:true,config:parsed.supabaseUrl?'public credentials configured':'offline preview'},null,2));
