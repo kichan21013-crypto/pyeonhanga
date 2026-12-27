@@ -1,6 +1,6 @@
 /* 나가치 v16 실제 장소를 통해 "같이 가고 싶다"는 의향을 구체화하는 화면. */
 import { savedIds } from '../storage.js';
-import { escapeHtml, safeUrl, placeUrl, icon } from '../ui.js';
+import { escapeHtml, safeUrl, placeUrl, icon, visitFactsMarkup } from '../ui.js';
 import { trackRhythm } from '../analytics.js';
 import { TOGETHER_INVITES, invitationById, TOGETHER_REGIONS, MEAL_TAGS,
   cleanTogetherRegion, cleanMealTag, togetherPlaceMatches, orderCandidates } from './v16-together-model.js?v=65';
@@ -22,8 +22,9 @@ function venueCard(place,interest){
     '<div class="n16-venue-info">' +
     '<span class="n16-venue-category">'+escapeHtml(location)+' · '+escapeHtml(({eat:'맛집',outing:'나들이',travel:'여행',hike:'산행'})[interest]||place.category)+'</span>' +
     '<h3><a href="'+link+'" aria-label="'+name+' 장소 정보 보기">'+name+' <span aria-hidden="true">›</span></a></h3>' +
+    visitFactsMarkup(place,2)+
     '<button type="button" class="n16-venue-together" data-companion-interest="'+escapeHtml(place.id)+
-    '" data-companion-activity="'+interest+'" aria-label="관심 남기기 · '+name+' · 여기, 같이 가보고 싶어요">관심 남기기 <span aria-hidden="true">→</span></button>' +
+    '" data-companion-activity="'+interest+'" aria-label="관심 남기기 · '+name+' · 여기, 같이 가보고 싶어요">같이 가고 싶어요 <span aria-hidden="true">→</span></button>' +
     '</div></article>';
 }
 export function setupTogetherJourney({home,loadPlaces}){
@@ -206,3 +207,4 @@ export function setupTogetherJourney({home,loadPlaces}){
     render({scroll:true});
   }
 }
+

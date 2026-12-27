@@ -38,5 +38,6 @@ test('v25 신청 동의, 내 상태, 운영실 관리 및 데이터 안내',asyn
  assert.match(admin,/nagachi_admin_party_decide/);
  assert.match(admin,/form\.elements\.meet_place\.value='';/);
  assert.match(markup,/id="n25-party-panel"/);
- assert.match(privacy,/무료 시범 동행 참가 신청/);
+ assert.match(privacy,/무료 동행 참가 신청/);
 });
+

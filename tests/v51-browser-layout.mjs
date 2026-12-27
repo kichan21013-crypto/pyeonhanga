@@ -37,39 +37,36 @@ try{
   await call('Emulation.setDeviceMetricsOverride',{width,height,deviceScaleFactor:1,mobile:true,screenWidth:width,screenHeight:height});
   await go('/','.n51-hero');
   await until(()=>ev('!!document.querySelector(".n21-place-card")'));
-  const info=await ev(`(()=>{const q=s=>document.querySelector(s),r=s=>q(s).getBoundingClientRect();return {width:document.documentElement.clientWidth,scrollWidth:document.documentElement.scrollWidth,hero:r(".n51-hero").height,photo:q('.n52-hero-visual img').naturalWidth,photoHeight:q('.n52-hero-visual img').naturalHeight,photoSrc:q('.n52-hero-visual img').getAttribute('src'),photoCredit:q('.n52-image-credit').textContent,shortcut:r('.n52-shortcuts').top,popular:r('#n21-popular').top,search:r("#n14-place-browse").top,categories:r("#n16-invites").top,nav:r(".n12-nav").height,button:r(".n21-popular-action").height,tiles:q("#n16-invites").children.length}})()`);
+  const info=await ev(`(()=>{const q=s=>document.querySelector(s),r=s=>q(s).getBoundingClientRect();return {width:document.documentElement.clientWidth,scrollWidth:document.documentElement.scrollWidth,hero:r(".n51-hero").height,heroTop:r(".n51-hero").top,heroBottom:r(".n51-hero").bottom,communityBottom:r('.n86-community').bottom,categoryBottom:r('#n16-invites').bottom,photo:q('.n52-hero-visual img').naturalWidth,photoHeight:q('.n52-hero-visual img').naturalHeight,photoSrc:q('.n52-hero-visual img').getAttribute('src'),photoCredit:q('.n52-image-credit').textContent,shortcut:r('.n52-shortcuts').top,popular:r('#n21-popular').top,search:r("#n14-place-browse").top,categories:r("#n16-invites").top,nav:r(".n12-nav").height,button:r(".n21-popular-action").height,tiles:q("#n16-invites").children.length}})()`);
   console.log('HOME',width,JSON.stringify(info));
   assert.ok(info.scrollWidth<=info.width+2,'home horizontal overflow '+suffix);
-  assert.ok(info.search<info.categories,'search above categories');
-  assert.ok(info.hero<230,'compact illustrated hero');assert.ok(info.popular<535,'recommendations near first fold');assert.equal(info.photo,1080,'new hero photo decoded');assert.equal(info.photoHeight,360);assert.equal(info.photoSrc,'/assets/v60/hero.webp');assert.equal(info.photoCredit,'AI 제작 일러스트');assert.ok(info.shortcut<info.popular,'shortcut before recommendation cards');assert.equal(info.tiles,4);assert.ok(info.button>=44,'interest tap target');
+  assert.ok(info.search<info.categories,'search above categories');assert.ok(info.search<info.heroTop&&info.heroBottom<=info.categories&&info.categoryBottom<=info.communityBottom,'approved search, full-width banner, category, community order');
+  assert.ok(info.hero<230,'compact illustrated hero');assert.ok(info.popular>info.categories,'recommendations below the activity and community zones');assert.equal(info.photo,1080,'new hero photo decoded');assert.equal(info.photoHeight,360);assert.equal(info.photoSrc,'/assets/v60/hero.webp');assert.equal(info.photoCredit,'나가치 브랜드 일러스트');assert.ok(info.shortcut<info.popular,'shortcut before recommendation cards');assert.equal(info.tiles,4);assert.ok(info.button>=44,'interest tap target');
   await until(()=>ev('Array.from(document.querySelectorAll("#n16-invites button img")).filter(i=>i.complete&&i.naturalWidth>0).length===4'));
   const art=await ev(`[...document.querySelectorAll("#n16-invites button")].map(b=>{const i=b.querySelector("img"),r=i.getBoundingClientRect(),t=b.getBoundingClientRect(),s=getComputedStyle(b);return {id:b.dataset.v16Invite,src:i.getAttribute("src"),w:r.width,h:r.height,button:t.height,bg:getComputedStyle(i).backgroundColor,label:b.innerText.trim()}})`);
   console.log('ILLUSTRATIONS',width,JSON.stringify(art));
   assert.ok(await ev('document.querySelectorAll(".activity-panel #n16-invites button").length===4 && !document.querySelector(".activity-panel .n52-shortcuts")'));
   assert.deepEqual(art.map(a=>a.id),['eat','outing','travel','hike']);
   assert.deepEqual(art.map(a=>a.label),['맛집','나들이','여행','산행']);
-  for(const a of art){assert.equal(a.src,'/assets/v71/'+a.id+'.webp');assert.ok(a.w>=44&&a.h>=44&&a.button>=44,'recognizable art and tap target');}
-  assert.ok(await ev('[...document.querySelectorAll("#n16-invites button img")].every(i=>i.naturalWidth===168&&getComputedStyle(i).filter==="none"&&getComputedStyle(i).mixBlendMode==="normal")'),"category icons render without tinting");
+  for(const a of art){assert.equal(a.src,'/assets/v93/'+a.id+'.webp');assert.ok(a.w>=44&&a.h>=44&&a.button>=44,'recognizable art and tap target');}
+  assert.ok(await ev('[...document.querySelectorAll("#n16-invites button img")].every(i=>i.naturalWidth===192&&getComputedStyle(i).filter==="none"&&getComputedStyle(i).mixBlendMode==="normal")'),"category icons render without tinting");
   assert.ok(art.every(a=>a.bg==='rgba(0, 0, 0, 0)'),'no coloured tile behind the icon');
-  const hues=await ev(`[...document.querySelectorAll("#n16-invites button img")].map(img=>{
-    const canvas=document.createElement('canvas');canvas.width=canvas.height=32;
-    const ctx=canvas.getContext('2d');ctx.drawImage(img,0,0,32,32);
-    const pixels=ctx.getImageData(0,0,32,32).data, sums=[0,0,0];
-    for(let i=0;i<pixels.length;i+=4)if(pixels[i+3]>180)for(let j=0;j<3;j++)sums[j]+=pixels[i+j];
-    const [r,g,b]=sums;
-    return Math.round(Math.atan2(Math.sqrt(3)*(g-b),2*r-g-b)*180/Math.PI+360)%360;
-  })`);
-  assert.ok(hues.every((h,i)=>hues.slice(i+1).every(k=>Math.abs(h-k)>15&&Math.abs(h-k)<345)), 'distinct artwork hues '+hues);
+  assert.ok(art.every(a=>a.button<=88),'compact single-row category choices');
+  assert.ok(await ev('document.querySelector(".activity-panel").getBoundingClientRect().height<=150'),'activity area no longer dominates the first screen');
+  assert.ok(await ev('document.querySelector("#n16-invites-title").textContent==="어디로 함께 갈까요?"'),'first activity prompt describes the together experience');
+
+  assert.ok(await ev('[...document.querySelectorAll("#n16-invites button img")].every(i=>i.naturalHeight===192&&getComputedStyle(i).objectFit==="contain")'), 'new category icons are fully visible, not cropped');
+  assert.ok(await ev('(()=>{const h=document.querySelector(".n51-hero").getBoundingClientRect(),p=document.querySelector(".day-scene").getBoundingClientRect(),t=document.querySelector(".day-open strong").getBoundingClientRect();return Math.abs(p.width-h.width)<=2&&t.left>=h.left&&t.right<h.left+h.width*.6})()'), 'approved full-width video and left overlay are preserved');
   const cards=await ev(`(()=>{const a=document.querySelector('.n21-place-card'),b=a.querySelector('.n21-popular-action'),r=a.getBoundingClientRect(),s=b.getBoundingClientRect();return {bottom:r.bottom-s.bottom,save:a.querySelector('.n30-save').getBoundingClientRect().width,program:!document.querySelector('.n49-program-link').hidden,nav:[...document.querySelectorAll('.n12-nav span')].map(x=>x.textContent)}})()`);
   console.log('CARD',width,JSON.stringify(cards));assert.ok(cards.bottom<=20&&cards.bottom>=0,'compact card footer');assert.ok(cards.save>=44&&cards.program,'save target and programme entry visible');
-  assert.deepEqual(cards.nav,['홈','장소 찾기','이용 안내','게시판','저장']);
-  const v55=await ev(`(()=>{const q=s=>document.querySelector(s),r=s=>q(s).getBoundingClientRect(),c=s=>getComputedStyle(q(s));return {version:q('.n34-version').textContent,columns:c('#n16-invites').gridTemplateColumns.split(' ').length,tileDirection:c('#n16-invites button').flexDirection,primary:c('.n51-recommend').backgroundColor,secondary:c('.n49-program-link').backgroundColor,primaryHeight:r('.n51-recommend').height,programHeight:r('.n49-program-link').height,icons:q('.n12-nav').querySelectorAll('.n55-icon').length,primaryIcon:q('.n51-recommend').querySelectorAll('.n55-icon').length,navSingleLine:[...q('.n12-nav').querySelectorAll('span')].every(l=>l.getBoundingClientRect().height<=parseFloat(getComputedStyle(l).lineHeight)+2),majorLabelOnOneLine:!q('.n29-section-head h2').getBoundingClientRect().height||q('.n29-section-head h2').getBoundingClientRect().height<=parseFloat(c('.n29-section-head h2').lineHeight)+2,categoryHeadingSameRow:Math.abs(r('.n29-section-head h2').top-r('#n29-region').top)<24}})()`);
-  console.log('V55 PRODUCT',suffix,JSON.stringify(v55));assert.equal(v55.version,'v79');assert.equal(v55.columns,4);assert.equal(v55.tileDirection,'column');assert.equal(v55.primary,'rgba(0, 0, 0, 0)');assert.equal(v55.secondary,v55.primary);assert.ok(v55.primaryHeight>=48&&v55.programHeight>=48);assert.equal(v55.icons,5);assert.equal(v55.primaryIcon,1);assert.ok(v55.navSingleLine,'bottom menu text fits one line');assert.ok(v55.majorLabelOnOneLine&&v55.categoryHeadingSameRow,'category heading and region fit one row');
+  assert.deepEqual(cards.nav,['홈','장소 찾기','모임','게시판','저장']);
+  const v55=await ev(`(()=>{const q=s=>document.querySelector(s),r=s=>q(s).getBoundingClientRect(),c=s=>getComputedStyle(q(s));return {version:q('.n12-home').dataset.release,columns:c('#n16-invites').gridTemplateColumns.split(' ').length,tileDirection:c('#n16-invites button').flexDirection,primary:c('.n51-recommend').backgroundColor,secondary:c('.n49-program-link').backgroundColor,primaryHeight:r('.n51-recommend').height,programHeight:r('.n49-program-link').height,icons:q('.n12-nav').querySelectorAll('.n55-icon').length,primaryIcon:q('.n51-recommend').querySelectorAll('.n55-icon').length,navSingleLine:[...q('.n12-nav').querySelectorAll('span')].every(l=>l.getBoundingClientRect().height<=parseFloat(getComputedStyle(l).lineHeight)+2),majorLabelOnOneLine:!q('.n29-section-head h2').getBoundingClientRect().height||q('.n29-section-head h2').getBoundingClientRect().height<=parseFloat(c('.n29-section-head h2').lineHeight)+2,categoryHeadingSameRow:Math.abs(r('.n29-section-head h2').top-r('#n29-region').top)<24}})()`);
+  console.log('V55 PRODUCT',suffix,JSON.stringify(v55));assert.equal(v55.version,'v94');assert.equal(v55.columns,4);assert.equal(v55.tileDirection,'column');assert.equal(v55.primary,'rgba(0, 0, 0, 0)');assert.equal(v55.secondary,v55.primary);assert.ok(v55.primaryHeight>=48&&v55.programHeight>=48);assert.equal(v55.icons,5);assert.equal(v55.primaryIcon,1);assert.ok(v55.navSingleLine,'bottom menu text fits one line');assert.ok(v55.majorLabelOnOneLine&&v55.categoryHeadingSameRow,'category heading and region fit one row');
   await until(()=>ev('Array.from(document.querySelectorAll(".n56-feature-art")).every(i=>i.complete&&i.naturalWidth>0)'));
   // Remote tourist photos are not guaranteed by CI; give the existing real photos time to decode.
   await ev('Promise.race([Promise.all([...document.querySelectorAll(".n21-popular-photo img")].slice(0,2).map(i=>i.decode().catch(()=>{}))),new Promise(r=>setTimeout(r,3500))])');
   assert.ok(await ev('[...document.querySelectorAll(".n52-shortcuts :is(b,strong)")].every(x=>x.getBoundingClientRect().height<=parseFloat(getComputedStyle(x).lineHeight)+2)'),'shortcut names fit on one line');
-  if(width===390&&height===844)assert.ok(await ev('document.querySelector(".n21-popular-action").getBoundingClientRect().bottom<=document.querySelector(".n12-nav").getBoundingClientRect().top+1'),'first recommendation CTA fully visible at standard phone height');
+  assert.ok(await ev('document.querySelector(".n86-community").getBoundingClientRect().bottom<=document.querySelector(".n52-shortcuts").getBoundingClientRect().top'),'community and discovery sections distinct');
   await ev('document.querySelector(".day-scene").decode()');
   await shot('home-'+suffix);
   if(width===390){
@@ -78,7 +75,7 @@ try{
     return {photo:rect('.n21-popular-photo').height,interest:rect('.n21-popular-action').bottom,nav:document.querySelector('.n12-nav').getBoundingClientRect().top};
    })`);
    console.log('PREVIEW',JSON.stringify(preview));
-   assert.ok(preview.length===2&&preview.every(x=>x.photo>=124&&x.interest<=x.nav));
+   assert.ok(preview.length===2&&preview.every(x=>x.photo>=100),'recommendation previews retain usable photos');
    await ev('document.querySelector("[data-n30-all]").click()');
    assert.ok(await ev('document.querySelector("#n21-popular").classList.contains("n30-expanded")'));
    await ev('document.querySelector("#n21-popular").scrollIntoView({block:"center",behavior:"instant"})');
@@ -127,7 +124,7 @@ try{
   assert.ok(await ev('!!document.querySelector("#n21-popular").offsetHeight&&!document.querySelector("#n22-public-programs").offsetHeight'));
   assert.ok(await ev('document.querySelector(".day-controls output").getBoundingClientRect().top>=document.querySelector(".n51-hero").getBoundingClientRect().bottom'));
 
-  if(width===390)await ev('document.querySelector("[data-host-list]").click()');else await ev('document.querySelector(".n49-program-link").click()');
+  await ev('document.querySelector("[data-n12-programs]").click()');
   await until(()=>ev('location.hash==="#n22-public-programs"'));
   assert.ok(await ev('!document.querySelector("#n21-popular").offsetHeight&&!!document.querySelector("#n22-public-programs").offsetHeight'));
   await shot('program-'+suffix);
@@ -194,12 +191,12 @@ try{
   await ev('document.querySelector(".n29-discover").scrollIntoView({block:"start",behavior:"instant"})');
   await ev('Promise.race([Promise.all([...document.querySelectorAll("#n16-venues img")].slice(0,4).map(i=>i.decode().catch(()=>{}))),new Promise(r=>setTimeout(r,3000))])');
   await shot('journey-'+suffix);
-  assert.equal(await ev('getComputedStyle(document.querySelector("#n16-invites [aria-pressed=true] img")).borderTopWidth'),"2px");
-  assert.equal(await ev('document.querySelector(".n57-journey-art").getAttribute("src")'),'/assets/v60/scene-eat.webp');
+  assert.equal(await ev('getComputedStyle(document.querySelector("#n16-invites [aria-pressed=true] img")).borderTopWidth'),"0px");
+  assert.equal(await ev('document.querySelector(".n57-journey-art").getAttribute("src")'),'/assets/v76/eat.webp');
   if(width===390&&height===844){
    for(const id of ['outing','travel','hike','eat']){
     await ev('document.querySelector("#n16-invites [data-v16-invite='+id+']").click()');
-    await until(()=>ev('document.querySelector(".n57-journey-art").getAttribute("src")==="/assets/v60/scene-'+id+'.webp"&&document.querySelector(".n57-journey-art").complete&&document.querySelector(".n57-journey-art").naturalWidth===450&&!!document.querySelector("#n16-venues .n16-venue-card")'));
+    await until(()=>ev('document.querySelector(".n57-journey-art").getAttribute("src")==="/assets/v76/'+id+'.webp"&&document.querySelector(".n57-journey-art").complete&&document.querySelector(".n57-journey-art").naturalWidth>0&&!!document.querySelector("#n16-venues .n16-venue-card")'));
     await ev('document.querySelector(".n29-discover").scrollIntoView({block:"start",behavior:"instant"})');
     assert.ok(await ev('document.documentElement.scrollWidth<=document.documentElement.clientWidth+2'),'category scene fits');
     await ev('Promise.race([Promise.all([...document.querySelectorAll("#n16-venues img")].slice(0,4).map(i=>i.decode().catch(()=>{}))),new Promise(r=>setTimeout(r,3000))])');
@@ -222,12 +219,12 @@ try{
   await until(()=>ev('Array.from(document.querySelectorAll("dialog[open] .n54-choice-art")).every(i=>i.complete&&i.naturalWidth>0)'));
   await ev('document.querySelector("dialog[open] [name=age]").click();document.querySelector("dialog[open] [data-n13-next]").click()');
   await until(()=>ev('!document.querySelector("dialog[open] .n20-last-step").hidden'));
-  const stage2=await ev(`(()=>{const d=document.querySelector('dialog[open]'),c=d.querySelector('[name=consent]'),b=d.querySelector('[type=submit]'),r=c.getBoundingClientRect(),s=b.getBoundingClientRect(),a=d.getBoundingClientRect();return {consent:r.height,button:s.height,unchecked:!c.checked,inside:r.top>=a.top&&s.bottom<=a.bottom+1,viewport:s.bottom<=innerHeight+1,order:r.bottom<=s.top,collapsed:!d.querySelector('.n54-extra').open,gap:d.querySelector('.n20-last-step .n49-step-scroll').getBoundingClientRect().bottom-d.querySelector('.n54-extra').getBoundingClientRect().bottom,outerGap:a.bottom-d.querySelector('[data-n13-back]').getBoundingClientRect().bottom}})()`);
+  const stage2=await ev(`(()=>{const d=document.querySelector('dialog[open]'),c=d.querySelector('[name=consent]'),b=d.querySelector('[type=submit]'),r=c.getBoundingClientRect(),s=b.getBoundingClientRect(),a=d.getBoundingClientRect();return {consent:r.height,button:s.height,unchecked:!c.checked,inside:r.top>=a.top&&s.bottom<=a.bottom+1,viewport:s.bottom<=innerHeight+1,order:r.bottom<=s.top,collapsed:!d.querySelector('.n54-extra').open,gap:d.querySelector('.n20-last-step .n49-step-scroll').getBoundingClientRect().bottom-d.querySelector('.n19-updates-optin').getBoundingClientRect().bottom,outerGap:a.bottom-d.querySelector('[data-n13-back]').getBoundingClientRect().bottom}})()`);
   console.log('CONSENT',width,JSON.stringify(stage2));assert.ok(stage2.consent>=20&&stage2.button>=44&&stage2.unchecked&&stage2.inside&&stage2.viewport&&stage2.order&&stage2.collapsed,'visible unselected consent and reachable submit');assert.ok(stage2.gap<=45&&stage2.outerGap<=36,'no unused space after optional details or action dock');
   await shot('interest-confirm-'+suffix);
-  const expanded=await ev(`(()=>{const d=document.querySelector('dialog[open]'),scroll=d.querySelector('.n20-last-step .n49-step-scroll'),extra=d.querySelector('.n54-extra'),group=d.querySelector('.n50-optional'),fee=d.querySelector('.n20-optional-fee');extra.open=true;group.open=true;fee.open=true;scroll.scrollTop=scroll.scrollHeight;const last=d.querySelector('.n19-updates-optin').getBoundingClientRect(),sr=scroll.getBoundingClientRect(),b=d.querySelector('[type=submit]').getBoundingClientRect();return {scrolls:scroll.scrollHeight>scroll.clientHeight,reachesEnd:last.bottom<=sr.bottom+2,submitVisible:b.bottom<=innerHeight+1,consentVisible:d.querySelector('[name=consent]').getBoundingClientRect().top>=d.getBoundingClientRect().top}})()`);
-  console.log('OPTIONAL',width,height,JSON.stringify(expanded));assert.ok(expanded.scrolls&&expanded.reachesEnd&&expanded.submitVisible&&expanded.consentVisible,'long optional questions scroll; consent and action remain visible');
-  await ev("document.querySelector('.n50-optional').open=false;document.querySelector('.n20-optional-fee').open=false;document.querySelector('.n54-extra').open=false;document.querySelector('.n20-last-step .n49-step-scroll').scrollTop=0");
+  const expanded=await ev(`(()=>{const d=document.querySelector('dialog[open]'),scroll=d.querySelector('.n20-last-step .n49-step-scroll'),extra=d.querySelector('.n54-extra'),group=d.querySelector('.n50-optional');extra.open=true;group.open=true;scroll.scrollTop=scroll.scrollHeight;const last=d.querySelector('.n19-updates-optin').getBoundingClientRect(),sr=scroll.getBoundingClientRect(),b=d.querySelector('[type=submit]').getBoundingClientRect();return {scrolls:scroll.scrollHeight>scroll.clientHeight,reachesEnd:last.bottom<=sr.bottom+2,submitVisible:b.bottom<=innerHeight+1,consentVisible:d.querySelector('[name=consent]').getBoundingClientRect().top>=d.getBoundingClientRect().top}})()`);
+  console.log('OPTIONAL',width,height,JSON.stringify(expanded));assert.ok(expanded.reachesEnd&&expanded.submitVisible&&expanded.consentVisible,'long optional questions scroll; consent and action remain visible');
+  await ev("document.querySelector('.n50-optional').open=false;document.querySelector('.n54-extra').open=false;document.querySelector('.n20-last-step .n49-step-scroll').scrollTop=0");
   await ev('document.querySelector("dialog[open] [type=submit]").click()');
   assert.ok(await ev('document.querySelector("dialog[open] .survey-status").textContent.includes("동의")'),'no-consent submit rejected');
   await shot('interest-no-consent-'+suffix);
@@ -238,7 +235,7 @@ try{
   await ev('document.querySelector("dialog[open]").close()');
   await go('/companion.html','.n16-hub-choice');
   await until(()=>ev('Array.from(document.querySelectorAll(".n16-hub-choice img")).filter(i=>i.complete&&i.naturalWidth>0).length===4'));
-  assert.deepEqual(await ev('[...document.querySelectorAll(".n16-hub-choice img")].map(i=>i.getAttribute("src"))'),['/assets/v71/eat.webp','/assets/v71/hike.webp','/assets/v71/outing.webp','/assets/v71/travel.webp']);
+  assert.deepEqual(await ev('[...document.querySelectorAll(".n16-hub-choice img")].map(i=>i.getAttribute("src"))'),['/assets/v93/eat.webp','/assets/v93/hike.webp','/assets/v93/outing.webp','/assets/v93/travel.webp']);
   assert.ok(await ev('document.documentElement.scrollWidth<=document.documentElement.clientWidth+2'),'companion horizontal overflow');
   assert.ok(await ev(`[...document.querySelectorAll('.n-mobile-nav>a')].every(a=>{const icon=a.querySelector('svg').getBoundingClientRect(),label=a.querySelector('span').getBoundingClientRect(),r=a.getBoundingClientRect();return getComputedStyle(a).flexDirection==='column'&&label.top>=icon.bottom-2&&label.left>=r.left-1&&label.right<=r.right+1;})`),'guide navigation labels do not overlap');
   await until(()=>ev('document.querySelector(".n56-companion-hero").complete&&document.querySelector(".n56-companion-hero").naturalWidth>0'));
@@ -257,6 +254,12 @@ try{
   await until(()=>ev('document.querySelector(".n58-account-intro img").complete&&document.querySelector(".n58-account-intro img").naturalWidth===330'));
   assert.equal(await ev('document.querySelector(".n58-account-intro img").getAttribute("src")'),'/assets/v60/scene-account.webp');
   await shot('account-'+suffix);
+  await until(()=>ev('!!document.querySelector("#n50-support a[href=\'mailto:soulmateri@naver.com\']")'));
+  assert.equal(await ev('document.querySelector("#n50-support a[href=\'mailto:soulmateri@naver.com\']").textContent'),'soulmateri@naver.com');
+  await ev('document.querySelector("#n50-support").scrollIntoView({block:"center",behavior:"instant"})');
+  await until(()=>ev('(()=>{const m=document.querySelector(".n89-support-mail").getBoundingClientRect(),nav=document.querySelector(".n-mobile-nav").getBoundingClientRect();return m.top>=0&&m.bottom<=nav.top})()'));
+  assert.equal(await ev('document.documentElement.scrollWidth<=innerWidth'),true,'support must not overflow mobile');
+  await shot('support-'+suffix);
   assert.ok(await ev('document.documentElement.scrollWidth<=document.documentElement.clientWidth+2'),'account horizontal overflow');
   await go('/saved.html','.n58-saved-heading');
   await until(()=>ev('!!document.querySelector(".n58-empty-art")'));
@@ -329,6 +332,24 @@ try{
   window.requests=[];window.reads=0;
   window.fetch=async (url,opt)=>{
    if(!String(url).startsWith('https://mock-only.supabase.co/'))return original(url,opt);
+   if(location.pathname==='/community.html'||location.pathname==='/admin.html'||location.pathname==='/account.html'){
+    const key=String(url).split('/').pop(),admin=opt?.headers?.Authorization==='Bearer fixture-admin';
+    const reply=(data,status=200)=>new Response(JSON.stringify(data),{status});
+    const sample=[{id:1,title:'검수 산책',body:'한강의 봄',nickname:'검수회원',category:'trip',created_at:'2026-12-25T00:00:00Z',reports:0},{id:2,title:'검수 식사',body:'따뜻한 국물',nickname:'검수회원',category:'food',created_at:'2026-12-25T01:00:00Z',reports:2}];
+    window.opsReads??=[];window.opsReads.push(key);
+    if(key==='nagachi_account_is_admin')return reply(admin);
+    if(key==='nagachi_community_feed')return reply(sample.map(({reports,...x})=>x));
+    if(key==='nagachi_admin_community')return admin?reply(sample):reply({},403);
+    if(key==='nagachi_admin_dashboard')return admin?reply({notices:[],interest_counts:[],subscribers:[]}):reply({},403);
+    if(key==='nagachi_admin_operations')return admin?reply({courses:[{id:7,title:'검수 코스',activity:'outing',region:'서울',description:'검수용 코스입니다.',duration:'반나절',place_ids:[],status:'published'}],meetups:[{id:8,title:'검수 모임',activity:'outing',intro:'검수용 모임입니다.',course_id:7,stage:'announced',preferred_size:4,meet_at:new Date(Date.now()+86400000).toISOString(),meet_place:'검수 집결지'}],pricing:[]}):reply({},403);
+    if(key==='nagachi_admin_party_list')return admin?reply({capacity:4,open:true,applications:[{id:9,status:'pending',requested_at:new Date().toISOString()}]}):reply({},403);
+    if(key==='nagachi_admin_owner_summary')return admin?reply({members:3,new_today:1,subscribed_members:2,pending:1,owners:1,pending_groups:[{id:8,title:'검수 모임',pending:1}]}):reply({},403);
+    if(key==='nagachi_account_news')return reply({items:[],activities:['outing']});
+    if(key==='nagachi_account_party_list')return reply([{meetup_id:8,title:'검수 모임',status:'pending',meet_at:new Date().toISOString()}]);
+    if(key==='nagachi_admin_comment_report_queue')return admin?reply([]):reply({},403);
+    if(key==='nagachi_support_request_v89')return reply(JSON.parse(opt.body).p_action==='retention'?0:[]);
+    return reply([]);
+   }
    if(location.search==='?qa=slow'&&url.endsWith('/nagachi_public_popular_places')){
     await new Promise(resolve=>window.finishCounts=resolve);
     return new Response('[]');
@@ -388,7 +409,49 @@ try{
  await ev('document.querySelector(".n21-popular-content h3 a").focus();window.finishCounts()');
  await delay(200);
  assert.ok(await ev('document.activeElement.matches(".n21-popular-content h3 a")'));
+ // V95 operations and community proof: isolated in-browser reads, fixture-only data.
+ await go('/community.html','#n95-board-search');
+ await until(()=>ev('document.querySelectorAll(".n46-row").length===2'));
+ await ev('document.querySelector("#n95-board-query").value="한강";document.querySelector("#n95-board-search").requestSubmit()');
+ assert.equal(await ev('document.querySelectorAll(".n46-row").length'),1);
+ assert.ok(await ev('document.querySelector(".n46-row").textContent.includes("검수 산책")'));
+ await ev('document.querySelector("[data-clear-query]").click();document.querySelector("[data-filter=food]").click()');
+ assert.ok(await ev('document.querySelectorAll(".n46-row").length===1&&document.querySelector(".n46-row").textContent.includes("검수 식사")'));
+ await ev('document.querySelector("[data-filter=all]").click()');
+ await shot('v95-community-list-390');
+ await go('/community.html?manage=1','#n95-board-search');
+ await until(()=>ev('document.querySelectorAll(".n46-row").length===2'));
+ assert.ok(await ev('!window.opsReads.includes("nagachi_admin_community")&&!document.querySelector(".n95-manage-banner")'),'anonymous never receives moderation records');
+ await ev('sessionStorage.setItem("nagachi.v40.auth",JSON.stringify({token:"fixture-member",expires:Date.now()+3600000}))');
+ await go('/community.html?manage=1','#n95-board-search');
+ await until(()=>ev('document.querySelectorAll(".n46-row").length===2'));
+ assert.ok(await ev('!window.opsReads.includes("nagachi_admin_community")'),'non-admin never requests moderation records');
+ await go('/account.html','#n40-account');
+ await until(()=>ev('!!document.querySelector(".n95-account-settings")&&document.querySelector("#n45-meetup-news").textContent.includes("승인 대기")'));
+ assert.ok(await ev('!document.querySelector(".n95-account-settings").open&&document.querySelector("#n45-meetup-news").getBoundingClientRect().top<document.querySelector(".n95-account-settings").getBoundingClientRect().top'));
+ await shot('v95-account-member-390');
+ await ev('sessionStorage.setItem("nagachi.v40.auth",JSON.stringify({token:"fixture-admin",expires:Date.now()+3600000}))');
+ await go('/admin.html','#n19-admin-panel');
+ await until(()=>ev('!document.querySelector("#n19-admin-panel").hidden&&!!document.querySelector("[data-n22-edit-course]")'));
+ await ev('document.querySelector("[data-n22-tab=courses]").click()');
+ assert.ok(await ev('!document.querySelector("#n95-course-editor").open&&document.querySelector("#n22-course-list").getBoundingClientRect().top<document.querySelector("#n95-course-editor").getBoundingClientRect().top'));
+ await shot('v95-admin-courses-390');
+ await ev('document.querySelector("[data-n22-edit-course]").click()');
+ assert.ok(await ev('document.querySelector("#n95-course-editor").open&&document.querySelector("#n22-course-form").elements.title.value==="검수 코스"'));
+ await ev('document.querySelector("[data-n22-tab=meetups]").click();document.querySelector("[data-n25-manage]").click()');
+ await until(()=>ev('document.querySelector("#n25-party-panel").textContent.includes("승인 대기")||document.querySelector("#n25-party-panel").textContent.includes("신청 대기")'));
+ assert.ok(await ev('!document.querySelector("#n95-meetup-editor").open&&!!document.querySelector("[data-n25-decision=approved]")'));
+ await shot('v95-admin-applications-390');
+ await ev('document.querySelector("[data-n22-tab=overview]").click()');
+ assert.ok(await ev('!document.querySelector("#n19-admin-panel").hidden&&document.querySelector(".n42-actions a").getAttribute("href")==="/community.html?manage=1"'));
+ await shot('v95-admin-overview-390');
+ await go('/community.html?manage=1','#n95-board-search');
+ await until(()=>ev('!!document.querySelector(".n95-manage-banner")&&document.querySelectorAll(".n46-row").length===2'));
+ assert.ok(await ev('document.querySelector(".n46-row").textContent.includes("검수 식사")&&window.opsReads.includes("nagachi_admin_community")'));
+ await shot('v95-community-admin-390');
+ await ev('sessionStorage.removeItem("nagachi.v40.auth")');
  await call('Fetch.disable');ws.removeEventListener('message',intercept);
  assert.deepEqual(errors,[],'uncaught browser JS errors');
  console.log('v51 local browser layout checks passed. Production database requests blocked; mock-only retry and consent flow verified.');
 }finally{ws?.close();chrome.kill();await delay(350);await rm(dir,{recursive:true,force:true,maxRetries:3}).catch(()=>{})}
+

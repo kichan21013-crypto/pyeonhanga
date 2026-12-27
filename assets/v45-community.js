@@ -4,7 +4,8 @@ import {escapeHtml as e} from '../ui.js';
 
 const board=document.querySelector('#n45-board');
 const cats={all:'전체',daily:'일상·자랑',trip:'여행·나들이',food:'맛집',hike:'산행',review:'동행 후기'};
-let filter='all',rows=[],mine=new Set(),admin=false,manage=false,busy=false,loaded=false,loading=true,seq=0,view='list',selected=null;
+const requestedManage=new URLSearchParams(location.search).get('manage')==='1';
+let initialManage=requestedManage,query='',filter='all',rows=[],mine=new Set(),admin=false,manage=false,busy=false,loaded=false,loading=true,seq=0,view='list',selected=null;
 board.innerHTML='<div id="n45-status" role="status"></div><div id="n45-screen"></div>';
 const screen=board.querySelector('#n45-screen'),status=board.querySelector('#n45-status');
 const say=t=>{status.textContent=t};
@@ -40,7 +41,7 @@ async function drawPhoto(id){
   const img=document.createElement('img');img.alt='게시글 첨부 사진';img.src='data:image/jpeg;base64,'+r.data;img.loading='lazy';slot.replaceChildren(img);
  }else if(!r.ok)slot.textContent='사진 연결 상태를 확인해 주세요.';
 }
-function login(){rememberReturn('/community.html');location.href='/account.html'}
+function login(){rememberReturn(requestedManage?'/community.html?manage=1':'/community.html');location.href='/account.html'}
 function go(next,id=null,focus=true){
  view=next;selected=id;draw();
  if(focus){const h=screen.querySelector('[data-screen-heading]');h?.focus();board.scrollIntoView?.({block:'start'});}
@@ -63,12 +64,14 @@ function draw(){
   return;
  }
  view='list';selected=null;
- const items=rows.filter(x=>filter==='all'||x.category===filter);
- const state=loading?'게시글 불러오는 중':!loaded?'연결 확인 필요':rows.length?'게시판 이용 가능':'게시판 이용 가능 · 첫 글을 기다려요';
- screen.innerHTML='<div class="n46-toolbar"><div><span class="n46-state" data-ready="'+(loaded&&!loading)+'">'+e(state)+'</span><h2 tabindex="-1" data-screen-heading>'+(manage?'게시글 관리':'자유게시판')+'</h2></div><button type="button" class="n46-write" data-write'+(loading?' disabled':'')+'>＋ 글쓰기</button></div>'+
+ const items=rows.filter(x=>(filter==='all'||x.category===filter)&&(!query||[x.title,x.body,x.nickname].some(v=>String(v||'').toLocaleLowerCase('ko-KR').includes(query.toLocaleLowerCase('ko-KR')))));
+ const state=loading?'불러오는 중':!loaded?'연결 확인 필요':'';
+ screen.innerHTML='<div class="n46-toolbar"><div><span class="n46-state" data-ready="'+(loaded&&!loading)+'">'+e(state)+'</span><h2 tabindex="-1" data-screen-heading>'+(manage?'게시글 관리':'최근 이야기')+'</h2></div><button type="button" class="n46-write" data-write'+(loading||manage?' disabled':'')+'>＋ 글쓰기</button></div>'+
+ (manage?'<div class="n95-manage-banner"><span>신고가 접수된 글이 먼저 표시됩니다.</span><a href="/admin.html">운영실</a></div>':'')+
+ '<form id="n95-board-search" role="search"><label class="n95-sr" for="n95-board-query">게시글 검색</label><input id="n95-board-query" name="query" type="search" maxlength="80" placeholder="최근 글 검색" value="'+e(query)+'"><button type="submit">검색</button>'+(query?'<button type="button" data-clear-query>초기화</button>':'')+'</form>'+
  '<div class="n45-filter" role="group" aria-label="게시글 분류">'+Object.entries(cats).map(([k,v])=>'<button type="button" data-filter="'+k+'" aria-pressed="'+(k===filter)+'">'+e(v)+'</button>').join('')+'</div>'+
- '<div class="n46-list-head"><strong>'+e(cats[filter])+' 게시글</strong><span>'+(loaded?'최근 게시글 '+items.length+'개':'')+'</span></div>'+
- (loading?'<p class="n46-empty">게시글을 불러오고 있습니다.</p>':!loaded?'<div class="n46-empty"><img class="n58-board-empty" src="/assets/v59/community.webp" width="80" height="80" alt=""><strong>게시판에 연결하지 못했어요.</strong><p>잠시 후 다시 시도해 주세요.</p><button type="button" class="n46-outline" data-retry>다시 불러오기</button></div>':items.length?'<ul class="n46-list">'+items.map(rowMarkup).join('')+'</ul>':'<div class="n46-empty"><img class="n58-board-empty" src="/assets/v59/community.webp" width="80" height="80" alt=""><strong>아직 등록된 게시글이 없어요.</strong><p>소소한 일상부터 맛집과 나들이 후기까지 자유롭게 남겨보세요.</p></div>')+
+ '<div class="n46-list-head"><strong>'+e(cats[filter])+' 게시글</strong><span>'+(loaded?(query?'최근 글 검색 결과 ':'최근 게시글 ')+items.length+'개':'')+'</span></div>'+
+ (loading?'<p class="n46-empty">게시글을 불러오고 있습니다.</p>':!loaded?'<div class="n46-empty"><img class="n58-board-empty" src="/assets/v59/community.webp" width="80" height="80" alt=""><strong>게시판에 연결하지 못했어요.</strong><p>잠시 후 다시 시도해 주세요.</p><button type="button" class="n46-outline" data-retry>다시 불러오기</button></div>':items.length?'<ul class="n46-list">'+items.map(rowMarkup).join('')+'</ul>':query||filter!=='all'?'<div class="n46-empty"><strong>조건에 맞는 이야기가 없어요.</strong><p>다른 검색어나 분류를 선택해 보세요.</p><button type="button" class="n46-outline" data-clear-query>전체 이야기 보기</button></div>':'<div class="n46-empty"><img class="n58-board-empty" src="/assets/v59/community.webp" width="80" height="80" alt=""><strong>아직 등록된 게시글이 없어요.</strong><p>소소한 일상부터 맛집과 나들이 후기까지 자유롭게 남겨보세요.</p>'+(manage?'':'<button type="button" class="n46-outline" data-write>첫 이야기 쓰기</button>')+'</div>')+
  (!accountToken()?'<p class="n45-note">게시글은 누구나 읽을 수 있으며, 글쓰기는 카카오 로그인 후 가능합니다.</p>':'')+
  (admin?'<div class="n46-admin"><button type="button" class="n46-outline" data-manage>'+(manage?'일반 게시판 보기':'관리자 신고·숨김 관리')+'</button></div>':'');
 }
@@ -77,7 +80,7 @@ async function load(){
  try{
   const role=t?await accountRole():{ok:false};
   if(s!==seq||accountToken()!==t)return;
-  admin=role.ok&&role.data===true;if(!admin)manage=false;
+  admin=role.ok&&role.data===true;if(initialManage){manage=admin;initialManage=false;}if(!admin)manage=false;
   const [r,m]=await Promise.all([manage?companionRpc('nagachi_admin_community',{},t):companionRpc('nagachi_community_feed'),t?companionRpc('nagachi_community_mine',{},t):Promise.resolve({ok:true,data:[]})]);
   if(s!==seq||accountToken()!==t)return;
   loaded=r.ok&&Array.isArray(r.data);rows=loaded?r.data:[];mine=new Set(m.ok&&Array.isArray(m.data)?m.data.map(x=>Number(x.id)):[]);
@@ -122,12 +125,13 @@ async function engagementAction(b){
 board.addEventListener('click',async ev=>{
  const b=ev.target.closest('button');if(!b||busy)return;
  if(await engagementAction(b))return;
+ if(b.hasAttribute('data-clear-query')){query='';filter='all';draw();screen.querySelector('#n95-board-query')?.focus();return}
  if(b.dataset.filter){filter=b.dataset.filter;draw();screen.querySelector('[data-filter="'+filter+'"]')?.focus();return}
  if(b.hasAttribute('data-open')){go('detail',Number(b.dataset.open));return}
  if(b.hasAttribute('data-back')){if(view==='compose'&&screen.querySelector('form')&&[...screen.querySelectorAll('input,textarea')].some(x=>x.value.trim())&&!confirm('작성 중인 글을 닫을까요?'))return;go('list');return}
- if(b.hasAttribute('data-write')){if(!accountToken()){login();return}go('compose');return}
+ if(b.hasAttribute('data-write')){if(manage)return;if(!accountToken()){login();return}go('compose');return}
  if(b.hasAttribute('data-retry')){loading=true;draw();await load();return}
- if(b.hasAttribute('data-manage')){manage=!manage;rows=[];loaded=false;loading=true;draw();await load();return}
+ if(b.hasAttribute('data-manage')){manage=!manage;query='';filter='all';rows=[];loaded=false;loading=true;draw();await load();return}
  if(!b.hasAttribute('data-delete')&&!b.hasAttribute('data-report')&&!b.hasAttribute('data-hide'))return;
  const t=accountToken();if(!t){login();return}
  let name,args;
@@ -140,6 +144,7 @@ board.addEventListener('click',async ev=>{
  if(ok){if(name==='nagachi_community_delete'){view='list';selected=null}await load()}
 });
 board.addEventListener('submit',async ev=>{
+ if(ev.target.id==='n95-board-search'){ev.preventDefault();query=String(new FormData(ev.target).get('query')||'').trim().slice(0,80);draw();screen.querySelector('#n95-board-query')?.focus();return;}
  if(ev.target.id==='n47-comment-form'){
   ev.preventDefault();if(busy)return;const t=accountToken();if(!t){login();return}const id=selected,f=new FormData(ev.target),b=ev.target.querySelector('[type="submit"]');busy=true;b.disabled=true;
   const r=await companionRpc('nagachi_community_comment_add',{p_id:id,p_nickname:String(f.get('nickname')).trim(),p_body:String(f.get('body')).trim()},t);busy=false;b.disabled=false;
@@ -152,9 +157,10 @@ board.addEventListener('submit',async ev=>{
  busy=true;const b=ev.target.querySelector('[type="submit"]');b.disabled=true;
  let ok=false;try{const photo=await photoBase64(f.get('photo'));if(accountToken()!==t)throw Error('다시 로그인해 주세요.');const r=await companionRpc(photo?'nagachi_community_post_photo':'nagachi_community_post',photo?{...args,p_photo:photo}:args,t);ok=r.ok&&Number(r.data)>0}catch(err){say(err.message||'사진을 처리하지 못했습니다.');busy=false;b.disabled=false;return}
  busy=false;b.disabled=false;
- if(ok){say('이야기를 등록했습니다.');filter='all';view='list';selected=null;await load()}
+ if(ok){say('이야기를 등록했습니다.');filter='all';query='';view='list';selected=null;await load()}
  else say('등록하지 못했습니다. 입력 내용과 연결 상태를 확인해 주세요.');
 });
 let last=accountToken();
-setInterval(()=>{const t=accountToken();if(t!==last){last=t;admin=false;manage=false;mine.clear();engagement.clear();commentQueue.clear();rows=[];loaded=false;loading=true;go('list',null,false);void load()}},5000);
+setInterval(()=>{const t=accountToken();if(t!==last){last=t;admin=false;manage=false;query='';filter='all';mine.clear();engagement.clear();commentQueue.clear();rows=[];loaded=false;loading=true;go('list',null,false);void load()}},5000);
 draw();void load();
+

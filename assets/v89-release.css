@@ -1,0 +1,85 @@
+/* Nagachi release candidate. Preserve approved media; use predictable section
+   hierarchy, clear action states and visible status on all customer pages. */
+:root{--n89-ink:#202832;--n89-muted:#52606e;--n89-line:#e1e5e9;--n89-action:#c32d15;--n89-surface:#f5f7f8;--n89-admin:#195d50}
+body[data-page=home].n12-ready .n12-home .n29-discover .activity-panel{
+ background:#f0f4f7!important;border-color:#e0e6eb!important;border-radius:16px!important;
+ padding:10px 10px 8px!important;margin:0 0 12px!important
+}
+body[data-page=home].n12-ready .n12-home .n29-discover .activity-panel #n16-invites{margin:8px 0 0!important;gap:6px!important}
+body[data-page=home].n12-ready .n12-home .n29-discover .activity-panel #n16-invites button.n28-quick-category{
+ height:96px!important;min-height:96px!important;max-height:96px!important;border-radius:13px!important
+}
+body[data-page=home].n12-ready .n12-home .n29-discover .activity-panel #n16-invites button.n28-quick-category img{
+ width:clamp(44px,15vw,58px)!important;height:clamp(44px,15vw,58px)!important
+}
+body[data-page=home].n12-ready .n12-home .n29-discover .activity-panel #n16-invites button.n28-quick-category span{font-size:clamp(15px,4.1vw,18px)!important}
+body[data-page=home].n12-ready .n12-home .n29-discover .n86-community{
+ margin:12px 0 16px!important;padding:3px 8px!important;border-radius:15px!important
+}
+body[data-page=home].n12-ready .n12-home .n29-discover .n86-community>a{min-height:68px!important;gap:10px!important}
+body[data-page=home].n12-ready .n12-home .n29-discover .n52-shortcuts{
+ border-top:6px solid #edf0f2!important;padding-top:8px!important;scroll-margin-top:80px
+}
+body[data-page=home].n12-ready .n12-home .n29-discover .n52-shortcuts a{min-height:49px!important}
+body[data-page=home] .n22-public-card>.walk-cover[data-kind],body[data-page=home] .n22-meetup-preview>.event-art[data-kind]{
+ height:clamp(108px,34vw,158px)!important;max-height:158px!important
+}
+body[data-page=home] .n22-public-card .n22-public-card-copy{padding:14px!important}
+body[data-page=home] .n22-public-card .n22-public-card-copy h3{font-size:21px!important;line-height:1.35!important;overflow-wrap:anywhere}
+body[data-page=home] .n22-public-card .n22-public-desc{font-size:15px!important;line-height:1.55!important}
+body[data-page=home] .n22-public-card .course-info summary{min-height:44px;line-height:1.4}
+body[data-page=home] .n22-public-card .n22-public-bottom button{min-height:48px!important}
+body .n20-interest-dialog .n20-core-reason{padding:10px 12px!important;margin:0 0 7px!important}
+body .n20-interest-dialog .n20-core-reason h3{font-size:16px!important;margin-bottom:5px!important}
+body .n20-interest-dialog .n20-core-reason #n20-interest-people:empty{display:none!important}
+body .n20-interest-dialog .n54-extra{background:#fff!important;border:1px solid var(--n89-line)!important;padding:0 10px!important}
+body .n20-interest-dialog .n54-extra>summary{min-height:44px!important}
+body .n20-interest-dialog .n19-updates-optin{margin:6px 0!important;padding:9px!important}
+body .n20-interest-dialog .n20-action-dock .n18-consent{padding:7px 2px!important}
+body .n20-interest-dialog .n13-back{min-height:44px!important}
+body #n40-status:empty,body .n22-admin #n19-admin-status:empty,body .n22-admin #n22-load-status:empty{display:none!important}
+body #n40-account[aria-busy=true]{min-height:80px!important;display:grid;align-content:center}
+body #n40-account .n89-loading{margin:0!important;color:var(--n89-muted)!important}
+body #n40-account,body #n50-interests,body .n50-support{border-radius:14px!important;padding:15px!important}
+body #n40-account .n40-kakao{background:#fee500!important;color:#191919!important;font-weight:750!important}
+body #n40-account .n40-kakao:disabled{opacity:.7!important;cursor:wait}
+body #n50-interests .n89-history-list{margin:10px 0 12px!important;padding:0!important;list-style:none!important}
+body #n50-interests .n89-history-list li{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:12px 0!important;border-bottom:1px solid var(--n89-line);font-size:15px}
+body #n50-interests .n89-history-list li strong{flex:1;min-width:0;overflow-wrap:anywhere}
+body #n50-interests .n89-history-list time{color:var(--n89-muted);font-size:13px;flex:none}
+body #n50-interests .n89-history-clear{border:1px solid var(--n89-line)!important;background:#fff!important;border-radius:9px!important;color:#4c5863!important;font-size:14px!important}
+body:has(#n40-account) main.prose,body:has(#n45-community) main.prose,body[data-page=saved] main{padding-bottom:calc(80px + env(safe-area-inset-bottom))!important}
+body .n22-admin .n22-admin-heading{padding:9px 2px!important;border:0!important;border-radius:0!important;background:transparent!important;margin:0 0 8px!important}
+body .n22-admin .n22-admin-heading h1{font-size:25px!important;margin:4px 0!important}
+body .n22-admin .n22-owner-badge{font-size:12px!important;letter-spacing:0!important}
+body .n22-admin .n22-admin-toolbar{flex-direction:row!important;align-items:center!important;gap:6px!important;margin:0 0 8px!important}
+body .n22-admin .n22-admin-toolbar button{min-height:44px!important;color:var(--n89-admin)!important}
+body .n22-admin .n22-admin-tabs{margin:8px 0 12px!important;gap:3px!important;padding:4px!important}
+body .n22-admin .n22-admin-tabs button{min-height:44px!important;border-radius:8px!important}
+body .n22-admin .n22-admin-tabs button span{font-size:13px!important;line-height:1.3!important}
+body .n22-admin .n22-panel-title h2{font-size:21px!important;line-height:1.4!important}
+body .n22-admin .n42-summary{padding:12px!important;border-radius:11px!important}
+body .n22-admin .n42-kpis{gap:7px!important}
+body .n22-admin .n42-kpis>div{padding:10px!important}
+body .n22-admin .n42-kpis strong{font-size:23px!important}
+body .n22-admin .n42-actions :is(button,a){min-height:44px!important;font-size:14px!important}
+body .n22-admin .n26-controls{align-items:flex-end!important;flex-wrap:wrap!important}
+body .n22-admin :is(button,a,input,select,textarea):focus-visible{outline:3px solid #a73d24!important;outline-offset:2px!important}
+@media(max-width:360px){
+ body #n50-interests .n89-history-list li{flex-wrap:wrap}
+ body .n22-admin .n22-admin-tabs button span{font-size:12px!important}
+ body[data-page=home].n12-ready .n12-home .n29-discover .n86-community a>div>span{font-size:12px!important}
+}
+.n50-support .n89-support-contact,.n50-support .n89-support-retention{display:grid;gap:6px;padding:14px;margin:12px 0;border-radius:12px;background:#f3f6f5}
+.n50-support .n89-support-contact small,.n50-support .n89-support-retention small{font-size:14px;line-height:1.6;color:#52606e}
+.n50-support .n89-support-mail{color:#176454;font-weight:700;min-height:44px;display:flex;align-items:center;overflow-wrap:anywhere}
+.n50-support .n89-support-help{font-size:14px;line-height:1.65}
+.n50-support label.n89-support-consent{display:flex;align-items:flex-start;gap:8px;font-size:14px;line-height:1.6}
+.n50-support label.n89-support-consent input{flex:none;margin-top:2px}
+.n50-support [data-support-status]:empty{display:none}
+
+/* Account help is immediately accessible, including when the login service is unavailable. */
+.n89-account-links{display:flex;align-items:center;gap:20px;flex-wrap:wrap}
+.n89-account-links a{display:inline-flex;align-items:center;min-height:44px;color:#46515d}
+#n40-account .n40-kakao:disabled{background:#e4e7e9;color:#626a76;cursor:not-allowed}
+#n50-support{scroll-margin-top:80px;scroll-margin-bottom:90px}

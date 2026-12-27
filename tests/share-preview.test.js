@@ -9,7 +9,7 @@ test('공유 미리보기는 공개 HTTPS 이미지 URL과 최신 동행 소개�
  assert.equal(meta('og:url'),origin+'/');
  assert.equal(meta('og:image'),origin+'/assets/nagachi-share-v54.jpg');
  assert.equal(meta('og:image:type'),'image/jpeg');
- assert.match(meta('og:image:alt'),/AI 제작 이미지/);
+ assert.match(meta('og:image:alt'),/나가치 브랜드 일러스트/);
  assert.equal(meta('og:image:width'),'1200');
  assert.equal(meta('og:image:height'),'630');
  assert.equal(meta('og:title'),'나가치 — 가고 싶은 곳, 함께할 사람');
@@ -29,3 +29,4 @@ test('공유 미리보기는 공개 HTTPS 이미지 URL과 최신 동행 소개�
  assert.deepEqual(frame,[1200,630]);
  assert.ok(img.length<300000,'가벼운 공유용 사진');
 });
+

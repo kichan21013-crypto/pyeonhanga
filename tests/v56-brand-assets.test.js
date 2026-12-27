@@ -68,7 +68,7 @@ test('v59 eight distinct local background scenes ship with the original asset co
   assert.ok(review.includes('/'+path),id);
  }
  assert.ok(total<400000,'eight optimized backgrounds less than 400 KB');
- assert.match(await read('assets/v16-together.js'),/scene-'\+scene\+'\.webp/);
+ assert.match(await read('assets/v16-together.js'),/\/assets\/v76\//);
 });
 test('v60 ships thirteen optimized assets and the new UI layer',async()=>{
  const ids=['eat','outing','travel','hike'];
@@ -86,3 +86,4 @@ test('v60 ships thirteen optimized assets and the new UI layer',async()=>{
   assert.ok(html.indexOf('v60.css')>html.indexOf('v59-brand.css'));
  }
 });
+

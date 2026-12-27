@@ -28,7 +28,7 @@ test('v48 홈 및 고객 상세/저장/게시판/계정 공통 디자인 로드�
     assert.match(html,/noindex,nofollow/,page);
   }
   assert.equal(await read('dist/assets/v48-test-ready.css'),await read('assets/v48-test-ready.css'));
-  assert.match(await read('dist/index.html'),/v12-direct-home\.js\?v=20261207-v50/);
+  assert.match(await read('dist/index.html'),/v12-direct-home-v94\.js\?v=20261207-v50/);
 });
 test('v48 처음 방문 목적 안내, 직접 검색과 인접 결과, 관심 표현 라벨',async()=>{
   const home=await read('assets/v12-direct-home.js'),popular=await read('assets/v21-popular-first.js');
@@ -36,6 +36,7 @@ test('v48 처음 방문 목적 안내, 직접 검색과 인접 결과, 관심 �
   assert.match(home,/가고 싶은 곳 검색/);
   assert.match(home,/home\.querySelector\('\.n51-hero'\)\.before\(home\.querySelector\('#n14-place-browse'\)\)/);
   assert.match(home,/home\.querySelector\('#n14-place-browse'\)\.after\(results\)/);
-  assert.match(popular,/data-companion-interest=.*class="n21-popular-action">관심 남기기/);
-  assert.match(popular,/아직 모집 중인 모임은 아니에요/);
+  assert.match(popular,/data-companion-interest=.*class="n21-popular-action">같이 가고 싶어요/);
+  assert.match(popular,/아직 모집 중인 모임이 아니에요/);
 });
+
